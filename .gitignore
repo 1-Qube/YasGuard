@@ -1,0 +1,26 @@
+# Secrets & runtime data
+.env
+*.keystore
+local.properties
+backend/data/feedback.jsonl
+*.joblib
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/.kotlin/
+*.apk
+*.aab
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

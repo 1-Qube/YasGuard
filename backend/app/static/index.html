@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YasGuard — AI Anti-Scam Guardian (Kazakhstan)</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --text: #102033; --muted: #53657a;
+    --primary: #14539a; --safe: #16794b; --warn: #c47a00; --danger: #c62828;
+    --border: #dce4ee; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  header {
+    background: #0d2b4e; color: #fff; padding: 18px 24px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .brand { font-size: 22px; font-weight: 800; letter-spacing: 0.3px; }
+  .brand small { display: block; font-size: 13px; font-weight: 400; opacity: 0.85; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: rgba(255,255,255,0.14); padding: 5px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pill.ok { background: #1c7c54; }
+  .pill.off { background: #7a5c00; }
+  main { max-width: 960px; margin: 24px auto; padding: 0 16px 64px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab {
+    border: 2px solid var(--border); background: var(--card); color: var(--text);
+    padding: 12px 18px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: 0 4px 18px rgba(16,32,51,0.05); margin-bottom: 18px;
+  }
+  .hidden { display: none !important; }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; padding: 14px; font-size: 17px; border: 2px solid var(--border);
+    border-radius: 12px; font-family: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .btn {
+    background: var(--primary); color: #fff; border: none; border-radius: 12px;
+    padding: 14px 24px; font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.secondary { background: #e8eef6; color: var(--text); font-size: 14px; padding: 9px 14px; }
+  .btn.danger { background: var(--danger); }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  label.check {
+    display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border);
+    border-radius: 12px; font-size: 15px; cursor: pointer; background: #fafcff;
+  }
+  label.check input { width: 20px; height: 20px; }
+  /* Verdict display (Elderly-first traffic light) */
+  .verdict {
+    border-radius: 18px; padding: 24px; color: #fff; margin-top: 18px;
+  }
+  .verdict.low { background: var(--safe); }
+  .verdict.medium { background: var(--warn); }
+  .verdict.high { background: var(--danger); }
+  .verdict h2 { margin: 0 0 8px; font-size: 28px; }
+  .verdict .explain { font-size: 20px; font-weight: 600; margin: 10px 0; }
+  .verdict .explain-alt { font-size: 17px; opacity: 0.92; margin: 6px 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .chip {
+    background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 600;
+  }
+  .tech {
+    background: #fff; color: var(--text); border-radius: 12px; padding: 14px; margin-top: 16px;
+    font-size: 14px;
+  }
+  .tech code { background: #eef3f9; padding: 2px 6px; border-radius: 6px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    🛡️ YasGuard
+    <small>AI Anti-Scam Guardian for Elderly People in Kazakhstan (Kazakh · Russian · Mixed)</small>
+  </div>
+  <div class="pills" id="statusPills">
+    <span class="pill">Checking API…</span>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('text', this)">💬 Message</button>
+    <button class="tab" onclick="showTab('url', this)">🔗 Link</button>
+    <button class="tab" onclick="showTab('media', this)">🖼️ Screenshot / 🎙️ Voice</button>
+    <button class="tab" onclick="showTab('fusion', this)">📞 Call + Bank Simulator (Context Fusion)</button>
+  </div>
+
+  <!-- TEXT TAB -->
+  <section id="tab-text" class="card">
+    <h3>Check a text message (SMS, WhatsApp, Telegram)</h3>
+    <textarea id="msgInput" placeholder="Paste any message in Kazakh, Russian, or mixed…"></textarea>
+    <div class="samples">
+      <button class="btn secondary" onclick="fillText('Здравствуйте, вас беспокоит служба безопасности Kaspi Bank. На ваше имя оформляют кредит 2 млн тг. Чтобы отменить, продиктуйте код из СМС 4821 и переведите деньги на безопасный счёт.')">🔴 Fake Kaspi (RU)</button>
+      <button class="btn secondary" onclick="fillText('Апа, мен апатқа түстім, жаңа нөмірден жазып тұрмын. Тез арада 150 000 теңге аударыңызшы, әкеме айтпаңыз.')">🔴 Relative in trouble (KK)</button>
+      <button class="btn secondary" onclick="fillText('Сәлеметсіз бе, это служба безопасности банка. Сіздің картаңызға подозрительный перевод, код из СМС айтыңызшы.')">🔴 Code-switching (MIX)</button>
+      <button class="btn secondary" onclick="fillText('Kaspi.kz: Код для входа 4821. Никому не сообщайте этот код, даже сотрудникам банка.')">🟢 Real Kaspi OTP</button>
+      <button class="btn secondary" onclick="fillText('Апа, үйге жеттім, бәрі жақсы. Кешке хабарласамын.')">🟢 Family message (KK)</button>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="checkText(false)">Check Message</button>
+      <button class="btn secondary" onclick="checkText(true)">Deep Check (force Gemini LLM)</button>
+    </div>
+  </section>
+
+  <!-- URL TAB -->
+  <section id="tab-url" class="card hidden">
+    <h3>Check a website link</h3>
+    <input id="urlInput" type="text" placeholder="e.g. kaspi-bonus.kz or https://egov.kz" />
+    <div class="samples">
+      <button class="btn secondary" onclick="fillUrl('https://kaspi-verify.online/login')">🔴 kaspi-verify.online</button>
+      <button class="btn secondary" onclick="fillUrl('http://ka5pi.kz/bonus')">🔴 ka5pi.kz (look-alike)</button>
+      <button class="btn secondary" onclick="fillUrl('egov-tolem.online')">🔴 egov-tolem.online</button>
+      <button class="btn secondary" onclick="fillUrl('https://kaspi.kz/shop')">🟢 Official kaspi.kz</button>
+    </div>
+    <div class="row"><button class="btn" onclick="checkUrl()">Check Link</button></div>
+  </section>
+
+  <!-- MEDIA TAB -->
+  <section id="tab-media" class="card hidden">
+    <h3>Check a Screenshot or Voice Message (uses Gemini multimodal)</h3>
+    <p style="color:var(--muted)">Upload a WhatsApp/SMS screenshot (PNG/JPG) or a voice note / call recording (OGG/MP3/WAV/M4A). Gemini reads/transcribes Kazakh & Russian, then our local ML + rules double-check it.</p>
+    <div class="grid2">
+      <div>
+        <label><strong>Screenshot (Image)</strong></label><br /><br />
+        <input id="imgFile" type="file" accept="image/*" /><br /><br />
+        <button class="btn" onclick="checkMedia('image')">Analyze Screenshot</button>
+      </div>
+      <div>
+        <label><strong>Voice Message / Call Recording (Audio)</strong></label><br /><br />
+        <input id="audFile" type="file" accept="audio/*" /><br /><br />
+        <button class="btn" onclick="checkMedia('audio')">Analyze Voice</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTEXT FUSION TAB -->
+  <section id="tab-fusion" class="card hidden">
+    <h3>📞 Context Fusion Engine — Live Call Protection (Zero Audio Recorded!)</h3>
+    <p style="color:var(--muted)">
+      Android blocks apps from listening to live phone-call audio. Instead, YasGuard runs a trained on-device ML model over <strong>behavior signals</strong> around a call. Try these real scenarios:
+    </p>
+    <div class="samples">
+      <button class="btn danger" onclick="presetFusion('scam_kaspi')">🔴 Scam: Unknown WhatsApp call + Kaspi + OTP</button>
+      <button class="btn danger" onclick="presetFusion('scam_anydesk')">🔴 Scam: Unknown call + AnyDesk installed</button>
+      <button class="btn secondary" onclick="presetFusion('legit_son')">🟢 Safe: Son (in contacts) calls + mom opens Kaspi</button>
+      <button class="btn secondary" onclick="presetFusion('legit_courier')">🟢 Safe: Unknown courier call (45 sec)</button>
+    </div>
+    <div class="grid2">
+      <label class="check"><input type="checkbox" id="f_unknown" checked /> Caller NOT in contacts (unknown)</label>
+      <label class="check"><input type="checkbox" id="f_voip" checked /> Foreign number or WhatsApp/Telegram</label>
+      <label class="check"><input type="checkbox" id="f_reported" /> Number reported as spam/scam</label>
+      <label class="check"><input type="checkbox" id="f_bank_during" checked /> Banking app (Kaspi/Halyk) opened DURING call</label>
+      <label class="check"><input type="checkbox" id="f_bank_after" /> Banking app opened right AFTER call</label>
+      <label class="check"><input type="checkbox" id="f_otp" checked /> SMS OTP code arrived DURING call</label>
+      <label class="check"><input type="checkbox" id="f_remote_open" /> AnyDesk / RustDesk opened</label>
+      <label class="check"><input type="checkbox" id="f_remote_inst" /> Remote-access app installed recently</label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <label>Call duration (sec): <input id="f_dur" type="number" value="240" style="width:110px;padding:8px" /></label>
+      <label>App name: <input id="f_app" type="text" value="Kaspi.kz" style="width:150px;padding:8px" /></label>
+      <button class="btn" onclick="checkFusion()">Run Context Fusion ML</button>
+    </div>
+  </section>
+
+  <div id="result"></div>
+</main>
+
+<script>
+const TIER_NAMES = {0: 'Tier 0 (Rules/URL, offline)', 1: 'Tier 1 (Local ML + Rules, offline)', 3: 'Tier 3 (Local + Gemini LLM)'};
+let lastVerdict = null, lastInput = '';
+
+async function loadHealth() {
+  try {
+    const r = await fetch('/health');
+    const h = await r.json();
+    document.getElementById('statusPills').innerHTML = `
+      <span class="pill ok">ML: ${h.ml_model_loaded ? h.ml_model.n_samples + ' samples' : 'not trained'}</span>
+      <span class="pill ok">Context Fusion ML: Ready</span>
+      <span class="pill ${h.llm_available ? 'ok' : 'off'}">Gemini: ${h.llm_available ? h.llm_model : 'offline (add key to .env)'}</span>
+    `;
+  } catch {
+    document.getElementById('statusPills').innerHTML = '<span class="pill off">API offline</span>';
+  }
+}
+loadHealth();
+
+function showTab(name, el) {
+  document.querySelectorAll('section.card').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function fillText(t) { document.getElementById('msgInput').value = t; }
+function fillUrl(u) { document.getElementById('urlInput').value = u; }
+
+function presetFusion(kind) {
+  const s = (id, v) => document.getElementById(id).checked = v;
+  if (kind === 'scam_kaspi') {
+    s('f_unknown', true); s('f_voip', true); s('f_reported', false); s('f_bank_during', true);
+    s('f_bank_after', false); s('f_otp', true); s('f_remote_open', false); s('f_remote_inst', false);
+    document.getElementById('f_dur').value = 260; document.getElementById('f_app').value = 'Kaspi.kz';
+  } else if (kind === 'scam_anydesk') {
+    s('f_unknown', true); s('f_voip', true); s('f_reported', false); s('f_bank_during', false);
+    s('f_bank_after', false); s('f_otp', false); s('f_remote_open', true); s('f_remote_inst', true);
+    document.getElementById('f_dur').value = 320; document.getElementById('f_app').value = 'AnyDesk';
+  } else if (kind === 'legit_son') {
+    s('f_unknown', false); s('f_voip', false); s('f_reported', false); s('f_bank_during', true);
+    s('f_bank_after', false); s('f_otp', false); s('f_remote_open', false); s('f_remote_inst', false);
+    document.getElementById('f_dur').value = 180; document.getElementById('f_app').value = 'Kaspi.kz';
+  } else {
+    s('f_unknown', true); s('f_voip', false); s('f_reported', false); s('f_bank_during', false);
+    s('f_bank_after', false); s('f_otp', false); s('f_remote_open', false); s('f_remote_inst', false);
+    document.getElementById('f_dur').value = 45; document.getElementById('f_app').value = '';
+  }
+  checkFusion();
+}
+
+function speak(text, lang) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function renderVerdict(v) {
+  lastVerdict = v;
+  const titles = {low: '🟢 SAFE · ҚАУІПСІЗ', medium: '🟡 BE CAREFUL · АБАЙ БОЛЫҢЫЗ', high: '🔴 SCAM! · АЛАЯҚТЫҚ!'};
+  const evHtml = (v.evidence || []).map(e => `<span class="chip">${e}</span>`).join('');
+  const tacHtml = (v.tactics || []).map(t => `<span class="chip">#${t}</span>`).join('');
+  const sigStr = Object.entries(v.signals || {}).map(([k, val]) => `<code>${k}=${val}</code>`).join(' ');
+  const extHtml = v.extracted_text ? `<p><strong>Extracted text:</strong> ${v.extracted_text}</p>` : '';
+  const piiHtml = v.redacted_preview ? `<p><strong>PII-redacted text (privacy check):</strong> <code>${v.redacted_preview}</code></p>` : '';
+
+  document.getElementById('result').innerHTML = `
+    <div class="verdict ${v.risk}">
+      <h2>${titles[v.risk]} — ${Math.round(v.score * 100)}% risk</h2>
+      <div class="explain">🇰🇿 ${v.explanation_kk}</div>
+      <div class="explain-alt">🇷🇺 ${v.explanation_ru}</div>
+      <div class="row">
+        <button class="btn secondary" onclick='speak(${JSON.stringify(v.explanation_ru)}, "ru-RU")'>🔊 Read aloud (RU)</button>
+        <button class="btn secondary" onclick='speak(${JSON.stringify(v.explanation_kk)}, "kk-KZ")'>🔊 Read aloud (KK)</button>
+        <button class="btn secondary" onclick="sendFeedback()">✋ Report wrong verdict</button>
+      </div>
+      ${evHtml ? `<div class="chips">${evHtml}</div>` : ''}
+      ${tacHtml ? `<div class="chips">${tacHtml}</div>` : ''}
+      <div class="tech">
+        <strong>AI Transparency Panel (for Infomatrix Jury):</strong><br/>
+        <strong>Tier used:</strong> ${TIER_NAMES[v.tier_used] || v.tier_used} &nbsp;|&nbsp;
+        <strong>Scam type:</strong> <code>${v.scam_type}</code> &nbsp;|&nbsp;
+        <strong>Action:</strong> <code>${v.action}</code><br/>
+        <strong>Model signals:</strong> ${sigStr}
+        ${extHtml}
+        ${piiHtml}
+      </div>
+    </div>`;
+}
+
+function showError(msg) {
+  document.getElementById('result').innerHTML = `<div class="card" style="border-color:var(--danger);color:var(--danger)"><strong>Error:</strong> ${msg}</div>`;
+}
+
+async function postJson(url, body) {
+  document.getElementById('result').innerHTML = '<div class="card">Analyzing…</div>';
+  const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) return showError(data.detail || 'Request failed');
+  renderVerdict(data);
+}
+
+function checkText(deep) {
+  const text = document.getElementById('msgInput').value.trim();
+  if (!text) return;
+  lastInput = text;
+  postJson('/v1/analyze/text', {text, deep_check: deep});
+}
+function checkUrl() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) return;
+  lastInput = url;
+  postJson('/v1/analyze/url', {url});
+}
+function checkFusion() {
+  const g = id => document.getElementById(id).checked;
+  const ev = {
+    unknown_caller: g('f_unknown'), foreign_or_voip: g('f_voip'), reported_number: g('f_reported'),
+    call_duration_sec: Number(document.getElementById('f_dur').value) || 0,
+    bank_app_opened_during_call: g('f_bank_during'), bank_app_opened_after_call: g('f_bank_after'),
+    otp_sms_arrived_during_call: g('f_otp'), remote_access_app_opened: g('f_remote_open'),
+    remote_access_app_installed: g('f_remote_inst'), bank_app_name: document.getElementById('f_app').value || null
+  };
+  lastInput = JSON.stringify(ev);
+  postJson('/v1/analyze/context', ev);
+}
+async function checkMedia(kind) {
+  const input = document.getElementById(kind === 'image' ? 'imgFile' : 'audFile');
+  if (!input.files[0]) return showError('Please choose a file first.');
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  document.getElementById('result').innerHTML = '<div class="card">Sending to Gemini multimodal + local double-check…</div>';
+  const r = await fetch('/v1/analyze/' + kind, {method: 'POST', body: fd});
+  const data = await r.json();
+  if (!r.ok) return showError(data.detail || 'Failed');
+  renderVerdict(data);
+}
+async function sendFeedback() {
+  if (!lastVerdict) return;
+  const userSaysScam = lastVerdict.risk === 'low';
+  const r = await fetch('/v1/feedback', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      input_preview: lastInput.slice(0, 400),
+      predicted_risk: lastVerdict.risk,
+      user_says_is_scam: userSaysScam,
+      note: 'Reported from web demo'
+    })
+  });
+  if (r.ok) alert('Feedback saved (with personal data automatically redacted) for future training!');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Talk to YasGuard backend (localhost over USB via adb reverse, or Wi-Fi LAN) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Show warning notifications when a scam message arrives on WhatsApp/Telegram/SMS -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Know whether a GSM phone call is active (we NEVER record any call audio!) -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Distinguish unknown callers from saved family contacts -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Detect Kaspi / Halyk / AnyDesk opening during an unknown call (Context Fusion) -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Allow the full-screen red STOP alert to appear on top of banking/remote apps -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_shield"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_shield"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.YasGuard"
+        android:usesCleartextTraffic="true">
+
+        <!-- Main elderly-friendly UI + Share Target from WhatsApp, Telegram, SMS, Chrome, Gallery -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Full-screen red STOP intervention shown by Context Fusion during a high-risk call -->
+        <activity
+            android:name=".ui.InterventionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showOnLockScreen="true"
+            android:taskAffinity="" />
+
+        <!-- Reads incoming SMS, WhatsApp, Telegram notifications + detects OTP codes -->
+        <service
+            android:name=".guard.YasGuardNotificationListener"
+            android:exported="true"
+            android:label="@string/notification_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Screens incoming GSM calls before they ring (metadata only, NO call audio) -->
+        <service
+            android:name=".guard.YasGuardCallScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- Keeps Context Fusion call + banking app guard alive -->
+        <service
+            android:name=".guard.GuardForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="anti_scam_call_and_banking_protection" />
+        </service>
+    </application>
+</manifest>

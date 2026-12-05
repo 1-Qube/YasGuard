@@ -1,0 +1,35 @@
+{
+  "intercept": -9.7677,
+  "weights": {
+    "unknown_caller": 4.3165,
+    "foreign_or_voip": 1.4707,
+    "reported_number": 4.1392,
+    "long_call": 3.1499,
+    "bank_app_opened_during_call": 0.6201,
+    "bank_app_opened_after_call": 2.6151,
+    "otp_sms_arrived_during_call": 1.3062,
+    "remote_access_app_opened": 1.7047,
+    "remote_access_app_installed": 1.1201,
+    "repeated_unknown_calls": 4.0296,
+    "unknown_x_bank_during": 3.578,
+    "unknown_x_otp": 3.7161,
+    "unknown_x_remote": 3.2434
+  },
+  "thresholds": {
+    "medium": 0.42,
+    "high": 0.7
+  },
+  "meta": {
+    "name": "context-fusion-logreg",
+    "version": "0.1",
+    "trained_at": "2026-12-05T23:29:58+00:00",
+    "data_source": "synthetic behavioral benchmark (1200 call sessions)",
+    "cv_metrics": {
+      "precision": 0.9917,
+      "recall": 0.9933,
+      "f1": 0.9925,
+      "fpr": 0.0083,
+      "n_sessions": 1200
+    }
+  }
+}
