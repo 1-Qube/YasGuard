@@ -22,7 +22,7 @@
   "meta": {
     "name": "context-fusion-logreg",
     "version": "0.1",
-    "trained_at": "2026-12-05T23:29:58+00:00",
+    "trained_at": "2026-12-07T08:57:55+00:00",
     "data_source": "synthetic behavioral benchmark (1200 call sessions)",
     "cv_metrics": {
       "precision": 0.9917,

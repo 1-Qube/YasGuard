@@ -1,7 +1,7 @@
 [project]
-name = "yasguard-backend"
-version = "0.1.0"
-description = "YasGuard AI backend: detects scams in Kazakh/Russian messages, links, screenshots and voice."
+name = "pause-backend"
+version = "1.0.0"
+description = "Pause. AI backend: detects scams in Kazakh/Russian/English messages, links, phone numbers, screenshots, voice, and live call behavior."
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi>=0.115",
@@ -9,6 +9,7 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "python-multipart>=0.0.9",
+    "httpx>=0.27",
     "scikit-learn>=1.5",
     "joblib>=1.4",
     "pandas>=2.2",
@@ -16,7 +17,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

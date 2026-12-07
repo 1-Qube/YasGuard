@@ -1,9 +1,10 @@
 """Tier 3: Gemini LLM reasoner (free tier).
 
-Used only for hard cases (the cheap tiers are unsure), for screenshots, and for voice messages.
+Used only for hard cases (when local tiers are unsure), screenshots, and voice notes.
 - Text sent here is ALWAYS redacted first (see pii.py).
-- Gemini must answer in a strict JSON schema, so the result is machine-checkable.
-- The LLM is never the only judge: cascade.py blends its score with our own rules + ML model.
+- Gemini must answer in a strict Pydantic JSON schema (`LlmVerdict`) with trilingual
+  explanations (English, Kazakh, Russian).
+- The LLM is never the sole decider: cascade.py blends its score with rules + ML.
 """
 import logging
 
@@ -12,10 +13,10 @@ from pydantic import BaseModel
 from app.config import settings
 from app.schemas import ScamType, Tactic
 
-log = logging.getLogger("yasguard.llm")
+log = logging.getLogger("pause.llm")
 
-SYSTEM_PROMPT = """You are YasGuard, an anti-fraud expert protecting ELDERLY people in Kazakhstan.
-You analyze messages, screenshots and voice messages in Kazakh, Russian, or a mix of both.
+SYSTEM_PROMPT = """You are Pause., an anti-fraud safety expert protecting ELDERLY people in Kazakhstan.
+You analyze messages, screenshots and voice messages in Kazakh, Russian, English, or a mix of Kazakh and Russian.
 
 Common scams in Kazakhstan:
 - fake_bank_security: "служба безопасности Kaspi/Halyk", "безопасный счёт", asking for SMS codes or card data.
@@ -37,8 +38,8 @@ Do not flag those as scams. Personal data in the input is masked like [CARD], [P
 Rules:
 - scam_probability: 0.0 (surely safe) .. 1.0 (surely scam). Be calibrated, do not exaggerate.
 - evidence: short exact quotes or visual signs from the input.
-- explanation_kk and explanation_ru: ONE or TWO very simple sentences for a grandmother,
-  saying what is happening and what to do. Kazakh must be natural Kazakh (Cyrillic).
+- explanation_en, explanation_kk, explanation_ru: ONE or TWO very simple, calm sentences for a grandparent,
+  explaining what is happening and what to do. Kazakh must be natural Kazakh (Cyrillic).
 - extracted_text: for images/audio, the text you read or heard (max 1500 chars); empty for text input.
 """
 
@@ -48,6 +49,7 @@ class LlmVerdict(BaseModel):
     scam_type: ScamType
     tactics: list[Tactic]
     evidence: list[str]
+    explanation_en: str
     explanation_kk: str
     explanation_ru: str
     extracted_text: str
@@ -59,7 +61,7 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
-        from google import genai  # imported lazily so the app starts even without the package
+        from google import genai
 
         _client = genai.Client(api_key=settings.gemini_api_key)
     return _client
@@ -86,7 +88,7 @@ def _call(contents: list) -> LlmVerdict | None:
             result.scam_probability = min(1.0, max(0.0, result.scam_probability))
             return result
         return LlmVerdict.model_validate_json(response.text)
-    except Exception as exc:  # quota exceeded, network down, bad key... -> fall back gracefully
+    except Exception as exc:
         log.warning("Gemini call failed: %s", exc)
         return None
 
@@ -103,10 +105,14 @@ def analyze_media(data: bytes, mime_type: str, kind: str) -> LlmVerdict | None:
     from google.genai import types
 
     if kind == "image":
-        prompt = ("This is a screenshot an elderly person received or saw (chat, SMS, website, "
-                  "payment page). Read all text, check for fake bank/eGov pages, and analyze it.")
+        prompt = (
+            "This is a screenshot an elderly person received or saw (chat, SMS, website, "
+            "payment page). Read all text, check for fake bank/eGov pages, and analyze it."
+        )
     else:
-        prompt = ("This is a voice message or call recording an elderly person received. "
-                  "Transcribe it (Kazakh/Russian) into extracted_text and analyze it. "
-                  "Also note if the voice sounds robotic or synthetic (possible AI voice clone).")
+        prompt = (
+            "This is a voice message or call recording an elderly person received. "
+            "Transcribe it (Kazakh/Russian/English) into extracted_text and analyze it. "
+            "Also note if the voice sounds robotic or synthetic (possible AI voice clone)."
+        )
     return _call([types.Part.from_bytes(data=data, mime_type=mime_type), prompt])

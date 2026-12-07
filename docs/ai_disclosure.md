@@ -1,6 +1,6 @@
-# YasGuard — Responsible AI Disclosure (Infomatrix Asia)
+# Pause. — Responsible AI Disclosure (Infomatrix Asia)
 
-This document follows the Infomatrix Asia **Responsible & Transparent AI** guidelines. It lists every AI model, dataset, external API, privacy safeguard, and limitation in YasGuard.
+This document follows the Infomatrix Asia **Responsible & Transparent AI** guidelines. It lists every AI model, dataset, external API, privacy safeguard, and limitation in **Pause.** *(repository: YasGuard)*.
 
 ---
 

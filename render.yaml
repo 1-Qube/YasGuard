@@ -1,0 +1,19 @@
+# One-click HTTPS deployment config for Render.com (connect your GitHub repo -> Blueprint)
+services:
+  - type: web
+    name: pause-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: LLM_ENABLED
+        value: "true"
+      - key: LIVE_URL_CHECKS
+        value: "true"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"

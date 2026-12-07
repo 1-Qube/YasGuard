@@ -88,11 +88,17 @@ class YasGuardNotificationListener : NotificationListenerService() {
 
         val lang = Prefs(this).language
         val title = if (verdict.risk == Risk.HIGH) {
-            if (lang == "kk") "🔴 АЛАЯҚТЫҚ БОЛУЫ МҮМКІН! ($sender)"
-            else "🔴 ОСТОРОЖНО, МОШЕННИКИ! ($sender)"
+            when (lang) {
+                "kk" -> "Pause. — Алаяқтық болуы мүмкін ($sender)"
+                "ru" -> "Pause. — Похоже на обман ($sender)"
+                else -> "Pause. — Possible scam ($sender)"
+            }
         } else {
-            if (lang == "kk") "🟡 Күдікті хабарлама ($sender)"
-            else "🟡 Подозрительное сообщение ($sender)"
+            when (lang) {
+                "kk" -> "Pause. — Абай болыңыз ($sender)"
+                "ru" -> "Pause. — Будьте осторожны ($sender)"
+                else -> "Pause. — Be careful ($sender)"
+            }
         }
 
         val openIntent = Intent(this, MainActivity::class.java).apply {

@@ -1,10 +1,10 @@
-# 🛡️ YasGuard — AI Anti-Scam Guardian for Elderly People in Kazakhstan
+# Pause. — AI Scam Safety for Elderly People in Kazakhstan
 
-**Infomatrix Asia · AI Solutions Track**
+**Infomatrix Asia · AI Solutions Track** · *Take a breath. Check before you act.*
 
-> **Current Status:** `v0.2-prototype` — Working AI backend (3-tier cascade + Gemini `gemini-3.8-flash`), trained `KazScam` & Context Fusion ML models, live browser demo & Call+Bank simulator, full Android Kotlin/Compose project scaffold, and Infomatrix Responsible AI documentation. See the **[Production & Competition Readiness Checklist](#-what-needs-to-be-done-to-be-fully-ready-to-deploy-34-day-plan)** below for everything remaining before final deployment.
+> **Current Status:** `v0.3-prototype` — Branded as **Pause.** with the 10-screen editorial UI (`DM Serif Display` + `Inter`, warm paper `#F8F3E7`, forest green `#192F25`, coral `#FF7F5C`, sage `#D9E6DA`) built into **both** the Web App (`http://localhost:8000/`) and the Android Kotlin/Compose app (`android/`), backed by our 3-tier AI cascade + `gemini-3.8-flash` + on-device Context Fusion ML. See the **[Production & Competition Readiness Checklist](#-what-needs-to-be-done-to-be-fully-ready-to-deploy-34-day-plan)** below for remaining steps before final deployment.
 
-YasGuard protects elderly citizens in Kazakhstan and Central Asia from phone, SMS, WhatsApp, and Telegram scams across **Kazakh, Russian, and code-switched speech**.
+**Pause.** protects elderly citizens in Kazakhstan and Central Asia from phone, SMS, WhatsApp, and Telegram scams across **Kazakh, Russian, and English**.
 
 ---
 
@@ -35,7 +35,7 @@ uv run python -m ml.evaluate
 # 3. Run automated tests (17 tests)
 uv run pytest -q
 
-# 4. Start API + Web Demo (open http://localhost:8000/)
+# 4. Start API + Pause. Web App (open http://localhost:8000/)
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -49,11 +49,11 @@ See [docs/demo_script.md](docs/demo_script.md) for running the Android app over 
 YasGuard/
 ├── backend/                  # Python 3.13 + FastAPI + scikit-learn + Gemini
 │   ├── app/
-│   │   ├── main.py           # REST API + built-in Web Demo at http://localhost:8000/
+│   │   ├── main.py           # REST API + Pause. 10-screen Web App at http://localhost:8000/
 │   │   ├── cascade.py        # 3-tier AI cascade & score ensemble
 │   │   ├── pii.py            # Personal data redactor (cards, IIN, phones, OTPs)
 │   │   ├── analyzers/        # rules.py, url_analyzer.py, text_model.py, context_fusion.py, llm.py
-│   │   └── static/index.html # Live browser demo & Call+Bank simulator
+│   │   └── static/index.html # Pause. editorial 10-screen interactive Web App
 │   ├── data/kazscam_seed.csv # 274 Kazakh/Russian/mixed scam & legit messages
 │   ├── ml/                   # train.py, train_fusion.py, evaluate.py
 │   └── tests/                # 17 automated unit & API tests (pytest)

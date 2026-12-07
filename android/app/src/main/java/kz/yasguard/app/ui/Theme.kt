@@ -1,51 +1,292 @@
 package kz.yasguard.app.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** High-contrast, large-text palette designed specifically for elderly users. */
-object YasColors {
-    val Navy = Color(0xFF0D2B4E)
-    val Primary = Color(0xFF14539A)
-    val SafeGreen = Color(0xFF157A4A)
-    val WarnAmber = Color(0xFFC47A00)
-    val DangerRed = Color(0xFFC62828)
-    val SurfaceBg = Color(0xFFF4F7FB)
-    val CardWhite = Color(0xFFFFFFFF)
-    val TextDark = Color(0xFF102033)
-    val TextMuted = Color(0xFF4A5D73)
+/**
+ * Exact editorial design tokens from PAUSE.fig:
+ * Warm cream paper + deep forest green + warm coral + soft sage + hairline rules.
+ */
+object PauseColors {
+    val Paper = Color(0xFFF8F3E7)
+    val PaperSubtle = Color(0xFFF2ECDE)
+    val PaperInput = Color(0xFFFCF9F2)
+    val Forest = Color(0xFF192F25)
+    val Coral = Color(0xFFFF7F5C)
+    val CoralDark = Color(0xFFC95334)
+    val Sage = Color(0xFFD9E6DA)
+    val Muted = Color(0xFF666D64)
+    val Line = Color(0xFFD4CEC0)
 }
 
-private val LightColors = lightColorScheme(
-    primary = YasColors.Primary,
-    onPrimary = Color.White,
-    background = YasColors.SurfaceBg,
-    surface = YasColors.CardWhite,
-    onBackground = YasColors.TextDark,
-    onSurface = YasColors.TextDark,
-    error = YasColors.DangerRed,
+private val PauseLightScheme = lightColorScheme(
+    primary = PauseColors.Forest,
+    onPrimary = PauseColors.Paper,
+    background = PauseColors.Paper,
+    surface = PauseColors.PaperInput,
+    onBackground = PauseColors.Forest,
+    onSurface = PauseColors.Forest,
+    error = PauseColors.Coral,
 )
 
-private val ElderlyTypography = Typography(
-    headlineLarge = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp),
-    headlineMedium = TextStyle(fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp),
-    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp),
-    bodyLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Normal, lineHeight = 25.sp),
-    bodyMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 22.sp),
-    labelLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+private val PauseTypography = Typography(
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.Serif,
+        fontSize = 36.sp,
+        lineHeight = 40.sp,
+        fontWeight = FontWeight.Bold,
+        color = PauseColors.Forest,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.Serif,
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.Bold,
+        color = PauseColors.Forest,
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PauseColors.Forest,
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontSize = 16.sp,
+        lineHeight = 23.sp,
+        color = PauseColors.Forest,
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        color = PauseColors.Muted,
+    ),
 )
 
 @Composable
-fun YasGuardTheme(content: @Composable () -> Unit) {
+fun PauseTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = LightColors,
-        typography = ElderlyTypography,
+        colorScheme = PauseLightScheme,
+        typography = PauseTypography,
         content = content,
     )
+}
+
+/** Small coral circle with crisp dark pause bars used next to the "Pause." wordmark. */
+@Composable
+fun PauseDotMark(size: Dp = 24.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(PauseColors.Coral, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(size * 0.44f)) {
+            val barW = this.size.width * 0.28f
+            val barH = this.size.height
+            drawRect(PauseColors.Forest, topLeft = Offset(this.size.width * 0.12f, 0f), size = Size(barW, barH))
+            drawRect(PauseColors.Forest, topLeft = Offset(this.size.width * 0.60f, 0f), size = Size(barW, barH))
+        }
+    }
+}
+
+/** Printed concentric rings + coral pause seal inside the Home "Take a breath." hero poster. */
+@Composable
+fun PauseHeroSeal(size: Dp = 88.dp) {
+    Canvas(modifier = Modifier.size(size)) {
+        val center = Offset(this.size.width / 2f, this.size.height / 2f)
+        val r = this.size.minDimension / 2f
+        drawCircle(
+            color = PauseColors.Paper.copy(alpha = 0.24f),
+            radius = r * 0.96f,
+            center = center,
+            style = Stroke(width = 1.2.dp.toPx()),
+        )
+        drawCircle(
+            color = PauseColors.Coral.copy(alpha = 0.58f),
+            radius = r * 0.82f,
+            center = center,
+            style = Stroke(
+                width = 1.2.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f), 0f),
+            ),
+        )
+        drawCircle(color = PauseColors.Coral, radius = r * 0.64f, center = center)
+        val barW = r * 0.14f
+        val barH = r * 0.56f
+        val topY = center.y - barH / 2f
+        drawRect(PauseColors.Forest, Offset(center.x - barW * 1.45f, topY), Size(barW, barH))
+        drawRect(PauseColors.Forest, Offset(center.x + barW * 0.45f, topY), Size(barW, barH))
+    }
+}
+
+@Composable
+fun EyebrowText(text: String, color: Color = PauseColors.Muted) {
+    Text(
+        text = text.uppercase(),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 1.3.sp,
+        color = color,
+    )
+}
+
+/** Flat deep forest green rectangular primary CTA with left text and right "→" arrow. */
+@Composable
+fun PausePrimaryButton(
+    text: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(0.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = PauseColors.Forest,
+            contentColor = PauseColors.Paper,
+        ),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text("→", fontSize = 17.sp)
+        }
+    }
+}
+
+/** Sharp hairline-bordered outline button matching "Back to home →" / "I know this caller →". */
+@Composable
+fun PauseOutlineButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(0.dp),
+        border = BorderStroke(1.dp, PauseColors.Forest),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = PauseColors.Forest),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 15.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("→", fontSize = 16.sp)
+        }
+    }
+}
+
+/** Hairline editorial row matching PAUSE.fig list items. */
+@Composable
+fun PauseListRow(
+    title: String,
+    subtitle: String? = null,
+    leadingTag: String? = null,
+    trailingText: String = "→",
+    trailingColor: Color = PauseColors.Forest,
+    onClick: (() -> Unit)? = null,
+) {
+    val mod = if (onClick != null) {
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp)
+    } else {
+        Modifier.fillMaxWidth().padding(vertical = 13.dp)
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = mod,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f).padding(end = 10.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (leadingTag != null) {
+                    Text(
+                        text = leadingTag,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = PauseColors.CoralDark,
+                        modifier = Modifier.width(24.dp).padding(top = 2.dp),
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = PauseColors.Forest)
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(subtitle, fontSize = 13.sp, color = PauseColors.Muted, lineHeight = 18.sp)
+                    }
+                }
+            }
+            if (trailingText.isNotEmpty()) {
+                Text(trailingText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = trailingColor)
+            }
+        }
+        HorizontalDivider(color = PauseColors.Line, thickness = 1.dp)
+    }
+}
+
+/** Soft sage advice callout block. */
+@Composable
+fun PauseSageCallout(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(PauseColors.Sage)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = PauseColors.Forest,
+            lineHeight = 20.sp,
+        )
+    }
 }

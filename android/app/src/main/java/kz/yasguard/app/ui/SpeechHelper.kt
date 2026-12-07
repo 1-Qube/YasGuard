@@ -35,7 +35,11 @@ class SpeechHelper(context: Context) {
             return
         }
         val engine = tts ?: return
-        val target = if (lang == "kk") Locale("kk", "KZ") else Locale("ru", "RU")
+        val target = when (lang) {
+            "kk" -> Locale("kk", "KZ")
+            "en" -> Locale.US
+            else -> Locale("ru", "RU")
+        }
         val res = engine.setLanguage(target)
         if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
             engine.setLanguage(Locale("ru", "RU"))

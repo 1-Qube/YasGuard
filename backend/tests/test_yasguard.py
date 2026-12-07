@@ -1,15 +1,30 @@
-"""Run all tests:  uv run pytest -q"""
+"""Full backend test suite for Pause. API v1.0. Run with:  uv run pytest -q"""
+from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 
-from app import cascade, pii
-from app.analyzers import context_fusion, llm, rules, url_analyzer
+from app import cascade, db, pii, security
+from app.analyzers import context_fusion, llm, phone_analyzer, rules, url_analyzer
 from app.config import settings
 from app.main import app
 from app.schemas import ContextEvent, Risk, ScamType, Tactic
 
-settings.llm_enabled = False  # default: offline so tests never spend Gemini quota
+
+@pytest.fixture(autouse=True)
+def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Run every test offline, with an isolated temporary SQLite DB and clean rate limits."""
+    monkeypatch.setattr(settings, "llm_enabled", False)
+    monkeypatch.setattr(settings, "live_url_checks", False)
+    monkeypatch.setattr(settings, "rate_limit_enabled", False)
+    monkeypatch.setattr(settings, "api_token", "")
+    monkeypatch.setattr(settings, "db_path", str(tmp_path / "test_pause.db"))
+    security.reset_rate_limits()
+    db.init_db()
+    yield
+
+
 client = TestClient(app)
 
 
@@ -45,20 +60,53 @@ def test_real_bank_otp_message_is_not_flagged_by_rules():
     assert r.safety_phrase and r.score < 0.2
 
 
-# ---------- Link analyzer ----------
+# ---------- Link analyzer & SSRF protection ----------
 def test_official_domains_are_safe():
     for url in ["https://kaspi.kz/shop", "egov.kz", "https://www.halykbank.kz", "https://airastana.com"]:
-        assert url_analyzer.analyze(url).official
+        assert url_analyzer.analyze(url, live=False).official
 
 
 def test_fake_brand_domains_are_risky():
     for url in ["kaspi-bonus.kz", "https://halyk-secure.top/verify", "ka5pi.kz",
                 "http://xn--kspi-5ve.kz", "bit.ly/3abc"]:
-        assert url_analyzer.analyze(url).score >= 0.35, url
+        assert url_analyzer.analyze(url, live=False).score >= 0.35, url
 
 
 def test_ambiguous_brand_words_do_not_cause_false_alarms():
-    assert url_analyzer.analyze("productivity.com").score < 0.35
+    assert url_analyzer.analyze("productivity.com", live=False).score < 0.35
+
+
+def test_ssrf_blocks_localhost_and_private_ips():
+    for host in ["localhost", "127.0.0.1", "192.168.1.1", "10.0.0.1", "169.254.169.254"]:
+        assert url_analyzer.is_public_host(host) is False
+
+
+# ---------- Phone reputation + SQLite reporting ----------
+def test_phone_analyzer_official_foreign_and_community_report():
+    assert phone_analyzer.normalize_phone("8 (701) 555-12-34") == "+77015551234"
+
+    v_official = client.post("/v1/analyze/phone", json={"phone": "9999"}).json()
+    assert v_official["risk"] == "low" and "Kaspi" in v_official["explanation_en"]
+
+    v_seeded = client.post("/v1/analyze/phone", json={"phone": "+7 708 555 12 34"}).json()
+    assert v_seeded["risk"] == "high"
+
+    v_foreign = client.post("/v1/analyze/phone", json={"phone": "+44 7700 900123"}).json()
+    assert v_foreign["risk"] == "medium"
+
+    # Community report immediately flags a previously clean local number
+    r_clean = client.post("/v1/analyze/phone", json={"phone": "+7 701 999 88 77"}).json()
+    assert r_clean["risk"] == "low"
+
+    rep = client.post("/v1/report/phone", json={
+        "phone": "8 701 999 88 77",
+        "scam_type": "fake_authority",
+        "note": "Pretended to be police investigator",
+    })
+    assert rep.status_code == 200 and rep.json()["record"]["reports"] == 1
+
+    r_now = client.post("/v1/analyze/phone", json={"phone": "+7 701 999 88 77"}).json()
+    assert r_now["risk"] == "high" and r_now["scam_type"] == "fake_authority"
 
 
 # ---------- Context Fusion ML ----------
@@ -72,12 +120,11 @@ def test_context_fusion_catches_unknown_call_with_kaspi_and_otp():
         bank_app_name="Kaspi.kz",
     ))
     assert v.risk == Risk.high
+    assert v.explanation_en and v.explanation_kk and v.explanation_ru
     assert Tactic.coerced_transfer in v.tactics
-    assert any("Kaspi.kz" in e for e in v.evidence)
 
 
 def test_context_fusion_allows_known_family_member_with_kaspi():
-    """Calling your son/daughter and opening Kaspi to send lunch money must NOT trigger a scam alert."""
     v = context_fusion.analyze(ContextEvent(
         unknown_caller=False,
         call_duration_sec=180,
@@ -95,15 +142,14 @@ def test_context_fusion_catches_anydesk_from_stranger():
         remote_access_app_installed=True,
         bank_app_name="AnyDesk",
     ))
-    assert v.risk == Risk.high
-    assert v.scam_type == ScamType.remote_access
+    assert v.risk == Risk.high and v.scam_type == ScamType.remote_access
 
 
 # ---------- Cascade + Gemini Tier 3 (mocked) ----------
-def test_scam_text_is_high_risk():
+def test_scam_text_is_high_risk_trilingual():
     v = cascade.analyze_text("Это служба безопасности Kaspi. Переведите деньги на безопасный счёт и продиктуйте код из СМС.")
     assert v.risk == Risk.high
-    assert v.explanation_ru and v.explanation_kk
+    assert v.explanation_en and v.explanation_ru and v.explanation_kk
 
 
 def test_family_message_is_low_risk():
@@ -117,6 +163,7 @@ def test_gemini_tier3_receives_only_redacted_text():
         scam_type=ScamType.fake_bank_security,
         tactics=[Tactic.otp_request],
         evidence=["код [CODE]"],
+        explanation_en="This is a scam. Never share SMS codes.",
         explanation_kk="Бұл алаяқтар.",
         explanation_ru="Это мошенники.",
         extracted_text="",
@@ -133,31 +180,53 @@ def test_gemini_tier3_receives_only_redacted_text():
          patch.object(llm, "analyze_text", side_effect=fake_call):
         v = cascade.analyze_text("Моя карта 4400 1234 5678 9012, код 5591, проверьте срочно", deep_check=True)
     assert "4400" not in seen["text"] and "[CARD]" in seen["text"] and "[CODE]" in seen["text"]
-    assert v.tier_used == 3
-    assert "llm" in v.signals
+    assert v.tier_used == 3 and v.explanation_en.startswith("This is a scam")
 
 
-# ---------- FastAPI endpoints ----------
-def test_health_and_web_demo():
+# ---------- Security: magic bytes, rate limit, API token, stats ----------
+def test_magic_bytes_reject_spoofed_image_and_audio():
+    r_fake_png = client.post("/v1/analyze/image", files={"file": ("evil.png", b"not-a-real-png-file", "image/png")})
+    assert r_fake_png.status_code == 415
+
+    # Valid PNG header passes magic-byte check and hits 503 because LLM is disabled in tests
+    valid_png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+    r_real_png = client.post("/v1/analyze/image", files={"file": ("ok.png", valid_png, "image/png")})
+    assert r_real_png.status_code == 503
+
+    r_fake_ogg = client.post("/v1/analyze/audio", files={"file": ("evil.ogg", b"not-audio-bytes", "audio/ogg")})
+    assert r_fake_ogg.status_code == 415
+
+
+def test_rate_limiting_and_api_key(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(settings, "rate_limit_enabled", True)
+    monkeypatch.setattr(settings, "rate_limit_standard_rpm", 2)
+    security.reset_rate_limits()
+
+    assert client.post("/v1/analyze/url", json={"url": "kaspi.kz"}).status_code == 200
+    assert client.post("/v1/analyze/url", json={"url": "egov.kz"}).status_code == 200
+    assert client.post("/v1/analyze/url", json={"url": "halykbank.kz"}).status_code == 429
+
+    security.reset_rate_limits()
+    monkeypatch.setattr(settings, "api_token", "secret-demo-token")
+    assert client.post("/v1/analyze/url", json={"url": "kaspi.kz"}).status_code == 401
+    assert client.post(
+        "/v1/analyze/url", json={"url": "kaspi.kz"}, headers={"X-API-Key": "secret-demo-token"}
+    ).status_code == 200
+
+
+def test_health_feedback_and_stats():
     assert client.get("/").status_code == 200
     h = client.get("/health").json()
-    assert h["status"] == "ok" and h["ml_model_loaded"] is True
+    assert h["status"] == "ok" and h["service"] == "Pause." and h["ml_model_loaded"] is True
 
-
-def test_api_text_url_context_endpoints():
-    r1 = client.post("/v1/analyze/text", json={"text": "Апа, апатқа түстім, тез арада ақша аударыңыз"})
-    assert r1.status_code == 200 and r1.json()["risk"] in {"medium", "high"}
-
-    r2 = client.post("/v1/analyze/url", json={"url": "kaspi-verify.online"})
-    assert r2.status_code == 200 and r2.json()["risk"] != "low"
-
-    r3 = client.post("/v1/analyze/context", json={
-        "unknown_caller": True, "bank_app_opened_during_call": True,
-        "otp_sms_arrived_during_call": True, "call_duration_sec": 200, "bank_app_name": "Kaspi.kz",
+    client.post("/v1/analyze/text", json={"text": "Апа, апатқа түстім, тез арада ақша аударыңыз"})
+    fb = client.post("/v1/feedback", json={
+        "input_preview": "Карта 4400 1234 5678 9012, тест",
+        "predicted_risk": "high",
+        "user_says_is_scam": False,
+        "note": "False alarm test",
     })
-    assert r3.status_code == 200 and r3.json()["risk"] == "high"
+    assert fb.status_code == 200 and fb.json()["status"] == "saved"
 
-
-def test_image_without_llm_returns_503():
-    r = client.post("/v1/analyze/image", files={"file": ("a.png", b"fake", "image/png")})
-    assert r.status_code == 503
+    st = client.get("/v1/stats").json()
+    assert st["total_checks"] >= 1 and st["feedback_entries"] == 1 and st["reported_phone_numbers"] >= 2

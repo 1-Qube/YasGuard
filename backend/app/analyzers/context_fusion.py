@@ -151,6 +151,10 @@ def analyze(ev: ContextEvent) -> Verdict:
         evidence.insert(0, f"Приложение: {ev.bank_app_name}")
 
     if risk == Risk.high:
+        en = (
+            "Stop! Never transfer money or read SMS codes aloud during a call with a stranger. "
+            "Hang up and call a family member you trust."
+        )
         kk = (
             "ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз. "
             "Тұтқаны қойып, туысыңызға қоңырау шалыңыз!"
@@ -161,10 +165,12 @@ def analyze(ev: ContextEvent) -> Verdict:
         )
         action = "hang_up_and_call_family"
     elif risk == Risk.medium:
+        en = "Be careful. A banking app was opened around an unknown call — slow down and check with family first."
         kk = "Абай болыңыз! Бейтаныс қоңырау кезінде банкке кірдіңіз. Асықпаңыз, алдымен жақындарыңызбен сөйлесіңіз."
         ru = "Осторожно! Вы открыли банк во время или после незнакомого звонка. Не торопитесь, посоветуйтесь с родными."
         action = "do_not_pay_check_with_family"
     else:
+        en = "No suspicious call-and-banking activity was detected."
         kk = "Қоңырау кезінде қауіпті әрекет байқалған жоқ."
         ru = "Подозрительных действий во время звонка не обнаружено."
         action = "looks_safe"
@@ -175,6 +181,7 @@ def analyze(ev: ContextEvent) -> Verdict:
         scam_type=scam_type,
         tactics=tactics,
         evidence=evidence[:6],
+        explanation_en=en,
         explanation_kk=kk,
         explanation_ru=ru,
         action=action,

@@ -185,8 +185,9 @@ def train_and_evaluate() -> dict:
 
     FUSION_WEIGHTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     FUSION_WEIGHTS_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    ANDROID_ASSETS.parent.mkdir(parents=True, exist_ok=True)
-    ANDROID_ASSETS.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    if (Path(__file__).resolve().parents[2] / "android").exists():
+        ANDROID_ASSETS.parent.mkdir(parents=True, exist_ok=True)
+        ANDROID_ASSETS.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload
 
 

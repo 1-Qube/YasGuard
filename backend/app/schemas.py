@@ -1,29 +1,29 @@
-"""The 'Verdict' is the single answer format that every client (Android app, Web demo, tests) receives."""
+"""The 'Verdict' is the single answer format every client (Android, Web, tests) receives."""
 from enum import Enum
 
 from pydantic import BaseModel, Field
 
 
 class Risk(str, Enum):
-    low = "low"        # green: looks safe
-    medium = "medium"  # yellow: be careful
-    high = "high"      # red: scam
+    low = "low"        # sage: looks safe
+    medium = "medium"  # coral/caution: be careful
+    high = "high"      # coral/stop: possible scam
 
 
 class ScamType(str, Enum):
-    fake_bank_security = "fake_bank_security"    # "bank security service", "safe account"
-    fake_authority = "fake_authority"            # police, KNB, AFM, National Bank
-    relative_in_trouble = "relative_in_trouble"  # "mom, I had an accident"
-    social_payment = "social_payment"            # pension, benefits, eGov payouts
-    operator_sim = "operator_sim"                # "your SIM / number will be blocked"
+    fake_bank_security = "fake_bank_security"      # "bank security service", "safe account"
+    fake_authority = "fake_authority"              # police, KNB, AFM, National Bank
+    relative_in_trouble = "relative_in_trouble"    # "mom, I had an accident"
+    social_payment = "social_payment"              # pension, benefits, eGov payouts
+    operator_sim = "operator_sim"                  # "your SIM / number will be blocked"
     marketplace_delivery = "marketplace_delivery"  # OLX, Krisha, Kazpost, parcels
-    account_takeover = "account_takeover"        # "vote for my niece", code theft
-    investment = "investment"                    # fake investing, crypto, deepfake celebs
-    remote_access = "remote_access"              # AnyDesk, RustDesk
-    prize_lottery = "prize_lottery"              # "you won a prize"
-    job_dropper = "job_dropper"                  # easy job, rent your card
+    account_takeover = "account_takeover"          # "vote for my niece", code theft
+    investment = "investment"                      # fake investing, crypto, deepfake celebs
+    remote_access = "remote_access"                # AnyDesk, RustDesk
+    prize_lottery = "prize_lottery"                # "you won a prize"
+    job_dropper = "job_dropper"                    # easy job, rent your card
     other = "other"
-    none = "none"                                # not a scam
+    none = "none"                                  # not a scam
 
 
 class Tactic(str, Enum):
@@ -37,7 +37,8 @@ class Tactic(str, Enum):
     suspicious_link = "suspicious_link"
     too_good_to_be_true = "too_good_to_be_true"
     emotional_pressure = "emotional_pressure"
-    coerced_transfer = "coerced_transfer"        # Context Fusion: call + bank app / OTP
+    coerced_transfer = "coerced_transfer"          # Context Fusion: call + bank app / OTP
+    suspicious_caller = "suspicious_caller"        # Reported or spoof-prone phone number
 
 
 class LinkReport(BaseModel):
@@ -46,6 +47,8 @@ class LinkReport(BaseModel):
     score: float = Field(ge=0, le=1)
     reasons: list[str] = []
     official: bool = False
+    resolved_url: str | None = None
+    domain_age_days: int | None = None
 
 
 class Verdict(BaseModel):
@@ -54,14 +57,15 @@ class Verdict(BaseModel):
     scam_type: ScamType = ScamType.none
     tactics: list[Tactic] = []
     evidence: list[str] = Field(default=[], description="Phrases or signals that triggered the verdict")
+    explanation_en: str = ""
     explanation_kk: str
     explanation_ru: str
     action: str = Field(description="What the elderly user should do")
     links: list[LinkReport] = []
     extracted_text: str | None = Field(default=None, description="Text read from a screenshot or voice message")
-    tier_used: int = Field(description="0=rules, 1=ML model, 3=Gemini LLM")
+    tier_used: int = Field(description="0=rules/url/phone, 1=local ML, 3=Gemini LLM")
     signals: dict[str, float] = Field(default={}, description="Score of each AI component, for transparency")
-    redacted_preview: str | None = Field(default=None, description="PII-masked text (shown for transparency)")
+    redacted_preview: str | None = Field(default=None, description="PII-masked text (privacy proof)")
 
 
 class TextRequest(BaseModel):
@@ -72,6 +76,16 @@ class TextRequest(BaseModel):
 
 class UrlRequest(BaseModel):
     url: str = Field(min_length=3, max_length=2000)
+
+
+class PhoneRequest(BaseModel):
+    phone: str = Field(min_length=3, max_length=40, description="Phone number or shortcode (e.g. +7 701..., 1414)")
+
+
+class PhoneReportRequest(BaseModel):
+    phone: str = Field(min_length=5, max_length=40)
+    scam_type: ScamType = ScamType.other
+    note: str = Field(default="", max_length=300)
 
 
 class ContextEvent(BaseModel):

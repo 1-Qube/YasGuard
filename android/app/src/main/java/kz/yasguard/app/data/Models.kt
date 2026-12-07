@@ -23,6 +23,7 @@ data class Verdict(
     val scamType: String = "none",
     val tactics: List<String> = emptyList(),
     val evidence: List<String> = emptyList(),
+    val explanationEn: String = "",
     val explanationKk: String,
     val explanationRu: String,
     val action: String = "looks_safe",
@@ -31,8 +32,11 @@ data class Verdict(
     val signals: Map<String, Double> = emptyMap(),
     val offlineFallback: Boolean = false,
 ) {
-    fun explanation(lang: String): String =
-        if (lang == "kk") explanationKk else explanationRu
+    fun explanation(lang: String): String = when (lang) {
+        "kk" -> explanationKk
+        "en" -> explanationEn.ifBlank { explanationRu }
+        else -> explanationRu
+    }
 
     companion object {
         fun fromJson(jsonStr: String): Verdict {
@@ -68,6 +72,7 @@ data class Verdict(
                 scamType = o.optString("scam_type", "none"),
                 tactics = tactics,
                 evidence = evidence,
+                explanationEn = o.optString("explanation_en", ""),
                 explanationKk = o.optString("explanation_kk", ""),
                 explanationRu = o.optString("explanation_ru", ""),
                 action = o.optString("action", "looks_safe"),

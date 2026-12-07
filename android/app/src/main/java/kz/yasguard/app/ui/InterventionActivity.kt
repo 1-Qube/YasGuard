@@ -7,35 +7,33 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kz.yasguard.app.data.Prefs
 
 /**
- * Full-screen red STOP intervention triggered by the Context Fusion ML engine
- * when an elderly user opens Kaspi/Halyk/AnyDesk or receives an OTP during an unknown call.
+ * Screen 08 · Live call warning (Context Fusion full-screen intervention).
  *
- * Automatically speaks the warning aloud in Kazakh or Russian and offers 1-tap "Call Family".
+ * Matches PAUSE.fig pixel-for-pixel: warm paper canvas, coral STOP poster ("Hang up. Don't transfer."),
+ * hairline "Why Pause stepped in" reasons, soft sage advice block, flat forest-green "Call family now →",
+ * and crisp bordered "I know this caller →" button.
  */
 class InterventionActivity : ComponentActivity() {
 
@@ -50,12 +48,16 @@ class InterventionActivity : ComponentActivity() {
         prefs = Prefs(this)
         speech = SpeechHelper(this)
 
-        val score = intent.getDoubleExtra("score", 0.95)
+        val score = intent.getDoubleExtra("score", 0.99)
         val explanationKk = intent.getStringExtra("explanation_kk")
-            ?: "ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз!"
+            ?: "ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз."
         val explanationRu = intent.getStringExtra("explanation_ru")
-            ?: "СТОП! Не переводите деньги и не диктуйте SMS-коды во время звонка с незнакомцем!"
-        val evidence = intent.getStringArrayListExtra("evidence") ?: arrayListOf()
+            ?: "СТОП! Не переводите деньги и не диктуйте SMS-коды во время звонка с незнакомцем."
+        val evidence = intent.getStringArrayListExtra("evidence") ?: arrayListOf(
+            "Unknown WhatsApp call",
+            "Kaspi.kz opened during the call",
+            "SMS confirmation code arrived",
+        )
 
         val lang = prefs.language
         val spoken = if (lang == "kk") explanationKk else explanationRu
@@ -64,15 +66,14 @@ class InterventionActivity : ComponentActivity() {
         }
 
         setContent {
-            YasGuardTheme {
-                InterventionScreen(
+            PauseTheme {
+                LiveCallWarningScreen(
                     lang = lang,
                     scorePercent = (score * 100).toInt().coerceIn(1, 99),
                     explanationKk = explanationKk,
                     explanationRu = explanationRu,
                     evidence = evidence,
                     familyName = prefs.familyName,
-                    hasFamilyPhone = prefs.familyPhone.isNotBlank(),
                     onSpeakAgain = { speech.speak(spoken, lang) },
                     onCallFamily = { callFamily() },
                     onSmsFamily = { smsFamily(evidence) },
@@ -91,7 +92,7 @@ class InterventionActivity : ComponentActivity() {
 
     private fun smsFamily(evidence: List<String>) {
         val phone = prefs.familyPhone
-        val body = "YasGuard SOS! Мне звонил незнакомый человек и сработала защита от мошенников: " +
+        val body = "Pause. SOS: Мне звонит незнакомый человек, сработала защита во время звонка: " +
             evidence.joinToString(", ")
         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$phone")).apply {
             putExtra("sms_body", body)
@@ -106,14 +107,13 @@ class InterventionActivity : ComponentActivity() {
 }
 
 @Composable
-private fun InterventionScreen(
+private fun LiveCallWarningScreen(
     lang: String,
     scorePercent: Int,
     explanationKk: String,
     explanationRu: String,
     evidence: List<String>,
     familyName: String,
-    hasFamilyPhone: Boolean,
     onSpeakAgain: () -> Unit,
     onCallFamily: () -> Unit,
     onSmsFamily: () -> Unit,
@@ -122,118 +122,144 @@ private fun InterventionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(YasColors.DangerRed)
+            .background(PauseColors.Paper)
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 24.dp, vertical = 20.dp),
     ) {
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = "🛑",
-            fontSize = 64.sp,
-        )
-        Text(
-            text = if (lang == "kk") "ТОҚТАҢЫЗ! АЛАЯҚТАР БОЛУЫ МҮМКІН!" else "СТОП! ЭТО МОГУТ БЫТЬ МОШЕННИКИ!",
-            color = Color.White,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center,
-            lineHeight = 34.sp,
-        )
-        Text(
-            text = "Риск: $scorePercent% (Context Fusion AI)",
-            color = Color.White.copy(alpha = 0.9f),
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        Surface(
-            color = Color.White,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
+        // Top brand bar: Pause. | LIVE CALL GUARD
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PauseDotMark(24.dp)
                 Text(
-                    text = if (lang == "kk") explanationKk else explanationRu,
-                    color = YasColors.TextDark,
-                    fontSize = 20.sp,
+                    text = "Pause.",
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = 27.sp,
+                    color = PauseColors.Forest,
+                )
+            }
+            EyebrowText(if (lang == "kk") "ҚОҢЫРАУ ҚОРҒАНЫСЫ" else if (lang == "ru") "ЗАЩИТА ЗВОНКА" else "LIVE CALL GUARD")
+        }
+
+        // Warm Coral STOP Poster
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(PauseColors.Coral)
+                .padding(22.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    EyebrowText("STOP · LIVE CALL · $scorePercent%", color = PauseColors.Forest.copy(alpha = 0.75f))
+                    Text("△", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PauseColors.Forest)
+                }
+                Text(
+                    text = when (lang) {
+                        "kk" -> "Тұтқаны қойыңыз.\nАудармаңыз."
+                        "ru" -> "Положите трубку.\nНе переводите."
+                        else -> "Hang up.\nDon't transfer."
+                    },
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 34.sp,
+                    lineHeight = 37.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PauseColors.Forest,
                 )
                 Text(
-                    text = if (lang == "kk") explanationRu else explanationKk,
-                    color = YasColors.TextMuted,
-                    fontSize = 16.sp,
-                    lineHeight = 22.sp,
+                    text = when (lang) {
+                        "kk" -> "Бейтаныс қоңырау кезіндегі қауіпті әрекет."
+                        "ru" -> "Опасные действия во время незнакомого звонка."
+                        else -> "Unusual activity during an unknown call."
+                    },
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = PauseColors.Forest,
                 )
-                if (evidence.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = if (lang == "kk") "Неліктен бұл ескерту шықты:" else "Почему сработала защита:",
-                        color = YasColors.DangerRed,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                    )
-                    evidence.forEach { item ->
-                        Text("• $item", color = YasColors.TextDark, fontSize = 16.sp)
-                    }
-                }
             }
         }
 
-        // Giant primary action: Call Family
-        Button(
-            onClick = onCallFamily,
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = YasColors.DangerRed),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth().height(68.dp),
-        ) {
-            val label = if (hasFamilyPhone) {
-                if (lang == "kk") "📞 Туысыма қоңырау ($familyName)" else "📞 Позвонить родным ($familyName)"
-            } else {
-                if (lang == "kk") "📞 Туысыма қоңырау шалу" else "📞 Позвонить родным"
-            }
-            Text(label, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-        }
-
-        Button(
-            onClick = onSmsFamily,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8E1919), contentColor = Color.White),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-        ) {
-            Text(
-                text = if (lang == "kk") "✉️ Туысыма SOS хабарлама жіберу" else "✉️ Отправить SOS родным",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-
-        OutlinedButton(
-            onClick = onSpeakAgain,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) {
-            Text(
-                text = if (lang == "kk") "🔊 Қайта оқып беру" else "🔊 Прочитать ещё раз вслух",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = when (lang) {
+                "kk" -> "Қорғаныс неліктен қосылды"
+                "ru" -> "Почему сработала защита"
+                else -> "Why Pause stepped in"
+            },
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = PauseColors.Forest,
+        )
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = onDismiss,
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White.copy(alpha = 0.85f)),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = if (lang == "kk") "Мен бұл адамды танимын — жабу" else "Я знаю этого человека — закрыть",
-                fontSize = 16.sp,
+        HorizontalDivider(color = PauseColors.Line, thickness = 1.dp)
+        evidence.take(4).forEach { item ->
+            PauseListRow(
+                title = item,
+                leadingTag = "△",
+                trailingText = "",
             )
         }
+
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = if (lang == "kk") explanationKk else explanationRu,
+            fontSize = 14.sp,
+            color = PauseColors.Forest,
+            lineHeight = 20.sp,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Context Fusion ML ($scorePercent%) · Zero call audio recorded.",
+            fontSize = 12.sp,
+            color = PauseColors.Muted,
+        )
+
+        Spacer(Modifier.height(14.dp))
+        PauseSageCallout(
+            text = when (lang) {
+                "kk" -> "Әрекет етпес бұрын сенімді туысыңызға қоңырау шалыңыз."
+                "ru" -> "Позвоните близкому человеку, которому доверяете, прежде чем действовать."
+                else -> "Call a family member you trust before acting."
+            }
+        )
+
+        Spacer(Modifier.height(14.dp))
+        PauseListRow(
+            title = if (lang == "kk") "Ескертуді қайта оқу" else if (lang == "ru") "Повторить предупреждение голосом" else "Read warning aloud again",
+            onClick = onSpeakAgain,
+        )
+        PauseListRow(
+            title = if (lang == "kk") "Туысыма SOS хабарлама жіберу" else if (lang == "ru") "Отправить SOS-сообщение родным" else "Send SOS SMS to family",
+            onClick = onSmsFamily,
+        )
+
+        Spacer(Modifier.height(16.dp))
+        PausePrimaryButton(
+            text = when (lang) {
+                "kk" -> "Туысыма қоңырау ($familyName)"
+                "ru" -> "Позвонить родным ($familyName)"
+                else -> "Call family now ($familyName)"
+            },
+            onClick = onCallFamily,
+        )
+        Spacer(Modifier.height(10.dp))
+        PauseOutlineButton(
+            text = when (lang) {
+                "kk" -> "Мен бұл адамды танимын"
+                "ru" -> "Я знаю этого человека"
+                else -> "I know this caller"
+            },
+            onClick = onDismiss,
+        )
     }
 }

@@ -3,6 +3,7 @@
 *.keystore
 local.properties
 backend/data/feedback.jsonl
+backend/data/pause.db
 *.joblib
 
 # Python

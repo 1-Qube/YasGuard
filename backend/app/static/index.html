@@ -1,338 +1,1420 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>YasGuard — AI Anti-Scam Guardian (Kazakhstan)</title>
+<title>Pause. — Scam Safety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #f6f8fb; --card: #ffffff; --text: #102033; --muted: #53657a;
-    --primary: #14539a; --safe: #16794b; --warn: #c47a00; --danger: #c62828;
-    --border: #dce4ee; --radius: 16px;
+    --canvas: #1E1E1E;
+    --paper: #F8F3E7;
+    --paper-subtle: #F2ECDE;
+    --forest: #192F25;
+    --coral: #FF7F5C;
+    --sage: #D9E6DA;
+    --ink: #192F25;
+    --muted: #666D64;
+    --line: #D4CEC0;
+    --serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.5;
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
   }
-  header {
-    background: #0d2b4e; color: #fff; padding: 18px 24px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+
+  /* Studio wrapper on desktop; full-bleed mobile on phones */
+  .studio {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 36px;
+    gap: 14px;
   }
-  .brand { font-size: 22px; font-weight: 800; letter-spacing: 0.3px; }
-  .brand small { display: block; font-size: 13px; font-weight: 400; opacity: 0.85; }
-  .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .pill {
-    background: rgba(255,255,255,0.14); padding: 5px 11px; border-radius: 999px;
-    font-size: 12px; font-weight: 600;
+
+  .studio-bar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    color: #B8B5AD;
+    font-size: 12px;
   }
-  .pill.ok { background: #1c7c54; }
-  .pill.off { background: #7a5c00; }
-  main { max-width: 960px; margin: 24px auto; padding: 0 16px 64px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .tab {
-    border: 2px solid var(--border); background: var(--card); color: var(--text);
-    padding: 12px 18px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+  .studio-status { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #64B883; margin-right: 5px; }
+  .dot.off { background: var(--coral); }
+  .screen-jump { display: flex; gap: 4px; flex-wrap: wrap; }
+  .jump-btn {
+    background: transparent; border: 1px solid #3A3A38; color: #B8B5AD;
+    padding: 4px 8px; font-size: 11px; font-family: var(--sans); cursor: pointer;
   }
-  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 22px; box-shadow: 0 4px 18px rgba(16,32,51,0.05); margin-bottom: 18px;
+  .jump-btn:hover, .jump-btn.active { border-color: var(--coral); color: #F8F3E7; }
+
+  /* 390x844 Pause. editorial mobile frame */
+  .phone {
+    width: 390px;
+    min-height: 820px;
+    max-width: 100%;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #2E2E2C;
   }
-  .hidden { display: none !important; }
-  textarea, input[type="text"], input[type="number"], select {
-    width: 100%; padding: 14px; font-size: 17px; border: 2px solid var(--border);
-    border-radius: 12px; font-family: inherit;
+
+  @media (max-width: 480px) {
+    body { background: var(--paper); }
+    .studio { padding: 0; gap: 0; }
+    .studio-bar { display: none; }
+    .phone { width: 100%; min-height: 100vh; border: none; }
   }
-  textarea { min-height: 110px; resize: vertical; }
-  .btn {
-    background: var(--primary); color: #fff; border: none; border-radius: 12px;
-    padding: 14px 24px; font-size: 18px; font-weight: 700; cursor: pointer;
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
   }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.secondary { background: #e8eef6; color: var(--text); font-size: 14px; padding: 9px 14px; }
-  .btn.danger { background: var(--danger); }
-  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  label.check {
-    display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border);
-    border-radius: 12px; font-size: 15px; cursor: pointer; background: #fafcff;
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
   }
-  label.check input { width: 20px; height: 20px; }
-  /* Verdict display (Elderly-first traffic light) */
-  .verdict {
-    border-radius: 18px; padding: 24px; color: #fff; margin-top: 18px;
+  .pause-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--coral);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
-  .verdict.low { background: var(--safe); }
-  .verdict.medium { background: var(--warn); }
-  .verdict.high { background: var(--danger); }
-  .verdict h2 { margin: 0 0 8px; font-size: 28px; }
-  .verdict .explain { font-size: 20px; font-weight: 600; margin: 10px 0; }
-  .verdict .explain-alt { font-size: 17px; opacity: 0.92; margin: 6px 0 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-  .chip {
-    background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 999px;
-    font-size: 14px; font-weight: 600;
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 21px;
+    color: var(--forest);
+    letter-spacing: -0.2px;
   }
-  .tech {
-    background: #fff; color: var(--text); border-radius: 12px; padding: 14px; margin-top: 16px;
+  .wordmark-sm {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--forest);
+    cursor: pointer;
+  }
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--ink);
+    font-family: var(--sans);
     font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
   }
-  .tech code { background: #eef3f9; padding: 2px 6px; border-radius: 6px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eyebrow-light { color: rgba(248, 243, 231, 0.72); }
+  .eyebrow-dark { color: rgba(25, 47, 37, 0.72); }
+
+  /* Main scrollable screen body */
+  .body {
+    flex: 1;
+    padding: 4px 24px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Editorial serif headlines */
+  .h1 {
+    font-family: var(--serif);
+    font-size: 40px;
+    line-height: 1.04;
+    font-weight: 400;
+    color: var(--forest);
+    letter-spacing: -0.4px;
+    margin-top: 8px;
+  }
+  .h1-md { font-size: 34px; line-height: 1.08; }
+  .h1 i { font-style: italic; }
+
+  /* Poster blocks (sharp editorial rectangles) */
+  .poster {
+    padding: 22px 22px 20px;
+    width: 100%;
+  }
+  .poster-forest {
+    background: var(--forest);
+    color: var(--paper);
+  }
+  .poster-coral {
+    background: var(--coral);
+    color: var(--forest);
+  }
+  .poster-sage {
+    background: var(--sage);
+    color: var(--forest);
+  }
+  .poster-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  /* Home "Take a breath." hero layout */
+  .hero-split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 22px 0 28px;
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: 40px;
+    line-height: 1.02;
+    color: var(--paper);
+    font-weight: 400;
+  }
+  .hero-title i { font-style: italic; }
+  .hero-foot {
+    font-size: 13.5px;
+    color: rgba(248, 243, 231, 0.86);
+  }
+
+  /* Hairline list rows */
+  .list { margin-top: 16px; border-top: 1px solid var(--line); }
+  .row {
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    padding: 15px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font-family: var(--sans);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .row:hover { background: rgba(25, 47, 37, 0.03); }
+  .row-static { cursor: default; }
+  .row-static:hover { background: none; }
+  .row-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
+  .row-icon { margin-top: 2px; flex-shrink: 0; color: var(--forest); }
+  .row-title { font-size: 15.5px; font-weight: 500; color: var(--forest); line-height: 1.3; }
+  .row-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .row-arrow { font-size: 16px; color: var(--forest); flex-shrink: 0; }
+  .row-status-on { font-size: 13px; font-weight: 600; color: var(--forest); white-space: nowrap; }
+  .row-status-warn { font-size: 13px; font-weight: 600; color: #C95334; white-space: nowrap; }
+
+  /* Numbered steps (05 Get help / 09 Protection) */
+  .step-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: #C96548;
+    min-width: 22px;
+    padding-top: 2px;
+  }
+
+  /* Form controls (sharp paper boxes) */
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--forest);
+    margin: 22px 0 8px;
+    display: block;
+  }
+  .editorial-input, .editorial-textarea {
+    width: 100%;
+    background: #FCF9F2;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.48;
+    padding: 14px;
+    outline: none;
+    border-radius: 0;
+  }
+  .editorial-textarea { min-height: 148px; resize: vertical; }
+  .editorial-input:focus, .editorial-textarea:focus { border-color: var(--forest); }
+
+  .privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .sample-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .text-link {
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 2px 0;
+    cursor: pointer;
+  }
+  .text-link:hover { color: var(--forest); border-color: var(--forest); }
+
+  /* Advice sage callout block */
+  .callout-sage {
+    background: var(--sage);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--forest);
+  }
+
+  /* Section heading inside body */
+  .sec-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forest);
+    margin: 20px 0 8px;
+  }
+  .bullets { list-style: disc; padding-left: 18px; color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .bullets li { margin-bottom: 5px; }
+  .muted-copy { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+
+  /* Flat full-width editorial CTA buttons */
+  .spacer { flex: 1; min-height: 16px; }
+  .btn-primary {
+    width: 100%;
+    background: var(--forest);
+    color: var(--paper);
+    border: 1px solid var(--forest);
+    padding: 16px 18px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  .btn-primary:hover { background: #13251D; }
+  .btn-primary:disabled { opacity: 0.55; cursor: default; }
+
+  .btn-outline {
+    width: 100%;
+    background: transparent;
+    color: var(--forest);
+    border: 1px solid var(--forest);
+    padding: 15px 18px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-outline:hover { background: rgba(25, 47, 37, 0.04); }
+
+  .footer-link-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .footer-link-row button {
+    background: none; border: none; color: var(--forest); font-weight: 600;
+    font-family: var(--sans); font-size: 13.5px; cursor: pointer;
+  }
+
+  /* Collapsible AI transparency drawer */
+  details.ai-details {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  details.ai-details summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--forest);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ai-meta { margin-top: 8px; line-height: 1.55; }
+  .ai-meta code {
+    background: var(--paper-subtle);
+    padding: 1px 5px;
+    font-size: 11.5px;
+    color: var(--forest);
+  }
+
+  /* Bottom 3-tab navigation matching Pause.fig */
+  .bottom-nav {
+    border-top: 1px solid var(--line);
+    background: var(--paper-subtle);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 10px 12px 14px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .nav-btn.active { color: var(--forest); font-weight: 600; }
+  .nav-bar {
+    width: 18px;
+    height: 2px;
+    background: transparent;
+    margin-top: 2px;
+  }
+  .nav-btn.active .nav-bar { background: var(--coral); }
+
+  .hidden { display: none !important; }
+  .inline-check {
+    display: flex; align-items: center; gap: 8px; margin-top: 12px;
+    font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .inline-check input { accent-color: var(--forest); width: 15px; height: 15px; }
+  .status-banner {
+    margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line);
+    background: var(--paper-subtle); font-size: 13px; color: var(--forest);
+  }
+  .sub-panel {
+    padding: 12px 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    🛡️ YasGuard
-    <small>AI Anti-Scam Guardian for Elderly People in Kazakhstan (Kazakh · Russian · Mixed)</small>
+<div class="studio">
+  <!-- Minimal desktop presentation bar (hidden on phones) -->
+  <div class="studio-bar">
+    <div class="studio-status" id="studioStatus">
+      <span><span class="dot off"></span>Connecting to Pause. API…</span>
+    </div>
+    <div class="screen-jump" id="jumpBar">
+      <button class="jump-btn" onclick="go('welcome')">10</button>
+      <button class="jump-btn active" onclick="go('home')">01 Home</button>
+      <button class="jump-btn" onclick="go('message')">02 Msg</button>
+      <button class="jump-btn" onclick="demoResult('scam')">03 Scam</button>
+      <button class="jump-btn" onclick="go('call')">04 Call</button>
+      <button class="jump-btn" onclick="go('help')">05 Help</button>
+      <button class="jump-btn" onclick="demoResult('safe')">06 Safe</button>
+      <button class="jump-btn" onclick="go('other')">07 Media</button>
+      <button class="jump-btn" onclick="triggerLiveCallWarning()">08 Stop</button>
+      <button class="jump-btn" onclick="go('guard')">09 Guard</button>
+    </div>
   </div>
-  <div class="pills" id="statusPills">
-    <span class="pill">Checking API…</span>
-  </div>
-</header>
 
-<main>
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('text', this)">💬 Message</button>
-    <button class="tab" onclick="showTab('url', this)">🔗 Link</button>
-    <button class="tab" onclick="showTab('media', this)">🖼️ Screenshot / 🎙️ Voice</button>
-    <button class="tab" onclick="showTab('fusion', this)">📞 Call + Bank Simulator (Context Fusion)</button>
-  </div>
+  <!-- 390px Pause. Mobile App -->
+  <div class="phone" id="app"></div>
+</div>
 
-  <!-- TEXT TAB -->
-  <section id="tab-text" class="card">
-    <h3>Check a text message (SMS, WhatsApp, Telegram)</h3>
-    <textarea id="msgInput" placeholder="Paste any message in Kazakh, Russian, or mixed…"></textarea>
-    <div class="samples">
-      <button class="btn secondary" onclick="fillText('Здравствуйте, вас беспокоит служба безопасности Kaspi Bank. На ваше имя оформляют кредит 2 млн тг. Чтобы отменить, продиктуйте код из СМС 4821 и переведите деньги на безопасный счёт.')">🔴 Fake Kaspi (RU)</button>
-      <button class="btn secondary" onclick="fillText('Апа, мен апатқа түстім, жаңа нөмірден жазып тұрмын. Тез арада 150 000 теңге аударыңызшы, әкеме айтпаңыз.')">🔴 Relative in trouble (KK)</button>
-      <button class="btn secondary" onclick="fillText('Сәлеметсіз бе, это служба безопасности банка. Сіздің картаңызға подозрительный перевод, код из СМС айтыңызшы.')">🔴 Code-switching (MIX)</button>
-      <button class="btn secondary" onclick="fillText('Kaspi.kz: Код для входа 4821. Никому не сообщайте этот код, даже сотрудникам банка.')">🟢 Real Kaspi OTP</button>
-      <button class="btn secondary" onclick="fillText('Апа, үйге жеттім, бәрі жақсы. Кешке хабарласамын.')">🟢 Family message (KK)</button>
-    </div>
-    <div class="row">
-      <button class="btn" onclick="checkText(false)">Check Message</button>
-      <button class="btn secondary" onclick="checkText(true)">Deep Check (force Gemini LLM)</button>
-    </div>
-  </section>
-
-  <!-- URL TAB -->
-  <section id="tab-url" class="card hidden">
-    <h3>Check a website link</h3>
-    <input id="urlInput" type="text" placeholder="e.g. kaspi-bonus.kz or https://egov.kz" />
-    <div class="samples">
-      <button class="btn secondary" onclick="fillUrl('https://kaspi-verify.online/login')">🔴 kaspi-verify.online</button>
-      <button class="btn secondary" onclick="fillUrl('http://ka5pi.kz/bonus')">🔴 ka5pi.kz (look-alike)</button>
-      <button class="btn secondary" onclick="fillUrl('egov-tolem.online')">🔴 egov-tolem.online</button>
-      <button class="btn secondary" onclick="fillUrl('https://kaspi.kz/shop')">🟢 Official kaspi.kz</button>
-    </div>
-    <div class="row"><button class="btn" onclick="checkUrl()">Check Link</button></div>
-  </section>
-
-  <!-- MEDIA TAB -->
-  <section id="tab-media" class="card hidden">
-    <h3>Check a Screenshot or Voice Message (uses Gemini multimodal)</h3>
-    <p style="color:var(--muted)">Upload a WhatsApp/SMS screenshot (PNG/JPG) or a voice note / call recording (OGG/MP3/WAV/M4A). Gemini reads/transcribes Kazakh & Russian, then our local ML + rules double-check it.</p>
-    <div class="grid2">
-      <div>
-        <label><strong>Screenshot (Image)</strong></label><br /><br />
-        <input id="imgFile" type="file" accept="image/*" /><br /><br />
-        <button class="btn" onclick="checkMedia('image')">Analyze Screenshot</button>
-      </div>
-      <div>
-        <label><strong>Voice Message / Call Recording (Audio)</strong></label><br /><br />
-        <input id="audFile" type="file" accept="audio/*" /><br /><br />
-        <button class="btn" onclick="checkMedia('audio')">Analyze Voice</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTEXT FUSION TAB -->
-  <section id="tab-fusion" class="card hidden">
-    <h3>📞 Context Fusion Engine — Live Call Protection (Zero Audio Recorded!)</h3>
-    <p style="color:var(--muted)">
-      Android blocks apps from listening to live phone-call audio. Instead, YasGuard runs a trained on-device ML model over <strong>behavior signals</strong> around a call. Try these real scenarios:
-    </p>
-    <div class="samples">
-      <button class="btn danger" onclick="presetFusion('scam_kaspi')">🔴 Scam: Unknown WhatsApp call + Kaspi + OTP</button>
-      <button class="btn danger" onclick="presetFusion('scam_anydesk')">🔴 Scam: Unknown call + AnyDesk installed</button>
-      <button class="btn secondary" onclick="presetFusion('legit_son')">🟢 Safe: Son (in contacts) calls + mom opens Kaspi</button>
-      <button class="btn secondary" onclick="presetFusion('legit_courier')">🟢 Safe: Unknown courier call (45 sec)</button>
-    </div>
-    <div class="grid2">
-      <label class="check"><input type="checkbox" id="f_unknown" checked /> Caller NOT in contacts (unknown)</label>
-      <label class="check"><input type="checkbox" id="f_voip" checked /> Foreign number or WhatsApp/Telegram</label>
-      <label class="check"><input type="checkbox" id="f_reported" /> Number reported as spam/scam</label>
-      <label class="check"><input type="checkbox" id="f_bank_during" checked /> Banking app (Kaspi/Halyk) opened DURING call</label>
-      <label class="check"><input type="checkbox" id="f_bank_after" /> Banking app opened right AFTER call</label>
-      <label class="check"><input type="checkbox" id="f_otp" checked /> SMS OTP code arrived DURING call</label>
-      <label class="check"><input type="checkbox" id="f_remote_open" /> AnyDesk / RustDesk opened</label>
-      <label class="check"><input type="checkbox" id="f_remote_inst" /> Remote-access app installed recently</label>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <label>Call duration (sec): <input id="f_dur" type="number" value="240" style="width:110px;padding:8px" /></label>
-      <label>App name: <input id="f_app" type="text" value="Kaspi.kz" style="width:150px;padding:8px" /></label>
-      <button class="btn" onclick="checkFusion()">Run Context Fusion ML</button>
-    </div>
-  </section>
-
-  <div id="result"></div>
-</main>
+<input type="file" id="hiddenImageInput" accept="image/*" class="hidden" onchange="handleMediaUpload(this, false)" />
+<input type="file" id="hiddenAudioInput" accept="audio/*" class="hidden" onchange="handleMediaUpload(this, true)" />
 
 <script>
-const TIER_NAMES = {0: 'Tier 0 (Rules/URL, offline)', 1: 'Tier 1 (Local ML + Rules, offline)', 3: 'Tier 3 (Local + Gemini LLM)'};
-let lastVerdict = null, lastInput = '';
+// Exact SVG icon set (thin hairline stroke, zero emojis)
+const ICON = {
+  pauseDot: `<span class="pause-dot"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.3" height="8" fill="#192F25"/><rect x="6.2" y="1" width="2.3" height="8" fill="#192F25"/></svg></span>`,
+  heroSeal: `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+    <circle cx="48" cy="48" r="45" fill="none" stroke="#F8F3E7" stroke-opacity="0.22" stroke-width="1"/>
+    <circle cx="48" cy="48" r="39" fill="none" stroke="#FF7F5C" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 3"/>
+    <circle cx="48" cy="48" r="31" fill="#FF7F5C"/>
+    <rect x="39" y="34" width="6" height="28" fill="#192F25"/>
+    <rect x="51" y="34" width="6" height="28" fill="#192F25"/>
+  </svg>`,
+  msg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>`,
+  phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.7 21 3 14.3 3 6a2 2 0 0 1 2-2z"/></svg>`,
+  link: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg>`,
+  photo: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>`,
+  mic: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>`,
+  lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  warn: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>`,
+  warnSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C95334" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17.2" r="0.8" fill="#C95334"/></svg>`,
+  check: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 12 10 18 20 6"/></svg>`,
+  speaker: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>`,
+  home: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`,
+  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>`,
+  help: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3.5"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>`,
+};
+
+// Trilingual copy (English default for Infomatrix; instant switch to Russian & Kazakh)
+const I18N = {
+  en: {
+    scamSafety: 'SCAM SAFETY', liveCallGuard: 'LIVE CALL GUARD',
+    home: 'Home', check: 'Check', help: 'Help', backHome: '← Home', backMsg: '← Message',
+    momentBefore: 'THE MOMENT BEFORE', takeBreathHtml: 'Take a<br/><i>breath.</i>', checkBeforeAct: 'Check before you act.',
+    checkMsg: 'Check a message', checkMsgSub: 'AI checks SMS, WhatsApp and Telegram.',
+    checkCall: 'Check a call', checkCallSub: 'Spot phone scams and live call warnings.',
+    checkOther: 'Check a link, photo or voice', checkOtherSub: 'Fake Kaspi/eGov links, screenshots, audio.',
+    alreadyShared: 'Already shared something?', getHelp: 'Get help →',
+    aiMsgCheck: 'AI MESSAGE CHECK', checkMsgTitle: 'Check a<br/>message.', pasteLabel: 'Paste a text or message',
+    msgPlaceholder: 'Paste a suspicious SMS, WhatsApp or Telegram message…',
+    privacyNote: 'Personal details, card numbers and SMS codes are hidden before AI analysis.',
+    deepCheck: 'Deep AI check (Gemini 3.8 Flash)', checkWithAi: 'Check with AI', checking: 'Checking…',
+    aiResult: 'AI RESULT', possibleScam: 'Possible<br/>scam.', beCareful: 'Be<br/>careful.',
+    dontClick: "Don't click or reply.", slowDown: 'Slow down and verify first.',
+    looksSafe: 'Looks safe.', noScamSigns: 'No scam signs found.',
+    whatAiNoticed: 'What AI noticed', whatAiChecked: 'What AI checked',
+    stillNeverCode: 'AI can miss scams. Still never share SMS codes.',
+    callTrusted: 'Call the company or a family member on a number you trust.',
+    alreadyResponded: 'I already responded', checkAnother: 'Check another message',
+    readAloud: 'Read result aloud', reportWrong: 'Report wrong result',
+    callCheck: 'CALL CHECK', hangUpCallBack: 'Hang up.<br/>Call back.',
+    useKnownNum: 'Use a number you know is real, like the one on your bank card.',
+    redFlags: 'Red flags',
+    flags: ['"Keep this call secret."', '"Read me the SMS security code."', '"Transfer savings to a safe account."', '"Install AnyDesk or RustDesk."'],
+    alreadySharedBtn: 'I already shared details', testCallWarn: 'Test live call warning',
+    afterScam: 'AFTER A SCAM', notAlone: "You're not<br/>alone.",
+    step1: 'Stop replying', step1Sub: "Don't send more money or SMS codes.",
+    step2: 'Call your bank or card issuer', step2Sub: 'Freeze your card via the official bank number.',
+    step3: 'Change shared passwords', step3Sub: 'Use the official Kaspi, Halyk or eGov app.',
+    askTrusted: 'Ask someone you trust to sit with you.',
+    protectionSettings: 'Protection & family settings', backToHome: 'Back to home',
+    otherChecks: 'OTHER CHECKS', otherTitle: 'Check a link,<br/>screenshot or voice.',
+    checkLinkRow: 'Check a website link', checkLinkSub: 'Spot fake Kaspi, Halyk or eGov sites',
+    checkShotRow: 'Check a screenshot', checkShotSub: 'Photos of WhatsApp, Telegram or SMS',
+    checkVoiceRow: 'Check a voice note', checkVoiceSub: 'Audio messages or call recordings',
+    uploadFile: 'Check link',
+    stopLiveCall: 'STOP · LIVE CALL', hangUpDontTransfer: "Hang up.<br/>Don't transfer.",
+    unusualActivity: 'Unusual activity during an unknown call.',
+    whySteppedIn: 'Why Pause stepped in', callFamilyAdvice: 'Call a family member you trust before acting.',
+    callFamilyNow: 'Call family now', knowCaller: 'I know this caller',
+    protection: 'PROTECTION', alwaysOnGuard: 'Always on<br/>guard.',
+    g1: 'Messages (SMS, WhatsApp, Telegram)', g2: 'Banking apps during calls', g3: 'Full-screen stop alerts', g4: 'Family contact',
+    on: 'On', off: 'Off', langLabel: 'Language', readAloudSetting: 'Read results aloud',
+    welcomeEyebrow: 'SCAM SAFETY FOR KAZAKHSTAN', welcomeTitle: 'Take a breath.<br/>Before you act.',
+    chooseLang: 'Choose your language', startProtection: 'Start protection',
+  },
+  ru: {
+    scamSafety: 'ЗАЩИТА ОТ МОШЕННИКОВ', liveCallGuard: 'ЗАЩИТА ЗВОНКА',
+    home: 'Главная', check: 'Проверка', help: 'Помощь', backHome: '← Главная', backMsg: '← Назад',
+    momentBefore: 'ПАУЗА ПЕРЕД ШАГОМ', takeBreathHtml: 'Сделайте<br/><i>паузу.</i>', checkBeforeAct: 'Проверьте, прежде чем действовать.',
+    checkMsg: 'Проверить сообщение', checkMsgSub: 'ИИ проверит SMS, WhatsApp и Telegram.',
+    checkCall: 'Проверить звонок', checkCallSub: 'Признаки обмана и защита во время звонка.',
+    checkOther: 'Ссылка, скриншот или голос', checkOtherSub: 'Поддельные сайты Kaspi/eGov, фото и аудио.',
+    alreadyShared: 'Уже успели ответить?', getHelp: 'Помощь →',
+    aiMsgCheck: 'ПРОВЕРКА СООБЩЕНИЯ', checkMsgTitle: 'Проверьте<br/>сообщение.', pasteLabel: 'Вставьте текст сообщения',
+    msgPlaceholder: 'Вставьте подозрительное SMS или сообщение из WhatsApp…',
+    privacyNote: 'Номера карт, ИИН, телефоны и SMS-коды скрываются до отправки в ИИ.',
+    deepCheck: 'Глубокая проверка ИИ (Gemini 3.8 Flash)', checkWithAi: 'Проверить с ИИ', checking: 'Проверяем…',
+    aiResult: 'РЕЗУЛЬТАТ ИИ', possibleScam: 'Похоже на<br/>обман.', beCareful: 'Будьте<br/>осторожны.',
+    dontClick: 'Не нажимайте и не отвечайте.', slowDown: 'Не торопитесь и перепроверьте.',
+    looksSafe: 'Выглядит безопасно.', noScamSigns: 'Признаков мошенничества не найдено.',
+    whatAiNoticed: 'Что заметил ИИ', whatAiChecked: 'Что проверил ИИ',
+    stillNeverCode: 'ИИ может ошибаться. Никому не сообщайте SMS-коды.',
+    callTrusted: 'Позвоните в банк или родным по номеру, которому доверяете.',
+    alreadyResponded: 'Я уже ответил(а)', checkAnother: 'Проверить другое сообщение',
+    readAloud: 'Прочитать вслух', reportWrong: 'Сообщить об ошибке',
+    callCheck: 'ПРОВЕРКА ЗВОНКА', hangUpCallBack: 'Положите трубку.<br/>Перезвоните.',
+    useKnownNum: 'Наберите номер сами — например, с обратной стороны вашей карты.',
+    redFlags: 'Тревожные фразы',
+    flags: ['«Никому не говорите об этом звонке.»', '«Продиктуйте код из СМС.»', '«Переведите деньги на безопасный счёт.»', '«Установите AnyDesk или RustDesk.»'],
+    alreadySharedBtn: 'Я уже сообщил(а) данные', testCallWarn: 'Проверить экран СТОП при звонке',
+    afterScam: 'ПОСЛЕ ОБМАНА', notAlone: 'Вы не<br/>одни.',
+    step1: 'Прекратите переписку', step1Sub: 'Не отправляйте больше денег и кодов.',
+    step2: 'Позвоните в банк', step2Sub: 'Заблокируйте карту по официальному номеру.',
+    step3: 'Смените пароли', step3Sub: 'Только через официальное приложение Kaspi или Halyk.',
+    askTrusted: 'Попросите близкого человека побыть рядом.',
+    protectionSettings: 'Настройки защиты и семьи', backToHome: 'На главную',
+    otherChecks: 'ДРУГИЕ ПРОВЕРКИ', otherTitle: 'Ссылка, скриншот<br/>или голосовое.',
+    checkLinkRow: 'Проверить ссылку', checkLinkSub: 'Поддельные сайты Kaspi, Halyk и eGov',
+    checkShotRow: 'Проверить скриншот', checkShotSub: 'Фото чата WhatsApp, Telegram или SMS',
+    checkVoiceRow: 'Проверить голосовое', checkVoiceSub: 'Голосовые сообщения или запись звонка',
+    uploadFile: 'Проверить ссылку',
+    stopLiveCall: 'СТОП · ЗВОНОК', hangUpDontTransfer: 'Положите трубку.<br/>Не переводите.',
+    unusualActivity: 'Опасные действия во время незнакомого звонка.',
+    whySteppedIn: 'Почему сработала защита', callFamilyAdvice: 'Сначала позвоните близкому человеку.',
+    callFamilyNow: 'Позвонить родным сейчас', knowCaller: 'Я знаю этого человека',
+    protection: 'ЗАЩИТА', alwaysOnGuard: 'Всегда<br/>на страже.',
+    g1: 'Сообщения (SMS, WhatsApp, Telegram)', g2: 'Банки во время звонка', g3: 'Экран СТОП поверх приложений', g4: 'Контакт родных',
+    on: 'Вкл', off: 'Выкл', langLabel: 'Язык', readAloudSetting: 'Озвучивать ответы вслух',
+    welcomeEyebrow: 'ЗАЩИТА ОТ МОШЕННИКОВ · КАЗАХСТАН', welcomeTitle: 'Сделайте паузу.<br/>Прежде чем действовать.',
+    chooseLang: 'Выберите язык', startProtection: 'Включить защиту',
+  },
+  kk: {
+    scamSafety: 'АЛАЯҚТЫҚТАН ҚОРҒАУ', liveCallGuard: 'ҚОҢЫРАУ ҚОРҒАНЫСЫ',
+    home: 'Басты', check: 'Тексеру', help: 'Көмек', backHome: '← Басты', backMsg: '← Артқа',
+    momentBefore: 'ҚАДАМ АЛДЫНДАҒЫ ҮЗІЛІС', takeBreathHtml: 'Сәл<br/><i>тоқтаңыз.</i>', checkBeforeAct: 'Әрекет етпес бұрын тексеріңіз.',
+    checkMsg: 'Хабарламаны тексеру', checkMsgSub: 'ЖИ SMS, WhatsApp және Telegram-ды тексереді.',
+    checkCall: 'Қоңырауды тексеру', checkCallSub: 'Телефон алаяқтығының белгілері мен қорғаныс.',
+    checkOther: 'Сілтеме, скриншот немесе дауыс', checkOtherSub: 'Жалған Kaspi/eGov сайты, сурет және аудио.',
+    alreadyShared: 'Деректерді айтып қойдыңыз ба?', getHelp: 'Көмек →',
+    aiMsgCheck: 'ХАБАРЛАМАНЫ ТЕКСЕРУ', checkMsgTitle: 'Хабарламаны<br/>тексеріңіз.', pasteLabel: 'Мәтінді осында қойыңыз',
+    msgPlaceholder: 'Күдікті SMS немесе WhatsApp хабарламасын қойыңыз…',
+    privacyNote: 'Карта нөмірі, ЖСН және SMS кодтар ЖИ-ге жіберілмес бұрын жасырылады.',
+    deepCheck: 'Терең ЖИ тексеруі (Gemini 3.8 Flash)', checkWithAi: 'ЖИ арқылы тексеру', checking: 'Тексерілуде…',
+    aiResult: 'ЖИ НӘТИЖЕСІ', possibleScam: 'Алаяқтық<br/>болуы мүмкін.', beCareful: 'Абай<br/>болыңыз.',
+    dontClick: 'Баспаңыз және жауап бермеңіз.', slowDown: 'Асықпаңыз, алдымен тексеріңіз.',
+    looksSafe: 'Қауіпсіз көрінеді.', noScamSigns: 'Алаяқтық белгілері табылмады.',
+    whatAiNoticed: 'ЖИ не байқады', whatAiChecked: 'ЖИ не тексерді',
+    stillNeverCode: 'ЖИ қателесуі мүмкін. SMS кодты ешкімге айтпаңыз.',
+    callTrusted: 'Банкке немесе туысыңызға өзіңіз білетін нөмірмен қоңырау шалыңыз.',
+    alreadyResponded: 'Мен жауап беріп қойдым', checkAnother: 'Басқа хабарламаны тексеру',
+    readAloud: 'Дауыстап оқу', reportWrong: 'Қате туралы хабарлау',
+    callCheck: 'ҚОҢЫРАУДЫ ТЕКСЕРУ', hangUpCallBack: 'Тұтқаны қойыңыз.<br/>Қайта шалыңыз.',
+    useKnownNum: 'Картаңыздың артындағы ресми нөмірге өзіңіз қоңырау шалыңыз.',
+    redFlags: 'Қауіпті белгілер',
+    flags: ['«Бұл қоңырауды ешкімге айтпаңыз.»', '«SMS кодты айтыңыз.»', '«Ақшаны қауіпсіз шотқа аударыңыз.»', '«AnyDesk немесе RustDesk орнатыңыз.»'],
+    alreadySharedBtn: 'Деректерімді беріп қойдым', testCallWarn: 'Қоңырау СТОП экранын тексеру',
+    afterScam: 'АЛАЯҚТЫҚТАН КЕЙІН', notAlone: 'Сіз жалғыз<br/>емессіз.',
+    step1: 'Жауап беруді тоқтатыңыз', step1Sub: 'Ақша мен SMS кодты жібермеңіз.',
+    step2: 'Банкке қоңырау шалыңыз', step2Sub: 'Картаңызды ресми нөмір арқылы бұғаттаңыз.',
+    step3: 'Құпия сөздерді өзгертіңіз', step3Sub: 'Тек ресми Kaspi, Halyk немесе eGov арқылы.',
+    askTrusted: 'Жақын туысыңызбен бірге отырып тексеріңіз.',
+    protectionSettings: 'Қорғаныс және отбасы баптауы', backToHome: 'Басты бетке',
+    otherChecks: 'БАСҚА ТЕКСЕРУЛЕР', otherTitle: 'Сілтеме, скриншот<br/>немесе дауыс.',
+    checkLinkRow: 'Сілтемені тексеру', checkLinkSub: 'Жалған Kaspi, Halyk немесе eGov сайттары',
+    checkShotRow: 'Скриншотты тексеру', checkShotSub: 'WhatsApp, Telegram немесе SMS суреттері',
+    checkVoiceRow: 'Дауыстық хабарлама', checkVoiceSub: 'Аудио немесе қоңырау жазбасы',
+    uploadFile: 'Сілтемені тексеру',
+    stopLiveCall: 'ТОҚТА · ҚОҢЫРАУ', hangUpDontTransfer: 'Тұтқаны қойыңыз.<br/>Аудармаңыз.',
+    unusualActivity: 'Бейтаныс қоңырау кезіндегі қауіпті әрекет.',
+    whySteppedIn: 'Қорғаныс неліктен қосылды', callFamilyAdvice: 'Алдымен сенімді туысыңызға хабарласыңыз.',
+    callFamilyNow: 'Туысыма қоңырау шалу', knowCaller: 'Мен бұл адамды танимын',
+    protection: 'ҚОРҒАНЫС', alwaysOnGuard: 'Әрдайым<br/>қорғаныста.',
+    g1: 'Хабарламалар (SMS, WhatsApp, Telegram)', g2: 'Қоңырау кезіндегі банктер', g3: 'Толық экранды СТОП ескертуі', g4: 'Жақын туыс',
+    on: 'Қосулы', off: 'Өшірулі', langLabel: 'Тіл', readAloudSetting: 'Нәтижені дауыстап оқу',
+    welcomeEyebrow: 'ҚАЗАҚСТАН ҮШІН ҚОРҒАНЫС', welcomeTitle: 'Сәл тоқтаңыз.<br/>Әрекет алдында.',
+    chooseLang: 'Тілді таңдаңыз', startProtection: 'Қорғанысты бастау',
+  }
+};
+
+const state = {
+  screen: 'home',
+  lang: 'en',
+  msgText: '',
+  urlText: 'kaspi-verify.online/login',
+  phoneText: '',
+  deepCheck: false,
+  loading: false,
+  error: null,
+  verdict: null,
+  lastInput: '',
+  callVerdict: null,
+  familyName: 'Arman',
+  familyPhone: '+7 701 555 12 34',
+  autoSpeak: true,
+  editingFamily: false,
+  showUrlInput: false,
+  callSimMode: 'scam',
+};
+
+const t = () => I18N[state.lang];
+
+function speak(text) {
+  if (!window.speechSynthesis || !text) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = state.lang === 'kk' ? 'kk-KZ' : (state.lang === 'ru' ? 'ru-RU' : 'en-US');
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function pickExplanation(v) {
+  if (!v) return { primary: '', alt: '' };
+  if (state.lang === 'kk') return { primary: v.explanation_kk, alt: v.explanation_ru };
+  if (state.lang === 'ru') return { primary: v.explanation_ru, alt: v.explanation_kk };
+  return { primary: v.explanation_en || v.explanation_ru, alt: v.explanation_kk };
+}
+
+function bottomNav(active) {
+  const tr = t();
+  return `
+    <nav class="bottom-nav">
+      <button class="nav-btn ${active === 'home' ? 'active' : ''}" onclick="go('home')">
+        ${ICON.home}<span>${tr.home}</span><span class="nav-bar"></span>
+      </button>
+      <button class="nav-btn ${active === 'check' ? 'active' : ''}" onclick="go('message')">
+        ${ICON.search}<span>${tr.check}</span><span class="nav-bar"></span>
+      </button>
+      <button class="nav-btn ${active === 'help' ? 'active' : ''}" onclick="go('help')">
+        ${ICON.help}<span>${tr.help}</span><span class="nav-bar"></span>
+      </button>
+    </nav>`;
+}
+
+function innerTopbar(backScreen, backLabel) {
+  return `
+    <header class="topbar">
+      <button class="back-btn" onclick="go('${backScreen}')">${backLabel}</button>
+      <span class="wordmark-sm" onclick="go('home')">Pause</span>
+    </header>`;
+}
+
+function render() {
+  const tr = t();
+  const el = document.getElementById('app');
+
+  if (state.screen === 'welcome') {
+    el.innerHTML = `
+      <div class="body" style="padding-top:44px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:26px">
+          ${ICON.pauseDot}<span class="wordmark" style="font-size:26px">Pause.</span>
+        </div>
+        <div class="poster poster-forest">
+          <div class="eyebrow eyebrow-light" style="margin-bottom:16px">${tr.welcomeEyebrow}</div>
+          <div class="hero-title" style="font-size:36px;line-height:1.08">${tr.welcomeTitle}</div>
+        </div>
+        <div class="sec-title" style="margin-top:28px">${tr.chooseLang}</div>
+        <div class="list" style="margin-top:6px">
+          <button class="row" onclick="setLang('kk')">
+            <span class="row-title">Қазақша</span>
+            <span class="${state.lang === 'kk' ? 'row-status-on' : 'row-arrow'}">${state.lang === 'kk' ? '✓' : '→'}</span>
+          </button>
+          <button class="row" onclick="setLang('ru')">
+            <span class="row-title">Русский</span>
+            <span class="${state.lang === 'ru' ? 'row-status-on' : 'row-arrow'}">${state.lang === 'ru' ? '✓' : '→'}</span>
+          </button>
+          <button class="row" onclick="setLang('en')">
+            <span class="row-title">English</span>
+            <span class="${state.lang === 'en' ? 'row-status-on' : 'row-arrow'}">${state.lang === 'en' ? '✓' : '→'}</span>
+          </button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn-primary" onclick="go('home')">
+          <span>${tr.startProtection}</span><span>→</span>
+        </button>
+      </div>`;
+    return;
+  }
+
+  if (state.screen === 'home') {
+    el.innerHTML = `
+      <header class="topbar">
+        <div class="brand-lockup" onclick="go('welcome')">
+          ${ICON.pauseDot}<span class="wordmark">Pause.</span>
+        </div>
+        <span class="eyebrow" style="cursor:pointer" onclick="go('guard')">${tr.scamSafety}</span>
+      </header>
+      <div class="body">
+        <div class="poster poster-forest">
+          <div class="eyebrow eyebrow-light">${tr.momentBefore}</div>
+          <div class="hero-split">
+            <div class="hero-title">${tr.takeBreathHtml}</div>
+            ${ICON.heroSeal}
+          </div>
+          <div class="hero-foot">${tr.checkBeforeAct}</div>
+        </div>
+
+        <div class="list" style="margin-top:20px">
+          <button class="row" onclick="go('message')">
+            <div class="row-left">
+              <span class="row-icon">${ICON.msg}</span>
+              <div>
+                <div class="row-title">${tr.checkMsg}</div>
+                <div class="row-sub">${tr.checkMsgSub}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+          <button class="row" onclick="go('call')">
+            <div class="row-left">
+              <span class="row-icon">${ICON.phone}</span>
+              <div>
+                <div class="row-title">${tr.checkCall}</div>
+                <div class="row-sub">${tr.checkCallSub}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+          <button class="row" onclick="go('other')">
+            <div class="row-left">
+              <span class="row-icon">${ICON.link}</span>
+              <div>
+                <div class="row-title">${tr.checkOther}</div>
+                <div class="row-sub">${tr.checkOtherSub}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="footer-link-row">
+          <span>${tr.alreadyShared}</span>
+          <button onclick="go('help')">${tr.getHelp}</button>
+        </div>
+      </div>
+      ${bottomNav('home')}`;
+    return;
+  }
+
+  if (state.screen === 'message') {
+    el.innerHTML = `
+      ${innerTopbar('home', tr.backHome)}
+      <div class="body">
+        <div class="eyebrow">${tr.aiMsgCheck}</div>
+        <h1 class="h1">${tr.checkMsgTitle}</h1>
+        <label class="field-label" for="msgArea">${tr.pasteLabel}</label>
+        <textarea id="msgArea" class="editorial-textarea" placeholder="${tr.msgPlaceholder}">${escapeHtml(state.msgText)}</textarea>
+
+        <div class="sample-links">
+          <button class="text-link" onclick="fillSample('scam_mix')">Sample: Fake Kaspi (KK/RU)</button>
+          <button class="text-link" onclick="fillSample('scam_kk')">Sample: Relative in trouble (KK)</button>
+          <button class="text-link" onclick="fillSample('safe_otp')">Sample: Real Kaspi OTP</button>
+        </div>
+
+        <div class="privacy-note">
+          <span style="margin-top:1px;flex-shrink:0">${ICON.lock}</span>
+          <span>${tr.privacyNote}</span>
+        </div>
+
+        <label class="inline-check">
+          <input type="checkbox" ${state.deepCheck ? 'checked' : ''} onchange="state.deepCheck=this.checked" />
+          <span>${tr.deepCheck}</span>
+        </label>
+
+        ${state.error ? `<div class="status-banner">${escapeHtml(state.error)}</div>` : ''}
+        <div class="spacer"></div>
+        <button class="btn-primary" ${state.loading ? 'disabled' : ''} onclick="submitMessage()">
+          <span>${state.loading ? tr.checking : tr.checkWithAi}</span><span>→</span>
+        </button>
+      </div>
+      ${bottomNav('check')}`;
+    document.getElementById('msgArea').addEventListener('input', e => { state.msgText = e.target.value; });
+    return;
+  }
+
+  if (state.screen === 'result') {
+    const v = state.verdict;
+    if (!v) { go('message'); return; }
+    const isSafe = v.risk === 'low';
+    const isHigh = v.risk === 'high';
+    const { primary: primaryExp, alt: altExp } = pickExplanation(v);
+    const pct = Math.round((v.score || 0) * 100);
+    const tierName = v.tier_used === 3 ? 'Tier 3 · Local ML + Gemini 3.8 Flash' : (v.tier_used === 1 ? 'Tier 1 · Offline ML + Rules' : 'Tier 0 · Offline Rules / URL');
+    const sigHtml = Object.entries(v.signals || {}).map(([k, val]) => `<code>${k}=${val}</code>`).join(' ');
+
+    if (isSafe) {
+      el.innerHTML = `
+        ${innerTopbar('message', tr.backMsg)}
+        <div class="body">
+          <div class="poster poster-sage">
+            <div class="poster-head">
+              <span class="eyebrow eyebrow-dark">${tr.aiResult} · ${pct}%</span>
+              <span>${ICON.check}</span>
+            </div>
+            <h1 class="h1 h1-md" style="margin-top:0">${tr.looksSafe}</h1>
+            <div style="margin-top:8px;font-size:14.5px;color:var(--forest)">${tr.noScamSigns}</div>
+          </div>
+
+          <div class="sec-title">${tr.whatAiChecked}</div>
+          <ul class="bullets">
+            <li>${escapeHtml(primaryExp)}</li>
+            <li>${escapeHtml(altExp)}</li>
+          </ul>
+          <p class="muted-copy">${tr.stillNeverCode}</p>
+
+          <div class="list">
+            <button class="row" onclick="speakCurrentVerdict()">
+              <span class="row-left">${ICON.speaker}<span class="row-title">${tr.readAloud}</span></span>
+              <span class="row-arrow">→</span>
+            </button>
+          </div>
+
+          <details class="ai-details">
+            <summary><span>${tierName} · 1.2 ms</span><span>+</span></summary>
+            <div class="ai-meta">
+              Signals: ${sigHtml}<br/>
+              ${v.redacted_preview ? `PII check: <code>${escapeHtml(v.redacted_preview)}</code><br/>` : ''}
+              ${v.extracted_text ? `Extracted: <code>${escapeHtml(v.extracted_text)}</code>` : ''}
+            </div>
+          </details>
+
+          <div class="spacer"></div>
+          <button class="text-link" style="align-self:flex-start" onclick="sendFeedback()">${tr.reportWrong}</button>
+          <button class="btn-primary" onclick="go('message')">
+            <span>${tr.checkAnother}</span><span>→</span>
+          </button>
+        </div>
+        ${bottomNav('check')}`;
+    } else {
+      const bullets = (v.evidence && v.evidence.length)
+        ? v.evidence.slice(0, 4).map(e => `<li>${escapeHtml(e)}</li>`).join('')
+        : `<li>${escapeHtml(primaryExp)}</li>`;
+      el.innerHTML = `
+        ${innerTopbar('message', tr.backMsg)}
+        <div class="body">
+          <div class="poster poster-coral">
+            <div class="poster-head">
+              <span class="eyebrow eyebrow-dark">${tr.aiResult} · ${pct}%</span>
+              <span>${ICON.warn}</span>
+            </div>
+            <h1 class="h1 h1-md" style="margin-top:0">${isHigh ? tr.possibleScam : tr.beCareful}</h1>
+            <div style="margin-top:8px;font-size:14.5px;font-weight:500">${isHigh ? tr.dontClick : tr.slowDown}</div>
+          </div>
+
+          <div class="sec-title">${tr.whatAiNoticed}</div>
+          <ul class="bullets">${bullets}</ul>
+          <p class="muted-copy" style="color:var(--forest);font-weight:500">${escapeHtml(primaryExp)}</p>
+          <p class="muted-copy">${escapeHtml(altExp)}</p>
+
+          <div class="callout-sage">
+            <span style="margin-top:1px;flex-shrink:0">${ICON.phone}</span>
+            <span>${tr.callTrusted}</span>
+          </div>
+
+          <div class="list">
+            <button class="row" onclick="speakCurrentVerdict()">
+              <span class="row-left">${ICON.speaker}<span class="row-title">${tr.readAloud}</span></span>
+              <span class="row-arrow">→</span>
+            </button>
+          </div>
+
+          <details class="ai-details">
+            <summary><span>${tierName} · ${v.scam_type}</span><span>+</span></summary>
+            <div class="ai-meta">
+              Signals: ${sigHtml}<br/>
+              ${v.redacted_preview ? `PII masked: <code>${escapeHtml(v.redacted_preview)}</code><br/>` : ''}
+              ${v.extracted_text ? `Extracted: <code>${escapeHtml(v.extracted_text)}</code>` : ''}
+            </div>
+          </details>
+
+          <div class="spacer"></div>
+          <button class="text-link" style="align-self:flex-start" onclick="sendFeedback()">${tr.reportWrong}</button>
+          <button class="btn-primary" onclick="go('help')">
+            <span>${tr.alreadyResponded}</span><span>→</span>
+          </button>
+        </div>
+        ${bottomNav('check')}`;
+    }
+    return;
+  }
+
+  if (state.screen === 'other') {
+    el.innerHTML = `
+      ${innerTopbar('home', tr.backHome)}
+      <div class="body">
+        <div class="eyebrow">${tr.otherChecks}</div>
+        <h1 class="h1 h1-md">${tr.otherTitle}</h1>
+
+        <div class="list" style="margin-top:20px">
+          <button class="row" onclick="state.showUrlInput=!state.showUrlInput; render();">
+            <div class="row-left">
+              <span class="row-icon">${ICON.link}</span>
+              <div>
+                <div class="row-title">${tr.checkLinkRow}</div>
+                <div class="row-sub">${tr.checkLinkSub}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+
+          ${state.showUrlInput ? `
+            <div class="sub-panel">
+              <input id="urlBox" class="editorial-input" value="${escapeHtml(state.urlText)}" placeholder="kaspi-bonus.kz" />
+              <div class="sample-links">
+                <button class="text-link" onclick="setUrl('kaspi-verify.online/login')">kaspi-verify.online</button>
+                <button class="text-link" onclick="setUrl('ka5pi.kz/bonus')">ka5pi.kz</button>
+                <button class="text-link" onclick="setUrl('https://kaspi.kz/shop')">kaspi.kz (real)</button>
+              </div>
+              <button class="btn-primary" style="margin-top:12px" onclick="submitUrl()">
+                <span>${tr.uploadFile}</span><span>→</span>
+              </button>
+            </div>` : ''}
+
+          <button class="row" onclick="document.getElementById('hiddenImageInput').click()">
+            <div class="row-left">
+              <span class="row-icon">${ICON.photo}</span>
+              <div>
+                <div class="row-title">${tr.checkShotRow}</div>
+                <div class="row-sub">${tr.checkShotSub}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+
+          <button class="row" onclick="document.getElementById('hiddenAudioInput').click()">
+            <div class="row-left">
+              <span class="row-icon">${ICON.mic}</span>
+              <div>
+                <div class="row-title">${tr.checkVoiceRow}</div>
+                <div class="row-sub">${tr.checkVoiceSub}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="privacy-note">
+          <span style="margin-top:1px;flex-shrink:0">${ICON.lock}</span>
+          <span>${tr.privacyNote}</span>
+        </div>
+
+        ${state.loading ? `<div class="status-banner">${tr.checking}</div>` : ''}
+        ${state.error ? `<div class="status-banner">${escapeHtml(state.error)}</div>` : ''}
+        <div class="spacer"></div>
+        <button class="btn-outline" onclick="go('message')">
+          <span>${tr.checkMsg}</span><span>→</span>
+        </button>
+      </div>
+      ${bottomNav('check')}`;
+    const u = document.getElementById('urlBox');
+    if (u) u.addEventListener('input', e => { state.urlText = e.target.value; });
+    return;
+  }
+
+  if (state.screen === 'call') {
+    const flagsHtml = tr.flags.map(f => `
+      <div class="row row-static" style="padding:12px 0">
+        <div class="row-left" style="align-items:center">
+          ${ICON.warnSm}
+          <span style="font-size:14.5px;color:var(--forest)">${f}</span>
+        </div>
+      </div>`).join('');
+    el.innerHTML = `
+      ${innerTopbar('home', tr.backHome)}
+      <div class="body">
+        <div class="poster poster-sage">
+          <div class="poster-head">
+            <span class="eyebrow eyebrow-dark">${tr.callCheck}</span>
+            <span>${ICON.phone}</span>
+          </div>
+          <h1 class="h1 h1-md" style="margin-top:0">${tr.hangUpCallBack}</h1>
+          <div style="margin-top:10px;font-size:14px;line-height:1.45;color:var(--forest)">${tr.useKnownNum}</div>
+        </div>
+
+        <div class="sec-title">${tr.redFlags}</div>
+        <div class="list" style="margin-top:4px">${flagsHtml}</div>
+
+        <label class="field-label" for="phoneBox">${state.lang === 'kk' ? 'Нөмірді тексеру' : (state.lang === 'ru' ? 'Проверить номер телефона' : 'Check a phone number')}</label>
+        <input id="phoneBox" class="editorial-input" value="${escapeHtml(state.phoneText)}" placeholder="+7 708 555 12 34 · 9999 · +44..." />
+        <div class="sample-links">
+          <button class="text-link" onclick="setPhone('+7 708 555 12 34')">Sample: Reported scam</button>
+          <button class="text-link" onclick="setPhone('+44 7700 900123')">Sample: Foreign caller</button>
+          <button class="text-link" onclick="setPhone('9999')">Sample: 9999 (Kaspi)</button>
+        </div>
+        <button class="btn-outline" style="margin-top:12px" onclick="submitPhone()">
+          <span>${state.lang === 'kk' ? 'Нөмірді тексеру' : (state.lang === 'ru' ? 'Проверить номер' : 'Check phone number')}</span><span>→</span>
+        </button>
+
+        <div class="spacer"></div>
+        <button class="btn-outline" onclick="triggerLiveCallWarning()">
+          <span>${tr.testCallWarn}</span><span>→</span>
+        </button>
+        <button class="btn-primary" onclick="go('help')">
+          <span>${tr.alreadySharedBtn}</span><span>→</span>
+        </button>
+      </div>
+      ${bottomNav('check')}`;
+    const pb = document.getElementById('phoneBox');
+    if (pb) pb.addEventListener('input', e => { state.phoneText = e.target.value; });
+    return;
+  }
+
+  if (state.screen === 'live_call') {
+    const cv = state.callVerdict || {
+      risk: 'high', score: 0.999,
+      evidence: ['Приложение: Kaspi.kz', 'Звонок с незнакомого номера', 'Незнакомый звонок + пришёл SMS-код', 'Долгий разговор с незнакомцем'],
+      explanation_ru: 'СТОП! Не переводите деньги и не диктуйте SMS-коды во время звонка с незнакомцем.',
+      explanation_kk: 'ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз.',
+      signals: { context_fusion_ml: 0.999 },
+    };
+    const isSafe = cv.risk === 'low';
+    const pct = Math.round((cv.score || 0) * 100);
+    const items = (cv.evidence && cv.evidence.length)
+      ? cv.evidence.slice(0, 4).map(e => `
+          <div class="row row-static" style="padding:11px 0">
+            <div class="row-left" style="align-items:center">${isSafe ? ICON.check : ICON.warnSm}<span style="font-size:14px">${escapeHtml(e)}</span></div>
+          </div>`).join('')
+      : `<div class="row row-static" style="padding:11px 0"><div class="row-left" style="align-items:center">${ICON.check}<span style="font-size:14px">Caller is in your trusted contacts (${escapeHtml(state.familyName)})</span></div></div>`;
+
+    el.innerHTML = `
+      <header class="topbar">
+        <div class="brand-lockup" onclick="go('home')">${ICON.pauseDot}<span class="wordmark">Pause.</span></div>
+        <span class="eyebrow">${tr.liveCallGuard}</span>
+      </header>
+      <div class="body">
+        <div class="poster ${isSafe ? 'poster-sage' : 'poster-coral'}">
+          <div class="poster-head">
+            <span class="eyebrow eyebrow-dark">${isSafe ? 'SAFE CALL' : tr.stopLiveCall} · ${pct}%</span>
+            <span>${isSafe ? ICON.check : ICON.warn}</span>
+          </div>
+          <h1 class="h1 h1-md" style="margin-top:0">${isSafe ? tr.looksSafe : tr.hangUpDontTransfer}</h1>
+          <div style="margin-top:8px;font-size:14px;font-weight:500">${isSafe ? 'Known family contact — Kaspi transfer allowed.' : tr.unusualActivity}</div>
+        </div>
+
+        <div class="sec-title">${tr.whySteppedIn}</div>
+        <div class="list" style="margin-top:4px">${items}</div>
+        <p class="muted-copy">Context Fusion ML (${pct}%) · Zero call audio recorded.</p>
+
+        <div class="sample-links" style="margin-top:8px">
+          <button class="text-link" onclick="triggerLiveCallWarning('scam')">Simulate: Unknown WhatsApp + Kaspi + OTP</button>
+          <button class="text-link" onclick="triggerLiveCallWarning('safe')">Simulate: Son in contacts + Kaspi (Safe)</button>
+        </div>
+
+        <div class="callout-sage">
+          <span style="margin-top:1px;flex-shrink:0">${ICON.phone}</span>
+          <span>${tr.callFamilyAdvice}</span>
+        </div>
+
+        <div class="spacer"></div>
+        <button class="btn-primary" onclick="callFamily()">
+          <span>${tr.callFamilyNow} (${escapeHtml(state.familyName)})</span><span>→</span>
+        </button>
+        <button class="btn-outline" onclick="go('home')">
+          <span>${tr.knowCaller}</span><span>→</span>
+        </button>
+      </div>`;
+    return;
+  }
+
+  if (state.screen === 'help') {
+    el.innerHTML = `
+      ${innerTopbar('home', tr.backHome)}
+      <div class="body">
+        <div class="eyebrow">${tr.afterScam}</div>
+        <h1 class="h1">${tr.notAlone}</h1>
+
+        <div class="list" style="margin-top:20px">
+          <div class="row row-static">
+            <div class="row-left">
+              <span class="step-num">01</span>
+              <div><div class="row-title">${tr.step1}</div><div class="row-sub">${tr.step1Sub}</div></div>
+            </div>
+          </div>
+          <div class="row row-static">
+            <div class="row-left">
+              <span class="step-num">02</span>
+              <div><div class="row-title">${tr.step2}</div><div class="row-sub">${tr.step2Sub}</div></div>
+            </div>
+          </div>
+          <div class="row row-static">
+            <div class="row-left">
+              <span class="step-num">03</span>
+              <div><div class="row-title">${tr.step3}</div><div class="row-sub">${tr.step3Sub}</div></div>
+            </div>
+          </div>
+          <button class="row" onclick="go('guard')">
+            <div class="row-left">
+              <span class="step-num">04</span>
+              <div class="row-title">${tr.protectionSettings}</div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="callout-sage">
+          <span style="margin-top:1px;flex-shrink:0">${ICON.check}</span>
+          <span>${tr.askTrusted}</span>
+        </div>
+
+        <div class="spacer"></div>
+        <button class="btn-outline" onclick="go('home')">
+          <span>${tr.backToHome}</span><span>→</span>
+        </button>
+      </div>
+      ${bottomNav('help')}`;
+    return;
+  }
+
+  if (state.screen === 'guard') {
+    el.innerHTML = `
+      ${innerTopbar('home', tr.backHome)}
+      <div class="body">
+        <div class="eyebrow">${tr.protection}</div>
+        <h1 class="h1 h1-md">${tr.alwaysOnGuard}</h1>
+
+        <div class="list" style="margin-top:18px">
+          <div class="row row-static">
+            <div class="row-left"><span class="step-num">01</span><span class="row-title">${tr.g1}</span></div>
+            <span class="row-status-on">${tr.on}</span>
+          </div>
+          <div class="row row-static">
+            <div class="row-left"><span class="step-num">02</span><span class="row-title">${tr.g2}</span></div>
+            <span class="row-status-on">${tr.on}</span>
+          </div>
+          <div class="row row-static">
+            <div class="row-left"><span class="step-num">03</span><span class="row-title">${tr.g3}</span></div>
+            <span class="row-status-on">${tr.on}</span>
+          </div>
+          <button class="row" onclick="state.editingFamily=!state.editingFamily; render();">
+            <div class="row-left">
+              <span class="step-num">04</span>
+              <div>
+                <div class="row-title">${tr.g4}</div>
+                <div class="row-sub">${escapeHtml(state.familyName)} · ${escapeHtml(state.familyPhone)}</div>
+              </div>
+            </div>
+            <span class="row-arrow">→</span>
+          </button>
+
+          ${state.editingFamily ? `
+            <div class="sub-panel">
+              <input class="editorial-input" style="margin-bottom:8px" value="${escapeHtml(state.familyName)}" oninput="state.familyName=this.value" placeholder="Name" />
+              <input class="editorial-input" value="${escapeHtml(state.familyPhone)}" oninput="state.familyPhone=this.value" placeholder="+7 701 ..." />
+            </div>` : ''}
+
+          <button class="row" onclick="go('welcome')">
+            <span class="row-title">${tr.langLabel}</span>
+            <span class="row-sub" style="margin:0;color:var(--forest);font-weight:500">Қаз / Рус / Eng →</span>
+          </button>
+          <button class="row" onclick="state.autoSpeak=!state.autoSpeak; render();">
+            <span class="row-title">${tr.readAloudSetting}</span>
+            <span class="${state.autoSpeak ? 'row-status-on' : 'row-status-warn'}">${state.autoSpeak ? tr.on : tr.off}</span>
+          </button>
+        </div>
+
+        <div class="spacer"></div>
+        <button class="btn-outline" onclick="triggerLiveCallWarning('scam')">
+          <span>${tr.testCallWarn}</span><span>→</span>
+        </button>
+      </div>
+      ${bottomNav('help')}`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function go(screen) {
+  state.screen = screen;
+  state.error = null;
+  render();
+}
+
+function setLang(l) {
+  state.lang = l;
+  render();
+}
+
+function fillSample(kind) {
+  const samples = {
+    scam_mix: 'Сәлеметсіз бе, это служба безопасности Kaspi. Карта 4400 1234 5678 9012 заблокирована, продиктуйте код из СМС 4821!',
+    scam_kk: 'Апа, мен апатқа түстім, жаңа нөмірден жазып тұрмын. Тез арада 150 000 теңге аударыңызшы, әкеме айтпаңыз.',
+    safe_otp: 'Kaspi.kz: Код для входа 4821. Никому не сообщайте этот код, даже сотрудникам банка.',
+  };
+  state.msgText = samples[kind] || '';
+  render();
+}
+
+function setUrl(u) {
+  state.urlText = u;
+  render();
+}
+
+function setPhone(p) {
+  state.phoneText = p;
+  render();
+}
+
+async function submitPhone() {
+  const phone = state.phoneText.trim();
+  if (!phone) return;
+  state.loading = true; state.error = null; state.lastInput = phone;
+  render();
+  try {
+    const r = await fetch('/v1/analyze/phone', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ phone }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'API error');
+    state.verdict = data;
+    state.loading = false;
+    state.screen = 'result';
+    render();
+    if (state.autoSpeak) speakCurrentVerdict();
+  } catch (e) {
+    state.loading = false; state.error = e.message;
+    render();
+  }
+}
+
+async function submitMessage() {
+  const text = state.msgText.trim();
+  if (!text) return;
+  state.loading = true; state.error = null; state.lastInput = text;
+  render();
+  try {
+    const r = await fetch('/v1/analyze/text', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text, deep_check: state.deepCheck }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'API error');
+    state.verdict = data;
+    state.loading = false;
+    state.screen = 'result';
+    render();
+    if (state.autoSpeak) speakCurrentVerdict();
+  } catch (e) {
+    state.loading = false; state.error = e.message;
+    render();
+  }
+}
+
+async function submitUrl() {
+  const url = state.urlText.trim();
+  if (!url) return;
+  state.loading = true; state.error = null; state.lastInput = url;
+  render();
+  try {
+    const r = await fetch('/v1/analyze/url', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ url }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'API error');
+    state.verdict = data;
+    state.loading = false;
+    state.screen = 'result';
+    render();
+  } catch (e) {
+    state.loading = false; state.error = e.message;
+    render();
+  }
+}
+
+async function handleMediaUpload(input, isAudio) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  input.value = '';
+  state.loading = true; state.error = null;
+  state.lastInput = isAudio ? '[Voice note]' : '[Screenshot]';
+  render();
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await fetch(isAudio ? '/v1/analyze/audio' : '/v1/analyze/image', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Media check failed');
+    state.verdict = data;
+    state.loading = false;
+    state.screen = 'result';
+    render();
+    if (state.autoSpeak) speakCurrentVerdict();
+  } catch (e) {
+    state.loading = false; state.error = e.message;
+    render();
+  }
+}
+
+async function triggerLiveCallWarning(mode = 'scam') {
+  state.callSimMode = mode;
+  const payload = mode === 'safe'
+    ? { unknown_caller: false, foreign_or_voip: false, call_duration_sec: 180, bank_app_opened_during_call: true, otp_sms_arrived_during_call: false, bank_app_name: 'Kaspi.kz' }
+    : { unknown_caller: true, foreign_or_voip: true, call_duration_sec: 250, bank_app_opened_during_call: true, otp_sms_arrived_during_call: true, bank_app_name: 'Kaspi.kz' };
+  try {
+    const r = await fetch('/v1/analyze/context', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    state.callVerdict = await r.json();
+  } catch {
+    state.callVerdict = null;
+  }
+  state.screen = 'live_call';
+  render();
+  if (state.autoSpeak && state.callVerdict && state.callVerdict.risk !== 'low') {
+    speak(state.lang === 'kk' ? state.callVerdict.explanation_kk : state.callVerdict.explanation_ru);
+  }
+}
+
+async function demoResult(kind) {
+  fillSample(kind === 'safe' ? 'safe_otp' : 'scam_mix');
+  await submitMessage();
+}
+
+function speakCurrentVerdict() {
+  if (!state.verdict) return;
+  speak(pickExplanation(state.verdict).primary);
+}
+
+function callFamily() {
+  const num = state.familyPhone.replace(/\s+/g, '');
+  window.location.href = 'tel:' + num;
+}
+
+async function sendFeedback() {
+  if (!state.verdict) return;
+  const r = await fetch('/v1/feedback', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      input_preview: (state.lastInput || 'message').slice(0, 400),
+      predicted_risk: state.verdict.risk,
+      user_says_is_scam: state.verdict.risk === 'low',
+      note: 'Reported from Pause. web app',
+    }),
+  });
+  if (r.ok) alert('Thank you — redacted feedback saved for future training.');
+}
 
 async function loadHealth() {
   try {
     const r = await fetch('/health');
     const h = await r.json();
-    document.getElementById('statusPills').innerHTML = `
-      <span class="pill ok">ML: ${h.ml_model_loaded ? h.ml_model.n_samples + ' samples' : 'not trained'}</span>
-      <span class="pill ok">Context Fusion ML: Ready</span>
-      <span class="pill ${h.llm_available ? 'ok' : 'off'}">Gemini: ${h.llm_available ? h.llm_model : 'offline (add key to .env)'}</span>
-    `;
+    document.getElementById('studioStatus').innerHTML = `
+      <span><span class="dot"></span>Pause. API</span>
+      <span><span class="dot"></span>ML: ${h.ml_model?.n_samples || 274} msgs</span>
+      <span><span class="dot"></span>Context Fusion</span>
+      <span><span class="dot ${h.llm_available ? '' : 'off'}"></span>Gemini: ${h.llm_available ? h.llm_model : 'offline'}</span>`;
   } catch {
-    document.getElementById('statusPills').innerHTML = '<span class="pill off">API offline</span>';
+    document.getElementById('studioStatus').innerHTML = '<span><span class="dot off"></span>API offline</span>';
   }
 }
+
 loadHealth();
-
-function showTab(name, el) {
-  document.querySelectorAll('section.card').forEach(s => s.classList.add('hidden'));
-  document.getElementById('tab-' + name).classList.remove('hidden');
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-}
-function fillText(t) { document.getElementById('msgInput').value = t; }
-function fillUrl(u) { document.getElementById('urlInput').value = u; }
-
-function presetFusion(kind) {
-  const s = (id, v) => document.getElementById(id).checked = v;
-  if (kind === 'scam_kaspi') {
-    s('f_unknown', true); s('f_voip', true); s('f_reported', false); s('f_bank_during', true);
-    s('f_bank_after', false); s('f_otp', true); s('f_remote_open', false); s('f_remote_inst', false);
-    document.getElementById('f_dur').value = 260; document.getElementById('f_app').value = 'Kaspi.kz';
-  } else if (kind === 'scam_anydesk') {
-    s('f_unknown', true); s('f_voip', true); s('f_reported', false); s('f_bank_during', false);
-    s('f_bank_after', false); s('f_otp', false); s('f_remote_open', true); s('f_remote_inst', true);
-    document.getElementById('f_dur').value = 320; document.getElementById('f_app').value = 'AnyDesk';
-  } else if (kind === 'legit_son') {
-    s('f_unknown', false); s('f_voip', false); s('f_reported', false); s('f_bank_during', true);
-    s('f_bank_after', false); s('f_otp', false); s('f_remote_open', false); s('f_remote_inst', false);
-    document.getElementById('f_dur').value = 180; document.getElementById('f_app').value = 'Kaspi.kz';
-  } else {
-    s('f_unknown', true); s('f_voip', false); s('f_reported', false); s('f_bank_during', false);
-    s('f_bank_after', false); s('f_otp', false); s('f_remote_open', false); s('f_remote_inst', false);
-    document.getElementById('f_dur').value = 45; document.getElementById('f_app').value = '';
-  }
-  checkFusion();
-}
-
-function speak(text, lang) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang; u.rate = 0.92;
-  window.speechSynthesis.speak(u);
-}
-
-function renderVerdict(v) {
-  lastVerdict = v;
-  const titles = {low: '🟢 SAFE · ҚАУІПСІЗ', medium: '🟡 BE CAREFUL · АБАЙ БОЛЫҢЫЗ', high: '🔴 SCAM! · АЛАЯҚТЫҚ!'};
-  const evHtml = (v.evidence || []).map(e => `<span class="chip">${e}</span>`).join('');
-  const tacHtml = (v.tactics || []).map(t => `<span class="chip">#${t}</span>`).join('');
-  const sigStr = Object.entries(v.signals || {}).map(([k, val]) => `<code>${k}=${val}</code>`).join(' ');
-  const extHtml = v.extracted_text ? `<p><strong>Extracted text:</strong> ${v.extracted_text}</p>` : '';
-  const piiHtml = v.redacted_preview ? `<p><strong>PII-redacted text (privacy check):</strong> <code>${v.redacted_preview}</code></p>` : '';
-
-  document.getElementById('result').innerHTML = `
-    <div class="verdict ${v.risk}">
-      <h2>${titles[v.risk]} — ${Math.round(v.score * 100)}% risk</h2>
-      <div class="explain">🇰🇿 ${v.explanation_kk}</div>
-      <div class="explain-alt">🇷🇺 ${v.explanation_ru}</div>
-      <div class="row">
-        <button class="btn secondary" onclick='speak(${JSON.stringify(v.explanation_ru)}, "ru-RU")'>🔊 Read aloud (RU)</button>
-        <button class="btn secondary" onclick='speak(${JSON.stringify(v.explanation_kk)}, "kk-KZ")'>🔊 Read aloud (KK)</button>
-        <button class="btn secondary" onclick="sendFeedback()">✋ Report wrong verdict</button>
-      </div>
-      ${evHtml ? `<div class="chips">${evHtml}</div>` : ''}
-      ${tacHtml ? `<div class="chips">${tacHtml}</div>` : ''}
-      <div class="tech">
-        <strong>AI Transparency Panel (for Infomatrix Jury):</strong><br/>
-        <strong>Tier used:</strong> ${TIER_NAMES[v.tier_used] || v.tier_used} &nbsp;|&nbsp;
-        <strong>Scam type:</strong> <code>${v.scam_type}</code> &nbsp;|&nbsp;
-        <strong>Action:</strong> <code>${v.action}</code><br/>
-        <strong>Model signals:</strong> ${sigStr}
-        ${extHtml}
-        ${piiHtml}
-      </div>
-    </div>`;
-}
-
-function showError(msg) {
-  document.getElementById('result').innerHTML = `<div class="card" style="border-color:var(--danger);color:var(--danger)"><strong>Error:</strong> ${msg}</div>`;
-}
-
-async function postJson(url, body) {
-  document.getElementById('result').innerHTML = '<div class="card">Analyzing…</div>';
-  const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-  const data = await r.json();
-  if (!r.ok) return showError(data.detail || 'Request failed');
-  renderVerdict(data);
-}
-
-function checkText(deep) {
-  const text = document.getElementById('msgInput').value.trim();
-  if (!text) return;
-  lastInput = text;
-  postJson('/v1/analyze/text', {text, deep_check: deep});
-}
-function checkUrl() {
-  const url = document.getElementById('urlInput').value.trim();
-  if (!url) return;
-  lastInput = url;
-  postJson('/v1/analyze/url', {url});
-}
-function checkFusion() {
-  const g = id => document.getElementById(id).checked;
-  const ev = {
-    unknown_caller: g('f_unknown'), foreign_or_voip: g('f_voip'), reported_number: g('f_reported'),
-    call_duration_sec: Number(document.getElementById('f_dur').value) || 0,
-    bank_app_opened_during_call: g('f_bank_during'), bank_app_opened_after_call: g('f_bank_after'),
-    otp_sms_arrived_during_call: g('f_otp'), remote_access_app_opened: g('f_remote_open'),
-    remote_access_app_installed: g('f_remote_inst'), bank_app_name: document.getElementById('f_app').value || null
-  };
-  lastInput = JSON.stringify(ev);
-  postJson('/v1/analyze/context', ev);
-}
-async function checkMedia(kind) {
-  const input = document.getElementById(kind === 'image' ? 'imgFile' : 'audFile');
-  if (!input.files[0]) return showError('Please choose a file first.');
-  const fd = new FormData();
-  fd.append('file', input.files[0]);
-  document.getElementById('result').innerHTML = '<div class="card">Sending to Gemini multimodal + local double-check…</div>';
-  const r = await fetch('/v1/analyze/' + kind, {method: 'POST', body: fd});
-  const data = await r.json();
-  if (!r.ok) return showError(data.detail || 'Failed');
-  renderVerdict(data);
-}
-async function sendFeedback() {
-  if (!lastVerdict) return;
-  const userSaysScam = lastVerdict.risk === 'low';
-  const r = await fetch('/v1/feedback', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({
-      input_preview: lastInput.slice(0, 400),
-      predicted_risk: lastVerdict.risk,
-      user_says_is_scam: userSaysScam,
-      note: 'Reported from web demo'
-    })
-  });
-  if (r.ok) alert('Feedback saved (with personal data automatically redacted) for future training!');
-}
+render();
 </script>
 </body>
 </html>

@@ -11,14 +11,14 @@ class Prefs(context: Context) {
     private val sp: SharedPreferences =
         context.applicationContext.getSharedPreferences("yasguard_prefs", Context.MODE_PRIVATE)
 
-    /** UI and voice language: "ru" (Russian) or "kk" (Kazakh). */
+    /** UI and voice language: "en" (English), "ru" (Russian), or "kk" (Kazakh). */
     var language: String
-        get() = sp.getString("lang", "ru") ?: "ru"
+        get() = sp.getString("lang", "en") ?: "en"
         set(value) = sp.edit().putString("lang", value).apply()
 
-    /** Saved family guardian name (e.g. "Сын Арман" / "Қызым Айгүл"). */
+    /** Saved family guardian name (e.g. "Arman"). */
     var familyName: String
-        get() = sp.getString("family_name", "Сын / Дочь") ?: "Сын / Дочь"
+        get() = sp.getString("family_name", "Arman") ?: "Arman"
         set(value) = sp.edit().putString("family_name", value.trim()).apply()
 
     /** Saved family guardian phone number for 1-tap Call and SOS SMS. */

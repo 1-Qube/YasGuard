@@ -1,4 +1,6 @@
-# YasGuard — Setup Guide & Infomatrix Asia 3-Minute Defense Script
+# Pause. — Setup Guide & Infomatrix Asia 3-Minute Defense Script
+
+*(Brand: **Pause.** — "Take a breath. Check before you act." · Repository: `YasGuard`)*
 
 ## Part 1: Running YasGuard Right Now (5 minutes on your PC)
 
