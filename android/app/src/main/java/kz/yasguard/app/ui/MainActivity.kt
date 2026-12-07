@@ -16,6 +16,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -158,7 +166,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { WELCOME, HOME, MESSAGE, RESULT, CALL, HELP, OTHER, GUARD }
+private enum class Screen(val depth: Int) {
+    WELCOME(0), HOME(1), MESSAGE(2), CALL(2), HELP(2), OTHER(2), GUARD(3), RESULT(3)
+}
 
 @Composable
 private fun PauseApp(
@@ -287,14 +297,25 @@ private fun PauseApp(
             .fillMaxSize()
             .background(PauseColors.Paper),
     ) {
-        // Screen content
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 18.dp),
-        ) {
-            when (screen) {
+        // Directional animated page transitions between screens
+        AnimatedContent(
+            targetState = screen,
+            modifier = Modifier.weight(1f),
+            transitionSpec = {
+                val forward = targetState.depth >= initialState.depth
+                val slideIn = slideInHorizontally(tween(260)) { full -> if (forward) full / 6 else -full / 6 }
+                val slideOut = slideOutHorizontally(tween(180)) { full -> if (forward) -full / 10 else full / 10 }
+                (slideIn + fadeIn(tween(240))) togetherWith (slideOut + fadeOut(tween(150)))
+            },
+            label = "pause_screen_transition",
+        ) { target ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 18.dp),
+            ) {
+                when (target) {
                 Screen.WELCOME -> WelcomeScreen(
                     lang = lang,
                     onPickLang = { chosen ->
@@ -407,6 +428,7 @@ private fun PauseApp(
                 )
             }
         }
+        }
 
         // Bottom 3-tab editorial bar (hidden on 10 · Welcome)
         if (screen != Screen.WELCOME) {
@@ -475,6 +497,7 @@ private fun PauseBottomNav(lang: String, active: String, onSelect: (String) -> U
 
 @Composable
 private fun NavTabItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    val barWidth by animateDpAsState(if (selected) 22.dp else 0.dp, tween(220), label = "tab_bar")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 4.dp),
@@ -488,9 +511,9 @@ private fun NavTabItem(label: String, selected: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.height(4.dp))
         Box(
             modifier = Modifier
-                .width(20.dp)
+                .width(barWidth)
                 .height(2.dp)
-                .background(if (selected) PauseColors.Coral else Color.Transparent),
+                .background(PauseColors.Coral),
         )
     }
 }

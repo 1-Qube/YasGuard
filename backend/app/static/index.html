@@ -59,8 +59,10 @@
   .jump-btn {
     background: transparent; border: 1px solid #3A3A38; color: #B8B5AD;
     padding: 4px 8px; font-size: 11px; font-family: var(--sans); cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, transform 120ms ease;
   }
   .jump-btn:hover, .jump-btn.active { border-color: var(--coral); color: #F8F3E7; }
+  .jump-btn:active { transform: scale(0.95); }
 
   /* 390x844 Pause. editorial mobile frame */
   .phone {
@@ -73,6 +75,107 @@
     position: relative;
     overflow: hidden;
     border: 1px solid #2E2E2C;
+  }
+
+  /* Directional editorial page transitions */
+  .screen-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    will-change: transform, opacity;
+  }
+  .anim-forward {
+    animation: pageSlideForward 290ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .anim-back {
+    animation: pageSlideBack 270ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .anim-fade {
+    animation: pageRiseFade 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes pageSlideForward {
+    from { opacity: 0; transform: translateX(22px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageSlideBack {
+    from { opacity: 0; transform: translateX(-22px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageRiseFade {
+    from { opacity: 0; transform: translateY(14px) scale(0.988); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Subtle staggered editorial entrance for cards/rows on page arrival */
+  .anim-forward .poster, .anim-back .poster, .anim-fade .poster {
+    animation: itemReveal 340ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+  }
+  .anim-forward .list > *, .anim-back .list > *, .anim-fade .list > * {
+    animation: itemReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .anim-forward .list > *:nth-child(1), .anim-back .list > *:nth-child(1), .anim-fade .list > *:nth-child(1) { animation-delay: 55ms; }
+  .anim-forward .list > *:nth-child(2), .anim-back .list > *:nth-child(2), .anim-fade .list > *:nth-child(2) { animation-delay: 95ms; }
+  .anim-forward .list > *:nth-child(3), .anim-back .list > *:nth-child(3), .anim-fade .list > *:nth-child(3) { animation-delay: 135ms; }
+  .anim-forward .list > *:nth-child(4), .anim-back .list > *:nth-child(4), .anim-fade .list > *:nth-child(4) { animation-delay: 175ms; }
+  .anim-forward .list > *:nth-child(5), .anim-back .list > *:nth-child(5), .anim-fade .list > *:nth-child(5) { animation-delay: 205ms; }
+
+  @keyframes itemReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Calm breathing animation for the "Take a breath." Pause seal */
+  .hero-seal-svg .seal-core {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pauseBreathe 5.2s ease-in-out infinite;
+  }
+  .hero-seal-svg .seal-dash {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ringRotate 42s linear infinite;
+  }
+  @keyframes pauseBreathe {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.045); }
+  }
+  @keyframes ringRotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* Subtle ink press wave inside buttons */
+  .press-wave {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    animation: pressRipple 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes pressRipple {
+    to { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+  }
+
+  /* Calm loading pulse inside primary CTA */
+  .loading-dot {
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--coral);
+    margin-right: 9px;
+    animation: pulseDot 1.1s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50%      { opacity: 1; transform: scale(1.18); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   @media (max-width: 480px) {
@@ -129,7 +232,10 @@
     align-items: center;
     gap: 6px;
     padding: 4px 0;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
   }
+  .back-btn:hover { transform: translateX(-3px); }
+  .back-btn:active { transform: translateX(-5px) scale(0.97); opacity: 0.72; }
   .eyebrow {
     font-size: 10.5px;
     font-weight: 600;
@@ -222,15 +328,20 @@
     font-family: var(--sans);
     color: var(--ink);
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 160ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), padding-left 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .row:hover { background: rgba(25, 47, 37, 0.03); }
+  .row:hover { background: rgba(25, 47, 37, 0.035); padding-left: 4px; }
+  .row:active { background: rgba(25, 47, 37, 0.075); transform: scale(0.99); }
+  .row:hover .row-arrow, .row:active .row-arrow { transform: translateX(4px); }
   .row-static { cursor: default; }
-  .row-static:hover { background: none; }
+  .row-static:hover, .row-static:active { background: none; padding-left: 0; transform: none; }
   .row-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
   .row-icon { margin-top: 2px; flex-shrink: 0; color: var(--forest); }
   .row-title { font-size: 15.5px; font-weight: 500; color: var(--forest); line-height: 1.3; }
   .row-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
-  .row-arrow { font-size: 16px; color: var(--forest); flex-shrink: 0; }
+  .row-arrow { font-size: 16px; color: var(--forest); flex-shrink: 0; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
   .row-status-on { font-size: 13px; font-weight: 600; color: var(--forest); white-space: nowrap; }
   .row-status-warn { font-size: 13px; font-weight: 600; color: #C95334; white-space: nowrap; }
 
@@ -334,9 +445,17 @@
     justify-content: space-between;
     cursor: pointer;
     margin-top: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 160ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  }
+  .btn-primary > span:last-child, .btn-outline > span:last-child {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .btn-primary:hover { background: #13251D; }
-  .btn-primary:disabled { opacity: 0.55; cursor: default; }
+  .btn-primary:hover > span:last-child, .btn-outline:hover > span:last-child { transform: translateX(4px); }
+  .btn-primary:active { transform: scale(0.98) translateY(1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: default; transform: none; }
 
   .btn-outline {
     width: 100%;
@@ -352,8 +471,12 @@
     justify-content: space-between;
     cursor: pointer;
     margin-top: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 160ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .btn-outline:hover { background: rgba(25, 47, 37, 0.04); }
+  .btn-outline:hover { background: rgba(25, 47, 37, 0.05); }
+  .btn-outline:active { transform: scale(0.98) translateY(1px); background: rgba(25, 47, 37, 0.1); }
 
   .footer-link-row {
     display: flex;
@@ -415,15 +538,21 @@
     font-weight: 500;
     cursor: pointer;
     padding: 2px 0;
+    transition: color 180ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .nav-btn:hover { color: var(--forest); }
+  .nav-btn:active { transform: scale(0.92); }
   .nav-btn.active { color: var(--forest); font-weight: 600; }
   .nav-bar {
-    width: 18px;
+    width: 20px;
     height: 2px;
-    background: transparent;
+    background: var(--coral);
     margin-top: 2px;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .nav-btn.active .nav-bar { background: var(--coral); }
+  .nav-btn.active .nav-bar { transform: scaleX(1); }
 
   .hidden { display: none !important; }
   .inline-check {
@@ -473,12 +602,14 @@
 // Exact SVG icon set (thin hairline stroke, zero emojis)
 const ICON = {
   pauseDot: `<span class="pause-dot"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.3" height="8" fill="#192F25"/><rect x="6.2" y="1" width="2.3" height="8" fill="#192F25"/></svg></span>`,
-  heroSeal: `<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+  heroSeal: `<svg class="hero-seal-svg" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
     <circle cx="48" cy="48" r="45" fill="none" stroke="#F8F3E7" stroke-opacity="0.22" stroke-width="1"/>
-    <circle cx="48" cy="48" r="39" fill="none" stroke="#FF7F5C" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 3"/>
-    <circle cx="48" cy="48" r="31" fill="#FF7F5C"/>
-    <rect x="39" y="34" width="6" height="28" fill="#192F25"/>
-    <rect x="51" y="34" width="6" height="28" fill="#192F25"/>
+    <circle class="seal-dash" cx="48" cy="48" r="39" fill="none" stroke="#FF7F5C" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 3"/>
+    <g class="seal-core">
+      <circle cx="48" cy="48" r="31" fill="#FF7F5C"/>
+      <rect x="39" y="34" width="6" height="28" fill="#192F25"/>
+      <rect x="51" y="34" width="6" height="28" fill="#192F25"/>
+    </g>
   </svg>`,
   msg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>`,
   phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.7 21 3 14.3 3 6a2 2 0 0 1 2-2z"/></svg>`,
@@ -699,7 +830,31 @@ function innerTopbar(backScreen, backLabel) {
     </header>`;
 }
 
-function render() {
+function render(animClass = '') {
+  _renderInner();
+  if (animClass) {
+    const el = document.getElementById('app');
+    const nav = el.querySelector('.bottom-nav');
+    const wrap = document.createElement('div');
+    wrap.className = 'screen-view ' + animClass;
+    while (el.firstChild && el.firstChild !== nav) {
+      wrap.appendChild(el.firstChild);
+    }
+    el.insertBefore(wrap, nav || null);
+  }
+  syncJumpBar();
+}
+
+function syncJumpBar() {
+  const map = {
+    welcome: 0, home: 1, message: 2, call: 4, help: 5, other: 7, live_call: 8, guard: 9,
+    result: state.verdict && state.verdict.risk === 'low' ? 6 : 3,
+  };
+  const idx = map[state.screen];
+  document.querySelectorAll('#jumpBar .jump-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+}
+
+function _renderInner() {
   const tr = t();
   const el = document.getElementById('app');
 
@@ -825,7 +980,7 @@ function render() {
         ${state.error ? `<div class="status-banner">${escapeHtml(state.error)}</div>` : ''}
         <div class="spacer"></div>
         <button class="btn-primary" ${state.loading ? 'disabled' : ''} onclick="submitMessage()">
-          <span>${state.loading ? tr.checking : tr.checkWithAi}</span><span>→</span>
+          <span>${state.loading ? `<span class="loading-dot"></span>${tr.checking}` : tr.checkWithAi}</span><span>→</span>
         </button>
       </div>
       ${bottomNav('check')}`;
@@ -1226,11 +1381,37 @@ function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function go(screen) {
+const SCREEN_DEPTH = { welcome: 0, home: 1, message: 2, call: 2, other: 2, help: 2, guard: 3, result: 3, live_call: 4 };
+
+function go(screen, forcedDir = null) {
+  const prev = state.screen;
+  if (prev === screen) return;
+  const dir = forcedDir || (
+    screen === 'live_call' ? 'anim-fade' :
+    (SCREEN_DEPTH[screen] ?? 2) < (SCREEN_DEPTH[prev] ?? 1) ? 'anim-back' : 'anim-forward'
+  );
   state.screen = screen;
   state.error = null;
-  render();
+  render(dir);
 }
+
+// Subtle editorial press wave when tapping buttons or interactive rows
+document.addEventListener('pointerdown', e => {
+  const target = e.target.closest('.btn-primary, .btn-outline, button.row');
+  if (!target || target.disabled) return;
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const wave = document.createElement('i');
+  wave.className = 'press-wave';
+  wave.style.width = wave.style.height = size + 'px';
+  wave.style.left = (e.clientX - rect.left) + 'px';
+  wave.style.top = (e.clientY - rect.top) + 'px';
+  wave.style.background = target.classList.contains('btn-primary')
+    ? 'rgba(248, 243, 231, 0.22)'
+    : 'rgba(25, 47, 37, 0.12)';
+  target.appendChild(wave);
+  setTimeout(() => wave.remove(), 460);
+});
 
 function setLang(l) {
   state.lang = l;
@@ -1271,8 +1452,7 @@ async function submitPhone() {
     if (!r.ok) throw new Error(data.detail || 'API error');
     state.verdict = data;
     state.loading = false;
-    state.screen = 'result';
-    render();
+    go('result', 'anim-forward');
     if (state.autoSpeak) speakCurrentVerdict();
   } catch (e) {
     state.loading = false; state.error = e.message;
@@ -1294,8 +1474,7 @@ async function submitMessage() {
     if (!r.ok) throw new Error(data.detail || 'API error');
     state.verdict = data;
     state.loading = false;
-    state.screen = 'result';
-    render();
+    go('result', 'anim-forward');
     if (state.autoSpeak) speakCurrentVerdict();
   } catch (e) {
     state.loading = false; state.error = e.message;
@@ -1317,8 +1496,7 @@ async function submitUrl() {
     if (!r.ok) throw new Error(data.detail || 'API error');
     state.verdict = data;
     state.loading = false;
-    state.screen = 'result';
-    render();
+    go('result', 'anim-forward');
   } catch (e) {
     state.loading = false; state.error = e.message;
     render();
@@ -1340,8 +1518,7 @@ async function handleMediaUpload(input, isAudio) {
     if (!r.ok) throw new Error(data.detail || 'Media check failed');
     state.verdict = data;
     state.loading = false;
-    state.screen = 'result';
-    render();
+    go('result', 'anim-forward');
     if (state.autoSpeak) speakCurrentVerdict();
   } catch (e) {
     state.loading = false; state.error = e.message;
@@ -1364,9 +1541,9 @@ async function triggerLiveCallWarning(mode = 'scam') {
     state.callVerdict = null;
   }
   state.screen = 'live_call';
-  render();
+  render('anim-fade');
   if (state.autoSpeak && state.callVerdict && state.callVerdict.risk !== 'low') {
-    speak(state.lang === 'kk' ? state.callVerdict.explanation_kk : state.callVerdict.explanation_ru);
+    speak(pickExplanation(state.callVerdict).primary);
   }
 }
 
@@ -1414,7 +1591,7 @@ async function loadHealth() {
 }
 
 loadHealth();
-render();
+render('anim-fade');
 </script>
 </body>
 </html>
