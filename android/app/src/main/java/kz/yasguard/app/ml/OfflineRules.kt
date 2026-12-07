@@ -106,16 +106,19 @@ object OfflineRules {
             else -> Risk.LOW
         }
 
-        val (kk, ru) = when (risk) {
-            Risk.HIGH -> Pair(
+        val (en, kk, ru) = when (risk) {
+            Risk.HIGH -> Triple(
+                "This looks like a scam! Never transfer money or share SMS codes — call a family member you trust.",
                 "Бұл алаяқтар болуы мүмкін! Ақша аудармаңыз, SMS кодты айтпаңыз және туысыңызға хабарласыңыз.",
                 "Это похоже на мошенников! Не переводите деньги, не говорите SMS-код и позвоните родным.",
             )
-            Risk.MEDIUM -> Pair(
+            Risk.MEDIUM -> Triple(
+                "Be careful! Suspicious signs were found — check with someone you trust before paying or clicking.",
                 "Абай болыңыз! Күдікті белгілер табылды. Төлем жасамас бұрын туыстарыңызбен ақылдасыңыз.",
                 "Будьте осторожны! Есть подозрительные признаки. Посоветуйтесь с родными, прежде чем платить.",
             )
-            Risk.LOW -> Pair(
+            Risk.LOW -> Triple(
+                "No scam signs found. Still, never share SMS codes or card details with strangers.",
                 "Қауіпті белгілер табылған жоқ. Бірақ ешкімге SMS кодты айтпаңыз.",
                 "Опасных признаков не найдено. Но всё равно никому не говорите SMS-коды.",
             )
@@ -127,6 +130,7 @@ object OfflineRules {
             scamType = if (risk == Risk.LOW) "none" else "other",
             tactics = tactics,
             evidence = evidence.take(6),
+            explanationEn = en,
             explanationKk = kk,
             explanationRu = ru,
             action = if (risk == Risk.HIGH) "hang_up_and_call_family" else "looks_safe",
@@ -136,5 +140,45 @@ object OfflineRules {
                 "offline_link" to (linkScore * 100).toInt() / 100.0,
             ),
         )
+    }
+
+    /** Offline phone check fallback when the backend server is unreachable. */
+    fun analyzePhoneOffline(raw: String): Verdict {
+        val cleaned = raw.trim().replace(Regex("[^\\d+]"), "")
+        val isForeign = cleaned.startsWith("+") && !cleaned.startsWith("+7")
+        val isShortcode = cleaned in setOf("1414", "9999", "7111", "102", "103", "112")
+        return when {
+            isShortcode -> Verdict(
+                risk = Risk.LOW,
+                score = 0.10,
+                scamType = "none",
+                evidence = listOf("Official Kazakhstan shortcode: $cleaned"),
+                explanationEn = "$cleaned is an official Kazakhstan number. Scammers can spoof caller ID, so always hang up and dial it yourself.",
+                explanationKk = "$cleaned — Қазақстанның ресми нөмірі. Бірақ алаяқтар нөмірді жасыруы мүмкін — өзіңіз қайта шалыңыз.",
+                explanationRu = "$cleaned — официальный номер Казахстана. Мошенники умеют подменять номер — лучше перезвоните сами.",
+                tierUsed = 0,
+            )
+            isForeign -> Verdict(
+                risk = Risk.MEDIUM,
+                score = 0.55,
+                scamType = "other",
+                tactics = listOf("suspicious_caller"),
+                evidence = listOf("Foreign / non-Kazakhstan number ($cleaned)"),
+                explanationEn = "$cleaned is a foreign number. Kazakhstani banks, police, and eGov never call from foreign numbers.",
+                explanationKk = "$cleaned — шетелдік нөмір. Қазақстан банктері мен полициясы шетелдік нөмірден шалмайды.",
+                explanationRu = "$cleaned — иностранный номер. Казахстанские банки и полиция не звонят с иностранных номеров.",
+                tierUsed = 0,
+            )
+            else -> Verdict(
+                risk = Risk.LOW,
+                score = 0.20,
+                scamType = "none",
+                evidence = listOf("Offline check ($cleaned) — connect to server for community scam reports"),
+                explanationEn = "Checked offline. Hang up if any caller asks for SMS codes, card details, or urgent transfers.",
+                explanationKk = "Офлайн тексерілді. SMS код немесе ақша сұраса, тұтқаны қойыңыз.",
+                explanationRu = "Проверено офлайн. Если просят SMS-код или перевод — положите трубку.",
+                tierUsed = 0,
+            )
+        }
     }
 }

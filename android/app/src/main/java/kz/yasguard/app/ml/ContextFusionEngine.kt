@@ -189,6 +189,7 @@ object ContextFusionEngine {
             scamType = if (remote > 0) "remote_access" else "fake_bank_security",
             tactics = listOf("coerced_transfer"),
             evidence = evidence.take(5),
+            explanationEn = "Stop! Never transfer money or read SMS codes aloud during a call with a stranger. Hang up and call a family member you trust.",
             explanationKk = "ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз. Тұтқаны қойып, туысыңызға қоңырау шалыңыз!",
             explanationRu = "СТОП! Не переводите деньги и не диктуйте SMS-коды во время звонка с незнакомцем. Положите трубку и позвоните родным!",
             action = "hang_up_and_call_family",

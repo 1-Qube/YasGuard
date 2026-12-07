@@ -28,12 +28,13 @@ class Prefs(context: Context) {
 
     /**
      * Backend URL.
-     * - Default "http://127.0.0.1:8000" works over USB after running: adb reverse tcp:8000 tcp:8000
-     * - On Android Emulator, set to "http://10.0.2.2:8000"
-     * - Over Wi-Fi, set to your laptop's IP, e.g. "http://192.168.1.25:8000"
+     * - Default points to the Pause. Railway HTTPS server (works anywhere on Wi-Fi / 4G).
+     * - For local USB testing (adb reverse tcp:8000 tcp:8000), change to "http://127.0.0.1:8000".
+     * - On Android Emulator, change to "http://10.0.2.2:8000".
      */
     var backendUrl: String
-        get() = sp.getString("backend_url", "http://127.0.0.1:8000") ?: "http://127.0.0.1:8000"
+        get() = sp.getString("backend_url", "https://pause-api-production-5b5d3600.up.railway.app")
+            ?: "https://pause-api-production-5b5d3600.up.railway.app"
         set(value) = sp.edit().putString("backend_url", value.trim().trimEnd('/')).apply()
 
     /** Whether automatic TTS voice readout is enabled on verdicts. */

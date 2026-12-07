@@ -78,6 +78,25 @@ class ApiClient(private val baseUrlProvider: () -> String) {
         OfflineRules.analyze(url).copy(offlineFallback = true)
     }
 
+    suspend fun analyzePhone(phone: String): Verdict = withContext(Dispatchers.IO) {
+        try {
+            val payload = JSONObject().put("phone", phone).toString()
+            val req = Request.Builder()
+                .url("${baseUrlProvider()}/v1/analyze/phone")
+                .post(payload.toRequestBody(jsonType))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val body = resp.body?.string() ?: ""
+                    return@withContext Verdict.fromJson(body)
+                }
+            }
+        } catch (_: Exception) {
+            // Offline structural phone fallback below.
+        }
+        OfflineRules.analyzePhoneOffline(phone).copy(offlineFallback = true)
+    }
+
     suspend fun analyzeMedia(
         bytes: ByteArray,
         fileName: String,

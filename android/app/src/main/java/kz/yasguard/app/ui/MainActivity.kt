@@ -179,6 +179,7 @@ private fun PauseApp(
     var lang by remember { mutableStateOf(prefs.language) }
     var inputText by remember { mutableStateOf("") }
     var urlText by remember { mutableStateOf("") }
+    var phoneText by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var verdict by remember { mutableStateOf<Verdict?>(null) }
@@ -205,6 +206,18 @@ private fun PauseApp(
         scope.launch {
             val isUrl = !cleaned.contains(" ") && cleaned.contains(".")
             val v = if (isUrl && !deep) api.analyzeUrl(cleaned) else api.analyzeText(cleaned, deep)
+            presentVerdict(v)
+        }
+    }
+
+    fun runPhoneCheck(raw: String) {
+        val cleaned = raw.trim()
+        if (cleaned.isEmpty()) return
+        lastCheckedPreview = cleaned
+        loading = true
+        errorMsg = null
+        scope.launch {
+            val v = api.analyzePhone(cleaned)
             presentVerdict(v)
         }
     }
@@ -347,7 +360,11 @@ private fun PauseApp(
 
                 Screen.CALL -> CheckCallScreen(
                     lang = lang,
+                    phoneText = phoneText,
+                    onPhoneChange = { phoneText = it },
+                    loading = loading,
                     onBack = { screen = Screen.HOME },
+                    onCheckPhone = { runPhoneCheck(phoneText) },
                     onTestLiveCall = { triggerLiveCallDemo() },
                     onAlreadyShared = { screen = Screen.HELP },
                 )
@@ -923,7 +940,11 @@ private fun OtherChecksScreen(
 @Composable
 private fun CheckCallScreen(
     lang: String,
+    phoneText: String,
+    onPhoneChange: (String) -> Unit,
+    loading: Boolean,
     onBack: () -> Unit,
+    onCheckPhone: () -> Unit,
     onTestLiveCall: () -> Unit,
     onAlreadyShared: () -> Unit,
 ) {
@@ -959,7 +980,35 @@ private fun CheckCallScreen(
     PauseListRow("\"Transfer savings to a safe account.\"", leadingTag = "△", trailingText = "")
     PauseListRow("\"Install AnyDesk or RustDesk.\"", leadingTag = "△", trailingText = "")
 
-    Spacer(Modifier.height(20.dp))
+    Spacer(Modifier.height(18.dp))
+    Text(
+        text = when (lang) { "kk" -> "Нөмірді тексеру"; "ru" -> "Проверить номер телефона"; else -> "Check a phone number" },
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PauseColors.Forest,
+    )
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(
+        value = phoneText,
+        onValueChange = onPhoneChange,
+        shape = RoundedCornerShape(0.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = PauseColors.PaperInput,
+            unfocusedContainerColor = PauseColors.PaperInput,
+            focusedBorderColor = PauseColors.Forest,
+            unfocusedBorderColor = PauseColors.Line,
+        ),
+        placeholder = { Text("+7 708 555 12 34 · 9999 · +44...", color = PauseColors.Muted, fontSize = 14.sp) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+    )
+    Spacer(Modifier.height(10.dp))
+    PauseOutlineButton(
+        text = when (lang) { "kk" -> "Нөмірді тексеру"; "ru" -> "Проверить номер"; else -> "Check phone number" },
+        onClick = { if (!loading && phoneText.isNotBlank()) onCheckPhone() },
+    )
+
+    Spacer(Modifier.height(14.dp))
     PauseOutlineButton("Test live call warning", onClick = onTestLiveCall)
     Spacer(Modifier.height(10.dp))
     PausePrimaryButton("I already shared details", onClick = onAlreadyShared)
