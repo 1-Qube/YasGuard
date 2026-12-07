@@ -67,30 +67,37 @@ def _get_client():
     return _client
 
 
+def _fallback_models() -> list[str]:
+    """Primary Gemini model plus free-tier Flash backups in case of 503 demand spikes or 429s."""
+    return list(dict.fromkeys([settings.gemini_model, "gemini-3.5-flash", "gemini-3.5-flash-lite"]))
+
+
 def _call(contents: list) -> LlmVerdict | None:
     if not settings.llm_available:
         return None
     from google.genai import types
 
-    try:
-        response = _get_client().models.generate_content(
-            model=settings.gemini_model,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                response_mime_type="application/json",
-                response_schema=LlmVerdict,
-                temperature=0.1,
-            ),
-        )
-        result = response.parsed
-        if isinstance(result, LlmVerdict):
-            result.scam_probability = min(1.0, max(0.0, result.scam_probability))
-            return result
-        return LlmVerdict.model_validate_json(response.text)
-    except Exception as exc:
-        log.warning("Gemini call failed: %s", exc)
-        return None
+    cfg = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        response_mime_type="application/json",
+        response_schema=LlmVerdict,
+        temperature=0.1,
+    )
+    for model_name in _fallback_models():
+        try:
+            response = _get_client().models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=cfg,
+            )
+            result = response.parsed
+            if isinstance(result, LlmVerdict):
+                result.scam_probability = min(1.0, max(0.0, result.scam_probability))
+                return result
+            return LlmVerdict.model_validate_json(response.text)
+        except Exception as exc:
+            log.warning("Gemini model %s failed (%s); trying fallback if available.", model_name, exc)
+    return None
 
 
 def analyze_text(redacted_text: str, hints: str) -> LlmVerdict | None:
