@@ -63,7 +63,7 @@ class Verdict(BaseModel):
     action: str = Field(description="What the elderly user should do")
     links: list[LinkReport] = []
     extracted_text: str | None = Field(default=None, description="Text read from a screenshot or voice message")
-    tier_used: int = Field(description="0=rules/url/phone, 1=local ML, 3=Gemini LLM")
+    tier_used: int = Field(description="0=rules/url/phone, 1=local ML, 3=Deep AI")
     signals: dict[str, float] = Field(default={}, description="Score of each AI component, for transparency")
     redacted_preview: str | None = Field(default=None, description="PII-masked text (privacy proof)")
 
@@ -71,7 +71,7 @@ class Verdict(BaseModel):
 class TextRequest(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
     source: str | None = Field(default=None, description="e.g. sms, whatsapp, telegram")
-    deep_check: bool = Field(default=False, description="Always ask Gemini, even if cheap tiers are sure")
+    deep_check: bool = Field(default=False, description="Always run Deep AI analysis, even if cheap tiers are sure")
 
 
 class UrlRequest(BaseModel):

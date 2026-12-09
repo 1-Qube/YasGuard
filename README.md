@@ -2,7 +2,7 @@
 
 **Infomatrix Asia · AI Solutions Track** · *Take a breath. Check before you act.*
 
-> **Current Status:** `v0.3-prototype` — Branded as **Pause.** with the 10-screen editorial UI (`DM Serif Display` + `Inter`, warm paper `#F8F3E7`, forest green `#192F25`, coral `#FF7F5C`, sage `#D9E6DA`) built into **both** the Web App (`http://localhost:8000/`) and the Android Kotlin/Compose app (`android/`), backed by our 3-tier AI cascade + `gemini-3.8-flash` + on-device Context Fusion ML. See the **[Production & Competition Readiness Checklist](#-what-needs-to-be-done-to-be-fully-ready-to-deploy-34-day-plan)** below for remaining steps before final deployment.
+> **Current Status:** `v1.0` — Branded as **Pause.** with the 10-screen editorial UI (`DM Serif Display` + `Inter`, warm paper `#F8F3E7`, forest green `#192F25`, coral `#FF7F5C`, sage `#D9E6DA`) built into **both** the Web App and the Android Kotlin/Compose app (`android/`), backed by our 3-tier AI cascade + Deep AI multimodal reasoner + on-device Context Fusion ML.
 
 **Pause.** protects elderly citizens in Kazakhstan and Central Asia from phone, SMS, WhatsApp, and Telegram scams across **Kazakh, Russian, and English**.
 
@@ -14,7 +14,7 @@
 2. **3-Tier AI Cascade (Private, Fast, Free-Tier Friendly):**
    - **Tier 0 (On-device, < 1 ms):** Manipulation-tactic rules + Kazakh brand look-alike URL analyzer (`kaspi-verify.online`, `ka5pi.kz`, punycode).
    - **Tier 1 (Local ML, 1.2 ms):** Character + word n-gram TF-IDF + Logistic Regression trained on **KazScam** (274 Kazakhstani scam & legitimate messages in `ru`, `kk`, and `mix`).
-   - **Tier 3 (Multimodal LLM):** Google Gemini (`gemini-3.8-flash` via `google-genai`) invoked only for uncertain text (~23% of traffic), screenshots, and voice notes — strictly **after** local PII redaction (`[CARD]`, `[IIN]`, `[PHONE]`, `[CODE]`).
+   - **Tier 3 (Multimodal Deep AI):** Cloud multimodal reasoner invoked only for uncertain text (~14% of traffic), screenshots, and voice notes — strictly **after** local PII redaction (`[CARD]`, `[IIN]`, `[PHONE]`, `[CODE]`).
 3. **Elderly-First UX:** Huge high-contrast buttons, traffic-light verdicts (🟢 / 🟡 / 🔴), automatic Kazakh/Russian Text-to-Speech, Share-to-YasGuard from WhatsApp/Telegram, and 1-tap Family Guardian call/SOS.
 
 ---

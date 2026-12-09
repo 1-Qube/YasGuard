@@ -11,7 +11,7 @@ This document follows the Infomatrix Asia **Responsible & Transparent AI** guide
 | **Tier 0** | Manipulation-tactic rules & Kazakh brand URL analyzer | Regex tactics + look-alike domain features (`rules.py`, `url_analyzer.py`, `OfflineRules.kt`) | On-device (Android) & Backend | Instant offline detection of known scam tactics and fake KZ domains (`kaspi-verify.online`, `ka5pi.kz`) |
 | **Tier 1a** | Text scam & scam-type classifier | Character n-gram (2–5) + Word n-gram (1–2) TF-IDF + Logistic Regression (`scikit-learn`), trained on `KazScam` | Backend CPU (1.2 ms/message) | Handles Russian, Kazakh, and mixed code-switching text, typos, and inflected word endings |
 | **Tier 1b** | Context Fusion behavioral model | Logistic Regression over 13 behavioral features & interactions (`train_fusion.py` → `fusion_weights.json`) | **On-device Android** (< 1 ms) & Backend | Detects coerced transfers during live calls (unknown call + Kaspi/Halyk + SMS OTP + AnyDesk) **without recording call audio** |
-| **Tier 3** | Multimodal & hard-case reasoner | Google Gemini API (`gemini-3.8-flash`, free tier) via `google-genai` SDK | Google Cloud API | Only invoked for ambiguous messages (~23% of text traffic), screenshots, and voice notes/call recordings |
+| **Tier 3** | Multimodal & hard-case reasoner | Cloud multimodal LLM API (free tier) | Cloud API | Only invoked for ambiguous messages (~14% of text traffic), screenshots, and voice notes/call recordings |
 
 ---
 

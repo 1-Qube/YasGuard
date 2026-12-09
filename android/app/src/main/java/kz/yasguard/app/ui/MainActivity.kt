@@ -746,7 +746,10 @@ private fun CheckMessageScreen(
         onClick = onCheck,
     )
     Spacer(Modifier.height(10.dp))
-    PauseOutlineButton(text = "Deep AI check (Gemini 3.8 Flash)", onClick = { if (inputText.isNotBlank()) onDeepCheck() })
+    PauseOutlineButton(
+        text = when (lang) { "kk" -> "Терең ЖИ тексеруі"; "ru" -> "Глубокая проверка ИИ"; else -> "Deep AI check" },
+        onClick = { if (inputText.isNotBlank()) onDeepCheck() },
+    )
 }
 
 /* ---------------- 03 · POSSIBLE SCAM & 06 · SAFE RESULT ---------------- */
@@ -852,7 +855,7 @@ private fun ResultScreen(
     )
     val tierStr = when {
         verdict.offlineFallback -> "Tier 0 · Offline on-device"
-        verdict.tierUsed == 3 -> "Tier 3 · Local ML + Gemini"
+        verdict.tierUsed == 3 -> "Tier 3 · Local ML + Deep AI"
         verdict.tierUsed == 1 -> "Tier 1 · Offline ML + Rules"
         else -> "Tier 0 · Rules / URL"
     }
@@ -951,7 +954,7 @@ private fun OtherChecksScreen(
     )
     if (loading) {
         Spacer(Modifier.height(14.dp))
-        Text("Analyzing media with Gemini 3.8 Flash…", fontSize = 13.sp, color = PauseColors.Forest)
+        Text("Analyzing media with Deep AI…", fontSize = 13.sp, color = PauseColors.Forest)
     }
     if (errorMsg != null) {
         Spacer(Modifier.height(12.dp))

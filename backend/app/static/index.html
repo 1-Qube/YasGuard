@@ -639,7 +639,7 @@ const I18N = {
     aiMsgCheck: 'AI MESSAGE CHECK', checkMsgTitle: 'Check a<br/>message.', pasteLabel: 'Paste a text or message',
     msgPlaceholder: 'Paste a suspicious SMS, WhatsApp or Telegram message…',
     privacyNote: 'Personal details, card numbers and SMS codes are hidden before AI analysis.',
-    deepCheck: 'Deep AI check (Gemini 3.8 Flash)', checkWithAi: 'Check with AI', checking: 'Checking…',
+    deepCheck: 'Deep AI check', checkWithAi: 'Check with AI', checking: 'Checking…',
     aiResult: 'AI RESULT', possibleScam: 'Possible<br/>scam.', beCareful: 'Be<br/>careful.',
     dontClick: "Don't click or reply.", slowDown: 'Slow down and verify first.',
     looksSafe: 'Looks safe.', noScamSigns: 'No scam signs found.',
@@ -685,7 +685,7 @@ const I18N = {
     aiMsgCheck: 'ПРОВЕРКА СООБЩЕНИЯ', checkMsgTitle: 'Проверьте<br/>сообщение.', pasteLabel: 'Вставьте текст сообщения',
     msgPlaceholder: 'Вставьте подозрительное SMS или сообщение из WhatsApp…',
     privacyNote: 'Номера карт, ИИН, телефоны и SMS-коды скрываются до отправки в ИИ.',
-    deepCheck: 'Глубокая проверка ИИ (Gemini 3.8 Flash)', checkWithAi: 'Проверить с ИИ', checking: 'Проверяем…',
+    deepCheck: 'Глубокая проверка ИИ', checkWithAi: 'Проверить с ИИ', checking: 'Проверяем…',
     aiResult: 'РЕЗУЛЬТАТ ИИ', possibleScam: 'Похоже на<br/>обман.', beCareful: 'Будьте<br/>осторожны.',
     dontClick: 'Не нажимайте и не отвечайте.', slowDown: 'Не торопитесь и перепроверьте.',
     looksSafe: 'Выглядит безопасно.', noScamSigns: 'Признаков мошенничества не найдено.',
@@ -731,7 +731,7 @@ const I18N = {
     aiMsgCheck: 'ХАБАРЛАМАНЫ ТЕКСЕРУ', checkMsgTitle: 'Хабарламаны<br/>тексеріңіз.', pasteLabel: 'Мәтінді осында қойыңыз',
     msgPlaceholder: 'Күдікті SMS немесе WhatsApp хабарламасын қойыңыз…',
     privacyNote: 'Карта нөмірі, ЖСН және SMS кодтар ЖИ-ге жіберілмес бұрын жасырылады.',
-    deepCheck: 'Терең ЖИ тексеруі (Gemini 3.8 Flash)', checkWithAi: 'ЖИ арқылы тексеру', checking: 'Тексерілуде…',
+    deepCheck: 'Терең ЖИ тексеруі', checkWithAi: 'ЖИ арқылы тексеру', checking: 'Тексерілуде…',
     aiResult: 'ЖИ НӘТИЖЕСІ', possibleScam: 'Алаяқтық<br/>болуы мүмкін.', beCareful: 'Абай<br/>болыңыз.',
     dontClick: 'Баспаңыз және жауап бермеңіз.', slowDown: 'Асықпаңыз, алдымен тексеріңіз.',
     looksSafe: 'Қауіпсіз көрінеді.', noScamSigns: 'Алаяқтық белгілері табылмады.',
@@ -995,7 +995,7 @@ function _renderInner() {
     const isHigh = v.risk === 'high';
     const { primary: primaryExp, alt: altExp } = pickExplanation(v);
     const pct = Math.round((v.score || 0) * 100);
-    const tierName = v.tier_used === 3 ? 'Tier 3 · Local ML + Gemini 3.8 Flash' : (v.tier_used === 1 ? 'Tier 1 · Offline ML + Rules' : 'Tier 0 · Offline Rules / URL');
+    const tierName = v.tier_used === 3 ? 'Tier 3 · Local ML + Deep AI' : (v.tier_used === 1 ? 'Tier 1 · Offline ML + Rules' : 'Tier 0 · Offline Rules / URL');
     const sigHtml = Object.entries(v.signals || {}).map(([k, val]) => `<code>${k}=${val}</code>`).join(' ');
 
     if (isSafe) {
@@ -1584,7 +1584,7 @@ async function loadHealth() {
       <span><span class="dot"></span>Pause. API</span>
       <span><span class="dot"></span>ML: ${h.ml_model?.n_samples || 274} msgs</span>
       <span><span class="dot"></span>Context Fusion</span>
-      <span><span class="dot ${h.llm_available ? '' : 'off'}"></span>Gemini: ${h.llm_available ? h.llm_model : 'offline'}</span>`;
+      <span><span class="dot ${h.llm_available ? '' : 'off'}"></span>Deep AI: ${h.llm_available ? 'ready' : 'offline'}</span>`;
   } catch {
     document.getElementById('studioStatus').innerHTML = '<span><span class="dot off"></span>API offline</span>';
   }

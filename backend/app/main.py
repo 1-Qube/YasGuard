@@ -92,7 +92,6 @@ def health() -> dict:
         "ml_model": text_model.info(),
         "fusion_model": context_fusion.load_weights().get("meta", {}),
         "llm_available": settings.llm_available,
-        "llm_model": settings.gemini_model,
         "live_url_checks": settings.live_url_checks,
     }
 

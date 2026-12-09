@@ -158,10 +158,10 @@ class LlmUnavailable(Exception):
 
 def analyze_media(data: bytes, mime_type: str, kind: str) -> Verdict:
     if not settings.llm_available:
-        raise LlmUnavailable("Gemini API key is not set")
+        raise LlmUnavailable("Deep AI is not configured")
     llm_v = llm.analyze_media(data, mime_type, kind)
     if llm_v is None:
-        raise LlmUnavailable("Gemini did not respond (quota or network)")
+        raise LlmUnavailable("Deep AI did not respond (quota or network)")
     extracted = llm_v.extracted_text.strip()
     local = _local(extracted) if extracted else {
         "score": 0.0, "tactics": [], "evidence": [], "links": [], "scam_type": ScamType.none,
