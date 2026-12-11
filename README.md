@@ -5,7 +5,7 @@
 **Pause.** protects older adults in Kazakhstan and Central Asia from phone, SMS, WhatsApp, Telegram, and phishing scams across **Kazakh, Russian, and English** — including real-world Kazakh–Russian code-switched scripts impersonating Kaspi, Halyk, Freedom, and eGov.
 
 - **Live Web App & Cloud API:** https://pause-api-production-5b5d3600.up.railway.app/
-- **Android App:** Kotlin + Jetpack Compose (`android/`, built automatically via GitHub Actions)
+- **Installable Android APK (Google Drive):** [Download Pause.apk (24.6 MB, Android 10+)](https://drive.google.com/file/d/1RUs_s8FqMtR2G5zX7fEb0zUpfQ3xgVS1/view?usp=sharing)
 - **Infomatrix Asia Documentation (8-page PDF):** [docs/Pause_Documentation_Infomatrix_Asia.pdf](docs/Pause_Documentation_Infomatrix_Asia.pdf)
 
 ---
@@ -126,9 +126,12 @@ uv run pytest -q
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-### Build the Android App
+### Install or Build the Android App
 
-Open `android/` in Android Studio (JDK 17, Android SDK 34+) or run Gradle directly:
+Download the ready-to-install APK directly from Google Drive:
+- **[Download Pause.apk (Android 10+)](https://drive.google.com/file/d/1RUs_s8FqMtR2G5zX7fEb0zUpfQ3xgVS1/view?usp=sharing)**
+
+Or open `android/` in Android Studio (JDK 17, Android SDK 34+) and build with Gradle:
 
 ```powershell
 cd android
