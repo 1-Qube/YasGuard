@@ -152,6 +152,13 @@ def test_scam_text_is_high_risk_trilingual():
     assert v.explanation_en and v.explanation_ru and v.explanation_kk
 
 
+def test_english_card_cvv_scam_resolves_instantly_locally():
+    v = cascade.analyze_text("send me your card cvv")
+    assert v.risk == Risk.high
+    assert v.score > 0.82  # resolved at Tier 1 locally without waiting for cloud AI
+    assert v.tier_used == 1
+
+
 def test_family_message_is_low_risk():
     v = cascade.analyze_text("Мама, я доехала до дома, всё хорошо. Позвоню вечером.")
     assert v.risk == Risk.low

@@ -2,25 +2,26 @@
 
 ## 1. Text & Link Scam Detection — 5-Fold Cross-Validation (`KazScam`)
 
-Training corpus: **478** messages (scam 242, legit 236); languages `{'ru': 290, 'kk': 133, 'mix': 55}`. Ensemble warning threshold = `0.48`.
+Training corpus: **550** messages (scam 278, legit 272); languages `{'ru': 290, 'kk': 133, 'en': 72, 'mix': 55}`. Ensemble warning threshold = `0.48`.
 
 | System | Precision | Recall | F1 | False-alarm rate |
 |---|---|---|---|---|
-| Rules only (Tier 0) | 0.98 | 0.54 | 0.69 | 0.01 |
-| ML model only (Tier 1) | 0.97 | 0.99 | 0.98 | 0.03 |
-| Pause. local ensemble (Tier 0+1) | 0.97 | 0.99 | 0.98 | 0.03 |
+| Rules only (Tier 0) | 0.97 | 0.54 | 0.69 | 0.02 |
+| ML model only (Tier 1) | 0.95 | 0.99 | 0.97 | 0.05 |
+| Pause. local ensemble (Tier 0+1) | 0.95 | 0.99 | 0.97 | 0.05 |
 
 ### F1 by language (5-fold CV, Pause. local ensemble)
 
 | Language | Samples | Precision | Recall | F1 | False-alarm rate |
 |---|---|---|---|---|---|
+| `en` | 72 | 0.85 | 0.97 | 0.91 | 0.17 |
 | `kk` | 133 | 0.96 | 1.00 | 0.98 | 0.05 |
 | `mix` | 55 | 1.00 | 1.00 | 1.00 | 0.00 |
 | `ru` | 290 | 0.97 | 0.98 | 0.97 | 0.03 |
 
-- **12-class scam-type classification accuracy (5-fold CV)**: **0.81** across 12 Kazakhstani scam categories.
-- **Inference latency (local ML)**: **1.3 ms** per message on CPU (5-fold CV took 3.1 s).
-- **Cascade efficiency**: **86%** of messages resolve locally without calling Gemini.
+- **12-class scam-type classification accuracy (5-fold CV)**: **0.82** across 12 Kazakhstani scam categories.
+- **Inference latency (local ML)**: **8.1 ms** per message on CPU (5-fold CV took 13.2 s).
+- **Cascade efficiency**: **85%** of messages resolve locally without calling Deep AI.
 
 ## 2. Strict Unseen Hold-Out Test Set (`holdout_test.csv`)
 

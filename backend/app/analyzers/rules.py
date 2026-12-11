@@ -31,10 +31,12 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"кодты\s+(\w+\s+){0,3}(айт|жібер|бер)",
         r"(?:келген|sms|смс)\s+кодты\s+(\w+\s+){0,2}(айт|жібер|бер)",
         r"артындағы\s+үш\s+сан",
+        r"(send|tell|give|read|share|text)\s+(me\s+)?(the\s+|your\s+)?(\d-?digit\s+)?(sms\s+|verification\s+|security\s+|one-?time\s+|otp\s+)?code",
+        r"(three|3)\s+digits\s+on\s+the\s+back",
     ],
     Tactic.remote_access: [
         r"anydesk|any desk|rustdesk|teamviewer|энидеск|эни деск",
-        r"демонстрац\w+ экрана|экранды көрсет",
+        r"демонстрац\w+ экрана|экранды көрсет|share\s+your\s+screen|remote\s+access",
         r"(установите|скачайте|орнатыңыз)\s+(\w+\s+){0,2}(приложени|қосымша)\w*\s+(\w+\s+){0,2}(для защиты|по ссылке|қорғау)",
     ],
     Tactic.personal_data_request: [
@@ -44,6 +46,7 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"карта\s+(нөмір|деректер)\w*\s+(\w+\s+){0,2}(енгіз|айт|жібер|бер)",
         r"(жсн|жеке куәлік)\w*\s+(\w+\s+){0,2}(айт|жібер|бер|раста)",
         r"введите данные\s+(карт|паспорт|иин|удостоверен)",
+        r"(send|give|tell|share|enter|confirm)\s+(me\s+)?(your\s+)?(bank\s+|credit\s+|debit\s+)?(card\s*(number|details|cvv|cvc|pin|info)?|pin\s*code|password|passport|id\s+number)",
     ],
     Tactic.secrecy: [
         r"никому не (говори|рассказыв)",
@@ -53,16 +56,18 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"(?<!кодты\s)(?<!оны\s)ешкімге\s+айтпа",
         r"(әкеме|анама|балаларыңызға|туыстарыңызға)\s+айтпа",
         r"трубканы қоймаңыз|тұтқаны қоймаңыз",
+        r"keep\s+this\s+(call\s+)?secret|don'?t\s+tell\s+(anyone|your\s+family)|do\s+not\s+hang\s+up",
     ],
     Tactic.payment_request: [
         r"(безопасн|резервн|защищённ|защищенн|временн)\w*\s+сч[её]т",
-        r"қауіпсіз\s+шот|резервтік\s+шот",
+        r"қауіпсіз\s+шот|резервтік\s+шот|safe\s+account",
         r"(переведи|переведите|перевести|скинь|скиньте|отправь|отправьте)\s+(\w+\s+){0,4}(деньг|сумм|\d|на\s+(эту|мою|указанн\w+|другую)\s+(карт|сч[её]т)|на\s+сч[её]т\s+нацбанк)",
         r"(оплатите|внесите)\s+(\w+\s+){0,2}(налог|комисси|штраф|предоплат|доставк|хранени|пошлин|услуг)",
         r"(?<!назар\s)аударыңыз(шы)?|ақша\s+(жібер|аудар|бер|керек)",
         r"(салық|комиссия|жеткізуді|айыппұл)\s+төлеңіз",
         r"передать\s+деньги|курьер\w*\s+(подъедет|приедет)\s+к\s+дому",
         r"(оформите|возьмите)\s+(\w+\s+){0,2}(встречн\w+\s+)?кредит",
+        r"(transfer|send|wire|pay)\s+(\w+\s+){0,3}(money|funds|savings|tax|fee|gift\s+card|\$\d|\d+\s*(usd|kzt|tenge))",
     ],
     Tactic.authority: [
         r"служб\w* безопасности|отдел\w* безопасности|сотрудник\w* банка",
@@ -71,6 +76,7 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"финансов\w+ мониторинг|афм",
         r"қауіпсіздік қызмет|ұлттық банк|тергеуші|ұқк",
         r"поддержка\s+(whatsapp|telegram|kaspi|halyk)",
+        r"bank\s+security|fraud\s+department|national\s+bank|police\s+(officer|investigator)|tax\s+office",
     ],
     Tactic.urgency: [
         r"срочно|немедленно|прямо сейчас",
@@ -79,6 +85,7 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"будет\s+(заблокир|отключ|удал|заморож|приостановл|списан)",
         r"последний день|осталось\s+\d+\s*(час|мин|мест)",
         r"шұғыл|тез арада|дереу|бұғатталады|бұғатталды",
+        r"urgently|immediately|right\s+now|account\s+(has\s+been\s+|will\s+be\s+)?(locked|blocked|suspended|frozen)",
     ],
     Tactic.too_good_to_be_true: [
         r"выиграл\w*|победител\w*\s+(акци|розыгрыш)|приз\s+\d|розыгрыш",
@@ -88,6 +95,7 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"ұтып алдыңыз|жүлде\w*|біржолғы төлем|өтемақы\s+есептелд",
         r"дарит\s+сертификат|сертификат на \d",
         r"карт\w*\s+(в аренду|для при[её]ма перевод)",
+        r"you\s+(have\s+)?won\s+a|guaranteed\s+(profit|income|return)|risk-?free\s+invest",
     ],
     Tactic.emotional_pressure: [
         r"попал\w* в (аварию|дтп|беду|больниц)|сбил\w* человека|задержал\w* полиц",
@@ -95,6 +103,7 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"после дтп|срочная операция",
         r"апатқа түстім|авария болды|полиция ұстап алды|ауруханада.*ота|ота жасау керек",
         r"(у меня |пишу с )?(новый номер|номера друга|досымның нөмір|досымның номер|жаңа нөмір)",
+        r"(had\s+an\s+accident|arrested\s+by\s+police|in\s+the\s+hospital).*(money|help|send)|this\s+is\s+my\s+new\s+number",
     ],
 }
 
@@ -109,6 +118,8 @@ SAFETY_PATTERNS = [
     r"ешқашан\s+(?:[a-zа-яёәіңғүұқөһ]+\s+){0,2}код\w*\s+(сұрамайды|айтпаңыз)",
     r"никогда не (просит|запрашивает|требует)",
     r"(полиция|нацбанк\s+рк|банк)\s+(напоминает|предупреждает|ескертеді)",
+    r"never\s+(share|tell|give)\s+(this\s+)?(code|otp|pin|password)",
+    r"do\s+not\s+share\s+(this\s+)?(code|otp)",
 ]
 
 URL_PATTERN = re.compile(

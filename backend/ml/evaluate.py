@@ -153,7 +153,7 @@ def main() -> None:
         f"- **12-class scam-type classification accuracy (5-fold CV)**: "
         f"**{accuracy_score(type_true, type_pred):.2f}** across {len(set(type_true))} Kazakhstani scam categories.",
         f"- **Inference latency (local ML)**: **{ml_ms:.1f} ms** per message on CPU (5-fold CV took {train_time:.1f} s).",
-        f"- **Cascade efficiency**: **{resolved_locally * 100:.0f}%** of messages resolve locally without calling Gemini.",
+        f"- **Cascade efficiency**: **{resolved_locally * 100:.0f}%** of messages resolve locally without calling Deep AI.",
         *holdout_lines,
         "",
         "## 3. Context Fusion Behavioral Model (Call + Bank + OTP + Remote Access)",

@@ -14,19 +14,19 @@ object OfflineRules {
     private data class Rule(val tactic: String, val weight: Double, val regex: Regex)
 
     private val rules = listOf(
-        Rule("otp_request", 0.65, Regex("(продиктуй|назови|сообщи|отправь|перешли|скинь)\\w*\\s+(\\w+\\s+){0,3}код|код\\w*\\s+(из|с)\\s+(смс|sms)|cvv|cvc|кодты\\s+(\\w+\\s+){0,3}(айт|жібер|бер)|артындағы\\s+үш\\s+сан", RegexOption.IGNORE_CASE)),
-        Rule("remote_access", 0.65, Regex("anydesk|any desk|rustdesk|teamviewer|энидеск|демонстрац\\w+ экрана|экранды көрсет", RegexOption.IGNORE_CASE)),
-        Rule("personal_data_request", 0.48, Regex("(сообщите|назовите|введите)\\s+(\\w+\\s+){0,2}(номер\\w*\\s+карт|данные карт|иин|паспорт)|карта\\s+(нөмір|деректер)|жсн", RegexOption.IGNORE_CASE)),
-        Rule("secrecy", 0.42, Regex("никому не (говори|рассказыв)|тайн\\w* следстви|не кладите трубку|(?<!кодты\\s)(?<!оны\\s)ешкімге\\s+айтпа|тұтқаны қоймаңыз", RegexOption.IGNORE_CASE)),
-        Rule("payment_request", 0.38, Regex("(безопасн|резервн|защищ[её]нн)\\w*\\s+сч[её]т|қауіпсіз\\s+шот|(?<!назар\\s)аударыңыз|ақша\\s+(жібер|аудар|керек)|переве(ди|дите)\\s+(\\w+\\s+){0,3}(\\d|деньг|на )", RegexOption.IGNORE_CASE)),
-        Rule("authority", 0.30, Regex("служб\\w* безопасности|нацбанк|национальн\\w* банк|полици|кнб|следовател|прокуратур|қауіпсіздік қызмет|ұлттық банк|тергеуші|ұқк", RegexOption.IGNORE_CASE)),
-        Rule("urgency", 0.25, Regex("срочно|немедленно|будет\\s+(заблокир|отключ|удал|заморож)|шұғыл|тез арада|дереу|бұғатталады", RegexOption.IGNORE_CASE)),
-        Rule("too_good_to_be_true", 0.32, Regex("выиграл\\w*|единовременн\\w+\\s+выплат|пассивн\\w+\\s+доход|ұтып алдыңыз|біржолғы төлем|300%", RegexOption.IGNORE_CASE)),
-        Rule("emotional_pressure", 0.35, Regex("попал\\w* в (аварию|дтп|беду)|апатқа түстім|авария болды|полиция ұстап алды|новый номер|жаңа нөмір", RegexOption.IGNORE_CASE)),
+        Rule("otp_request", 0.65, Regex("(продиктуй|назови|сообщи|отправь|перешли|скинь)\\w*\\s+(\\w+\\s+){0,3}код|код\\w*\\s+(из|с)\\s+(смс|sms)|cvv|cvc|кодты\\s+(\\w+\\s+){0,3}(айт|жібер|бер)|артындағы\\s+үш\\s+сан|(send|tell|give|read|share)\\s+(me\\s+)?(your\\s+|the\\s+)?(sms\\s+|verification\\s+|security\\s+)?code", RegexOption.IGNORE_CASE)),
+        Rule("remote_access", 0.65, Regex("anydesk|any desk|rustdesk|teamviewer|энидеск|демонстрац\\w+ экрана|экранды көрсет|share\\s+your\\s+screen", RegexOption.IGNORE_CASE)),
+        Rule("personal_data_request", 0.48, Regex("(сообщите|назовите|введите)\\s+(\\w+\\s+){0,2}(номер\\w*\\s+карт|данные карт|иин|паспорт)|карта\\s+(нөмір|деректер)|жсн|(send|give|tell|share|enter)\\s+(me\\s+)?(your\\s+)?(bank\\s+|credit\\s+)?(card\\s*(number|details|cvv|cvc|pin)?|password|pin)", RegexOption.IGNORE_CASE)),
+        Rule("secrecy", 0.42, Regex("никому не (говори|рассказыв)|тайн\\w* следстви|не кладите трубку|(?<!кодты\\s)(?<!оны\\s)ешкімге\\s+айтпа|тұтқаны қоймаңыз|keep\\s+this\\s+(call\\s+)?secret|don'?t\\s+tell\\s+anyone", RegexOption.IGNORE_CASE)),
+        Rule("payment_request", 0.38, Regex("(безопасн|резервн|защищ[её]нн)\\w*\\s+сч[её]т|қауіпсіз\\s+шот|safe\\s+account|(?<!назар\\s)аударыңыз|ақша\\s+(жібер|аудар|керек)|переве(ди|дите)\\s+(\\w+\\s+){0,3}(\\d|деньг|на )|(transfer|send|wire|pay)\\s+(\\w+\\s+){0,2}(money|funds|gift\\s+card)", RegexOption.IGNORE_CASE)),
+        Rule("authority", 0.30, Regex("служб\\w* безопасности|нацбанк|национальн\\w* банк|полици|кнб|следовател|прокуратур|қауіпсіздік қызмет|ұлттық банк|тергеуші|ұқк|bank\\s+security|fraud\\s+department", RegexOption.IGNORE_CASE)),
+        Rule("urgency", 0.25, Regex("срочно|немедленно|будет\\s+(заблокир|отключ|удал|заморож)|шұғыл|тез арада|дереу|бұғатталады|urgently|immediately|account\\s+(has\\s+been\\s+)?(locked|blocked|suspended)", RegexOption.IGNORE_CASE)),
+        Rule("too_good_to_be_true", 0.32, Regex("выиграл\\w*|единовременн\\w+\\s+выплат|пассивн\\w+\\s+доход|ұтып алдыңыз|біржолғы төлем|300%|you\\s+(have\\s+)?won|guaranteed\\s+(profit|income)", RegexOption.IGNORE_CASE)),
+        Rule("emotional_pressure", 0.35, Regex("попал\\w* в (аварию|дтп|беду)|апатқа түстім|авария болды|полиция ұстап алды|новый номер|жаңа нөмір|had\\s+an\\s+accident|arrested\\s+by\\s+police", RegexOption.IGNORE_CASE)),
     )
 
     private val safetyRegex = Regex(
-        "никому не (сообщайте|говорите)|не сообщайте (его|код)|кодты ешкімге|оны ешкімге айтпаңыз|никогда не (просит|запрашивает|требует)|ешқашан\\s+\\S*\\s*код\\w*\\s+(сұрамайды|айтпаңыз)",
+        "никому не (сообщайте|говорите)|не сообщайте (его|код)|кодты ешкімге|оны ешкімге айтпаңыз|никогда не (просит|запрашивает|требует)|ешқашан\\s+\\S*\\s*код\\w*\\s+(сұрамайды|айтпаңыз)|never\\s+(share|tell)\\s+(this\\s+)?code",
         RegexOption.IGNORE_CASE,
     )
 

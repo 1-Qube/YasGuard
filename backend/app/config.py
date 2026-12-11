@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # Gemini multimodal & Tier 3 reasoner
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     llm_enabled: bool = True
 
     # Cascade thresholds: if cheap local tiers are this confident, skip Gemini

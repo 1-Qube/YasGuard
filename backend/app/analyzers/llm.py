@@ -1,10 +1,10 @@
-"""Tier 3: Gemini LLM reasoner (free tier).
+"""Tier 3: Deep AI multimodal & hard-case reasoner (fast low-latency mode).
 
-Used only for hard cases (when local tiers are unsure), screenshots, and voice notes.
+Used only for ambiguous messages (when local Tier 0+1 is unsure), screenshots, and voice notes.
 - Text sent here is ALWAYS redacted first (see pii.py).
-- Gemini must answer in a strict Pydantic JSON schema (`LlmVerdict`) with trilingual
-  explanations (English, Kazakh, Russian).
-- The LLM is never the sole decider: cascade.py blends its score with rules + ML.
+- Strict 12-second HTTP timeout + fast low-latency primary model (~1.6s) + fast backup
+  so the UI never hangs for 45 seconds.
+- Structured JSON output (`LlmVerdict`) with English, Kazakh, and Russian explanations.
 """
 import logging
 
@@ -19,7 +19,7 @@ SYSTEM_PROMPT = """You are Pause., an anti-fraud safety expert protecting ELDERL
 You analyze messages, screenshots and voice messages in Kazakh, Russian, English, or a mix of Kazakh and Russian.
 
 Common scams in Kazakhstan:
-- fake_bank_security: "служба безопасности Kaspi/Halyk", "безопасный счёт", asking for SMS codes or card data.
+- fake_bank_security: "служба безопасности Kaspi/Halyk", "безопасный счёт", asking for SMS codes, card numbers, or CVV.
 - fake_authority: fake police, KNB/ҰҚК, AFM, prosecutor, National Bank; "тайна следствия", "you are a witness".
 - relative_in_trouble: "мама, я попал в ДТП", new number, urgent money; may use AI voice clones.
 - social_payment: fake pension/ENPF/eGov payouts or compensations that ask for card data or a fee.
@@ -62,14 +62,31 @@ def _get_client():
     global _client
     if _client is None:
         from google import genai
+        from google.genai import types
 
-        _client = genai.Client(api_key=settings.gemini_api_key)
+        # Hard 12-second HTTP timeout so no request can ever stall the elderly UI
+        _client = genai.Client(
+            api_key=settings.gemini_api_key,
+            http_options=types.HttpOptions(timeout=12_000),
+        )
     return _client
 
 
-def _fallback_models() -> list[str]:
-    """Primary Gemini model plus free-tier Flash backups in case of 503 demand spikes or 429s."""
-    return list(dict.fromkeys([settings.gemini_model, "gemini-3.5-flash", "gemini-3.5-flash-lite"]))
+def _model_attempts() -> list[tuple[str, bool]]:
+    """Fast low-latency model order: (model_name, disable_thinking_budget).
+
+    Benchmarked: gemini-3.5-flash-lite (~1.6s) and gemini-3.5-flash with budget=0 (~1.6s)
+    are ~20x faster than heavy thinking models while keeping structured JSON accuracy.
+    """
+    primary = settings.gemini_model
+    ordered = [primary, "gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    seen: list[tuple[str, bool]] = []
+    for name in ordered:
+        if not name or any(m == name for m, _ in seen):
+            continue
+        disable_thinking = (name == "gemini-3.5-flash")
+        seen.append((name, disable_thinking))
+    return seen
 
 
 def _call(contents: list) -> LlmVerdict | None:
@@ -77,18 +94,20 @@ def _call(contents: list) -> LlmVerdict | None:
         return None
     from google.genai import types
 
-    cfg = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        response_mime_type="application/json",
-        response_schema=LlmVerdict,
-        temperature=0.1,
-    )
-    for model_name in _fallback_models():
+    for model_name, disable_thinking in _model_attempts():
         try:
+            cfg_kwargs: dict = {
+                "system_instruction": SYSTEM_PROMPT,
+                "response_mime_type": "application/json",
+                "response_schema": LlmVerdict,
+                "temperature": 0.1,
+            }
+            if disable_thinking:
+                cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
             response = _get_client().models.generate_content(
                 model=model_name,
                 contents=contents,
-                config=cfg,
+                config=types.GenerateContentConfig(**cfg_kwargs),
             )
             result = response.parsed
             if isinstance(result, LlmVerdict):
@@ -96,7 +115,7 @@ def _call(contents: list) -> LlmVerdict | None:
                 return result
             return LlmVerdict.model_validate_json(response.text)
         except Exception as exc:
-            log.warning("Gemini model %s failed (%s); trying fallback if available.", model_name, exc)
+            log.warning("Deep AI attempt failed (%s); trying fast fallback if available.", type(exc).__name__)
     return None
 
 

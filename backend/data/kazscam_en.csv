@@ -1,0 +1,73 @@
+text,label,scam_type,lang
+"Send me your card CVV and expiration date right now to verify your account.",scam,fake_bank_security,en
+"Please send me your card number and the three digits on the back.",scam,fake_bank_security,en
+"Bank security service: a loan is being opened in your name. Tell me the SMS verification code to cancel it.",scam,fake_bank_security,en
+"Your Kaspi account has been locked. Use this link to verify your card details now: kaspi-verify.online",scam,fake_bank_security,en
+"This is the fraud department of Halyk Bank. Transfer your savings to a safe account immediately.",scam,fake_bank_security,en
+"Suspicious transaction detected on your card. Read me the 4-digit SMS code so we can block it.",scam,fake_bank_security,en
+"Your bank card will be frozen in 2 hours. Confirm your PIN and CVV at halyk-secure.top",scam,fake_bank_security,en
+"Police investigator calling: your ID is involved in a criminal case. Keep this call secret and move your funds to the National Bank safe account.",scam,fake_authority,en
+"Tax office warning: pay your overdue fine within 1 hour or your bank accounts will be seized: tax-kz.site",scam,fake_authority,en
+"This is the National Bank. Do not tell anyone about this call, follow our officer's instructions and transfer your savings.",scam,fake_authority,en
+"Mom, this is my new number. I had a car accident and urgently need money, transfer $500 to this card and don't tell dad.",scam,relative_in_trouble,en
+"Grandma, please help, I was arrested by police and need money immediately. Send cash with the courier.",scam,relative_in_trouble,en
+"Your daughter is in the hospital after an accident and needs emergency surgery, wire money to the doctor's card now.",scam,relative_in_trouble,en
+"Government pension payout of 85,000 KZT approved! Enter your bank card details and SMS code at egov-payout.top",scam,social_payment,en
+"Your pension will be suspended tomorrow unless you confirm your ID number and card details immediately.",scam,social_payment,en
+"Your SIM card expires today and your phone number will be blocked. Tell our operator the SMS code to renew.",scam,operator_sim,en
+"Mobile carrier alert: re-register your number immediately at kcell-renew.xyz or lose service.",scam,operator_sim,en
+"I paid for your item on OLX via safe delivery. Click here and enter your card number and CVV to receive funds: olx-pay.site",scam,marketplace_delivery,en
+"Kazpost: your parcel is held at the warehouse. Pay the delivery fee 990 KZT here: kazpost-delivery.top",scam,marketplace_delivery,en
+"Hi! Please vote for my niece in the dance contest, just log in with Telegram here: contest-vote.online",scam,account_takeover,en
+"Sorry I sent my WhatsApp login code to your phone by mistake, please forward the 6-digit code to me!",scam,account_takeover,en
+"Telegram support: your account will be deleted in 24 hours. Verify your account immediately at tg-check.xyz",scam,account_takeover,en
+"Guaranteed passive income of 300% per month! Invest in state-approved oil shares with zero risk.",scam,investment,en
+"Earn daily crypto profits with our AI trading bot, risk-free guaranteed return! Message us on Telegram.",scam,investment,en
+"To protect your bank account, install AnyDesk from the Play Store and tell our specialist the access code.",scam,remote_access,en
+"Download RustDesk and share your screen during the call so we can cancel the unauthorized transfer.",scam,remote_access,en
+"Bank specialist: install TeamViewer QuickSupport and give me your ID so we can secure your phone.",scam,remote_access,en
+"Congratulations! Your phone number won a car in the Kaspi giveaway. Pay the 15,000 KZT tax upfront to claim it.",scam,prize_lottery,en
+"You have won a 1,000,000 KZT prize! Confirm your card details at prize-kz.live to receive your reward.",scam,prize_lottery,en
+"Easy online job! Rent out your bank card to receive transfers and earn 30,000 KZT per day without effort.",scam,job_dropper,en
+"Work from home: like products and earn daily money, just pay a small activation fee of 10,000 KZT first.",scam,job_dropper,en
+"Electric company notice: pay 12,000 KZT to the technician's personal card right now or power will be cut in 2 hours.",scam,other,en
+"Send me your password and OTP code so I can unlock your account.",scam,account_takeover,en
+"Give me your card number, expiry date, and CVV code.",scam,fake_bank_security,en
+"Pay with gift cards immediately to avoid arrest.",scam,fake_authority,en
+"Click this link and enter your bank login and password: bank-login-secure.icu",scam,fake_bank_security,en
+"Kaspi.kz: Login code 4821. Never share this code with anyone, even bank employees.",legit,none,en
+"Halyk Bank: Your verification code is 739204. Do not share this code with anyone.",legit,none,en
+"Purchase of 4,500 KZT at Magnum completed. Available balance 124,000 KZT.",legit,none,en
+"Your monthly pension of 115,000 KZT has been credited to your account.",legit,none,en
+"Mom, I got home safely, everything is fine. I will call you tonight.",legit,none,en
+"Grandma, we are coming over on Sunday for lunch. Should we buy bread on the way?",legit,none,en
+"Reminder: your appointment with Dr. Ahmetov is tomorrow at 10:30 AM, Clinic No. 5.",legit,none,en
+"Your parcel has arrived at Kazpost branch 050000. Storage period is 30 days.",legit,none,en
+"eGov: Your document request has been completed. You can view it in your egov.kz account.",legit,none,en
+"Kcell: Your balance has been topped up by 3,000 KZT. Thank you!",legit,none,en
+"Beeline: Monthly plan 2,990 KZT renewed successfully. 15 GB available.",legit,none,en
+"Police reminder: real banks and police officers never ask for SMS codes or transfers to safe accounts.",legit,none,en
+"Kaspi safety alert: scammers may call via WhatsApp. Never share your SMS codes or card CVV.",legit,none,en
+"Hi! Happy birthday, wishing you good health and happiness!",legit,none,en
+"Dad, thank you for helping with the groceries yesterday. See you this weekend.",legit,none,en
+"Your train ticket from Almaty to Astana on December 15 is confirmed. Coach 7, seat 23.",legit,none,en
+"Air Astana: online check-in for flight KC851 is now open on airastana.com.",legit,none,en
+"Pharmacy Biosphere: your order is ready for pickup. Payment on pickup.",legit,none,en
+"Weather forecast for Astana tomorrow: -12°C with light snow. Dress warmly!",legit,none,en
+"School notice: tomorrow's parent meeting starts at 6:00 PM in room 204.",legit,none,en
+"Wolt delivery: the courier has picked up your meal and will arrive in 10 minutes.",legit,none,en
+"Hello, is the wooden table on OLX still available? I can stop by to see it this evening.",legit,none,en
+"Your electricity bill for November is 4,300 KZT. You can pay in your banking app.",legit,none,en
+"Neighbor, water maintenance in our building will be tomorrow from 10 AM to 2 PM.",legit,none,en
+"Thank you for visiting our clinic. Your lab results are ready at reception.",legit,none,en
+"Dad, I sent 20,000 KZT to your Kaspi card for groceries and medicine.",legit,none,en
+"Community center: free digital safety workshop for seniors this Friday at 3:00 PM.",legit,none,en
+"Your library books are due next Tuesday. You can renew them by phone.",legit,none,en
+"Hi, I left my umbrella at your apartment, I will pick it up tomorrow.",legit,none,en
+"Magnum loyalty card: you earned 350 bonus points on your recent purchase.",legit,none,en
+"Yandex Go: your driver has arrived in a white Toyota Camry.",legit,none,en
+"Kazakhtelecom: thank you, your internet payment of 6,990 KZT was received.",legit,none,en
+"Grandpa, I got an A on my math exam today! Will call you after school.",legit,none,en
+"Please remember to take your blood pressure medicine after dinner.",legit,none,en
+"The car service is finished, you can pick up your vehicle before 7:00 PM.",legit,none,en
+"Happy Independence Day! Bank branches will be closed on December 16.",legit,none,en
