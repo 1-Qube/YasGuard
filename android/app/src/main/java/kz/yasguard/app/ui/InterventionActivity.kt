@@ -157,7 +157,7 @@ private fun LiveCallWarningScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                EyebrowText("STOP · LIVE CALL · $scorePercent%", color = PauseColors.Danger)
+                EyebrowText("STOP · LIVE CALL", color = PauseColors.Danger)
                 IconMedallion(symbol = "△", background = PauseColors.Peach)
             }
             Spacer(Modifier.height(10.dp))
@@ -213,13 +213,6 @@ private fun LiveCallWarningScreen(
             fontSize = 14.5.sp,
             color = PauseColors.Ink,
             lineHeight = 21.sp,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = "Context Fusion ML ($scorePercent%) · Zero call audio recorded",
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.5.sp,
-            color = PauseColors.Muted,
         )
 
         Spacer(Modifier.height(12.dp))

@@ -39,45 +39,15 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Studio wrapper on desktop; full-bleed mobile on phones */
+  /* Clean centered app wrapper on desktop; full-bleed mobile on phones */
   .studio {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px 16px 36px;
-    gap: 14px;
+    justify-content: center;
+    padding: 20px 16px 28px;
   }
-
-  .studio-bar {
-    width: 100%;
-    max-width: 780px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    color: #BEBBE0;
-    font-size: 12px;
-  }
-  .studio-status { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #F5F887; margin-right: 5px; }
-  .dot.off { background: #FFAA94; }
-  .screen-jump { display: flex; gap: 5px; flex-wrap: wrap; }
-  .jump-btn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid #353263;
-    border-radius: 8px;
-    color: #BEBBE0;
-    padding: 4px 9px;
-    font-size: 11px;
-    font-family: var(--mono);
-    cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 120ms ease;
-  }
-  .jump-btn:hover { border-color: var(--lilac); color: #FFFFFF; }
-  .jump-btn.active { border-color: var(--yellow); background: var(--yellow); color: var(--ink); font-weight: 600; }
-  .jump-btn:active { transform: scale(0.95); }
 
   /* 390x844 Pause 1.2 mobile frame */
   .phone {
@@ -197,8 +167,7 @@
 
   @media (max-width: 480px) {
     body { background: var(--bg); }
-    .studio { padding: 0; gap: 0; }
-    .studio-bar { display: none; }
+    .studio { padding: 0; }
     .phone { width: 100%; min-height: 100vh; border: none; border-radius: 0; box-shadow: none; }
   }
 
@@ -817,26 +786,6 @@
 </head>
 <body>
 <div class="studio">
-  <!-- Minimal desktop presentation bar (hidden on phones) -->
-  <div class="studio-bar">
-    <div class="studio-status" id="studioStatus">
-      <span><span class="dot off"></span>Connecting to Pause. API…</span>
-    </div>
-    <div class="screen-jump" id="jumpBar">
-      <button class="jump-btn" onclick="go('welcome')">10</button>
-      <button class="jump-btn active" onclick="go('home')">01 Home</button>
-      <button class="jump-btn" onclick="go('message')">02 Msg</button>
-      <button class="jump-btn" onclick="demoResult('scam')">03 Scam</button>
-      <button class="jump-btn" onclick="go('call')">04 Call</button>
-      <button class="jump-btn" onclick="go('live_listen')">Live Mic</button>
-      <button class="jump-btn" onclick="go('help')">05 Help</button>
-      <button class="jump-btn" onclick="demoResult('safe')">06 Safe</button>
-      <button class="jump-btn" onclick="go('other')">07 Media</button>
-      <button class="jump-btn" onclick="triggerLiveCallWarning()">08 Stop</button>
-      <button class="jump-btn" onclick="go('guard')">09 Guard</button>
-    </div>
-  </div>
-
   <!-- 390px Pause 1.2 Mobile App -->
   <div class="phone" id="app"></div>
 </div>
@@ -904,8 +853,9 @@ const I18N = {
     aiMsgCheck: 'AI MESSAGE CHECK', checkMsgTitle: 'Check a<br/>message.', pasteLabel: 'Paste a text or message',
     msgTag: 'MESSAGE',
     msgPlaceholder: 'Paste a suspicious SMS, WhatsApp or Telegram message…',
-    privacyNote: 'Personal details, card numbers and SMS codes are hidden before AI analysis.',
-    deepCheck: 'Deep AI check', checkWithAi: 'Check with AI', checking: 'Checking…',
+    privacyNote: 'Personal details, card numbers and SMS codes stay private.',
+    deepCheck: 'Extra thorough check', checkWithAi: 'Check with AI', checking: 'Checking…',
+    privateNote: 'Your personal details stayed private.',
     aiResult: 'AI RESULT', possibleScam: 'Possible<br/>scam.', beCareful: 'Be<br/>careful.',
     dontClick: "Don't click or reply.", slowDown: 'Slow down and verify first.',
     looksSafe: 'Looks safe.', noScamSigns: 'No scam signs found.',
@@ -951,8 +901,9 @@ const I18N = {
     aiMsgCheck: 'ПРОВЕРКА СООБЩЕНИЯ', checkMsgTitle: 'Проверьте<br/>сообщение.', pasteLabel: 'Вставьте текст сообщения',
     msgTag: 'СООБЩЕНИЕ',
     msgPlaceholder: 'Вставьте подозрительное SMS или сообщение из WhatsApp…',
-    privacyNote: 'Номера карт, ИИН, телефоны и SMS-коды скрываются до отправки в ИИ.',
-    deepCheck: 'Глубокая проверка ИИ', checkWithAi: 'Проверить с ИИ', checking: 'Проверяем…',
+    privacyNote: 'Номера карт, ИИН, телефоны и SMS-коды остаются в секрете.',
+    deepCheck: 'Более тщательная проверка', checkWithAi: 'Проверить с ИИ', checking: 'Проверяем…',
+    privateNote: 'Ваши личные данные защищены.',
     aiResult: 'РЕЗУЛЬТАТ ИИ', possibleScam: 'Похоже на<br/>обман.', beCareful: 'Будьте<br/>осторожны.',
     dontClick: 'Не нажимайте и не отвечайте.', slowDown: 'Не торопитесь и перепроверьте.',
     looksSafe: 'Выглядит безопасно.', noScamSigns: 'Признаков мошенничества не найдено.',
@@ -998,8 +949,9 @@ const I18N = {
     aiMsgCheck: 'ХАБАРЛАМАНЫ ТЕКСЕРУ', checkMsgTitle: 'Хабарламаны<br/>тексеріңіз.', pasteLabel: 'Мәтінді осында қойыңыз',
     msgTag: 'ХАБАРЛАМА',
     msgPlaceholder: 'Күдікті SMS немесе WhatsApp хабарламасын қойыңыз…',
-    privacyNote: 'Карта нөмірі, ЖСН және SMS кодтар ЖИ-ге жіберілмес бұрын жасырылады.',
-    deepCheck: 'Терең ЖИ тексеруі', checkWithAi: 'ЖИ арқылы тексеру', checking: 'Тексерілуде…',
+    privacyNote: 'Карта нөмірі, ЖСН және SMS кодтар құпия сақталады.',
+    deepCheck: 'Мұқият тексеру', checkWithAi: 'ЖИ арқылы тексеру', checking: 'Тексерілуде…',
+    privateNote: 'Жеке деректеріңіз қорғалған.',
     aiResult: 'ЖИ НӘТИЖЕСІ', possibleScam: 'Алаяқтық<br/>болуы мүмкін.', beCareful: 'Абай<br/>болыңыз.',
     dontClick: 'Баспаңыз және жауап бермеңіз.', slowDown: 'Асықпаңыз, алдымен тексеріңіз.',
     looksSafe: 'Қауіпсіз көрінеді.', noScamSigns: 'Алаяқтық белгілері табылмады.',
@@ -1119,16 +1071,6 @@ function render(animClass = '') {
     }
     el.insertBefore(wrap, nav || null);
   }
-  syncJumpBar();
-}
-
-function syncJumpBar() {
-  const map = {
-    welcome: 0, home: 1, message: 2, call: 4, live_listen: 5, help: 6, other: 8, live_call: 9, guard: 10,
-    result: state.verdict && state.verdict.risk === 'low' ? 7 : 3,
-  };
-  const idx = map[state.screen];
-  document.querySelectorAll('#jumpBar .jump-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
 }
 
 function _renderInner() {
@@ -1293,9 +1235,6 @@ function _renderInner() {
     const isSafe = v.risk === 'low';
     const isHigh = v.risk === 'high';
     const { primary: primaryExp, alt: altExp } = pickExplanation(v);
-    const pct = Math.round((v.score || 0) * 100);
-    const tierName = v.tier_used === 3 ? 'Tier 3 · Local ML + Deep AI' : (v.tier_used === 1 ? 'Tier 1 · Offline ML + Rules' : 'Tier 0 · Offline Rules / URL');
-    const sigHtml = Object.entries(v.signals || {}).map(([k, val]) => `<code>${k}=${val}</code>`).join(' ');
 
     if (isSafe) {
       el.innerHTML = `
@@ -1305,7 +1244,7 @@ function _renderInner() {
             ${signalEngraving('#94C9AF', 0.42)}
             <div class="hero-content">
               <div class="hero-head-row">
-                <span class="eyebrow safe">${tr.aiResult} · ${pct}%</span>
+                <span class="eyebrow safe">${tr.aiResult}</span>
                 <span class="icon-medallion white">${ICON.check}</span>
               </div>
               <h1 class="h1 safe" style="margin-top:0">${tr.looksSafe}</h1>
@@ -1329,17 +1268,8 @@ function _renderInner() {
             </button>
           </div>
 
-          <details class="ai-details">
-            <summary><span>${tierName}</span><span>+</span></summary>
-            <div class="ai-meta">
-              Signals: ${sigHtml}<br/>
-              ${v.redacted_preview ? `PII check: <code>${escapeHtml(v.redacted_preview)}</code><br/>` : ''}
-              ${v.extracted_text ? `Extracted: <code>${escapeHtml(v.extracted_text)}</code>` : ''}
-            </div>
-          </details>
-
           <div class="spacer"></div>
-          <div class="mono-meta">${v.signals?.cache_hit ? 'Cache hit · 0 API calls · ' : 'Checked locally · '}Personal data hidden</div>
+          <div class="mono-meta">${tr.privateNote}</div>
           <button class="text-link" style="align-self:flex-start;margin-top:8px" onclick="sendFeedback()">${tr.reportWrong}</button>
           <button class="btn-primary" onclick="go('message')">
             <span>${tr.checkAnother}</span>${ctaArrowBadge()}
@@ -1357,7 +1287,7 @@ function _renderInner() {
             ${signalEngraving('#EA8B79', 0.42)}
             <div class="hero-content">
               <div class="hero-head-row">
-                <span class="eyebrow danger">${tr.aiResult} · ${pct}%</span>
+                <span class="eyebrow danger">${tr.aiResult}</span>
                 <span class="icon-medallion peach">${ICON.warn}</span>
               </div>
               <h1 class="h1 danger" style="margin-top:0">${isHigh ? tr.possibleScam : tr.beCareful}</h1>
@@ -1384,17 +1314,8 @@ function _renderInner() {
             </button>
           </div>
 
-          <details class="ai-details">
-            <summary><span>${tierName} · ${v.scam_type}</span><span>+</span></summary>
-            <div class="ai-meta">
-              Signals: ${sigHtml}<br/>
-              ${v.redacted_preview ? `PII masked: <code>${escapeHtml(v.redacted_preview)}</code><br/>` : ''}
-              ${v.extracted_text ? `Extracted: <code>${escapeHtml(v.extracted_text)}</code>` : ''}
-            </div>
-          </details>
-
           <div class="spacer"></div>
-          <div class="mono-meta">${v.signals?.cache_hit ? 'Cache hit · 0 API calls · ' : ''}${tierName}</div>
+          <div class="mono-meta">${tr.privateNote}</div>
           <button class="text-link" style="align-self:flex-start;margin-top:8px" onclick="sendFeedback()">${tr.reportWrong}</button>
           <button class="btn-primary" onclick="go('help')">
             <span>${tr.alreadyResponded}</span>${ctaArrowBadge()}
@@ -1509,7 +1430,7 @@ function _renderInner() {
         </div>
 
         <button class="btn-primary" style="margin-top:14px" onclick="go('live_listen')">
-          <span>${state.lang === 'kk' ? 'Тікелей қоңырау тыңдау (Co-Pilot)' : (state.lang === 'ru' ? 'Слушать звонок в реальном времени' : 'Start Live Call Co-Pilot')}</span>${ctaArrowBadge()}
+          <span>${state.lang === 'kk' ? 'Қоңырауды тікелей тыңдау' : (state.lang === 'ru' ? 'Слушать звонок в реальном времени' : 'Listen to a call live')}</span>${ctaArrowBadge()}
         </button>
 
         <div class="sec-title">${tr.redFlags}</div>
@@ -1540,7 +1461,7 @@ function _renderInner() {
     return;
   }
 
-  // Live Call Co-Pilot (Opt-in Speakerphone Real-Time Speech Coaching)
+  // Live Call Help (Opt-in Speakerphone Real-Time Coaching)
   if (state.screen === 'live_listen') {
     const c = state.liveCoaching;
     const risk = c ? c.risk : 'low';
@@ -1552,10 +1473,10 @@ function _renderInner() {
       : (state.lang === 'kk' ? 'Тыңдауға дайын' : (state.lang === 'ru' ? 'Готов слушать звонок' : 'Ready to listen live'));
     const reply = c
       ? (state.lang === 'kk' ? c.suggested_reply_kk : (state.lang === 'ru' ? c.suggested_reply_ru : c.suggested_reply_en))
-      : (state.lang === 'kk' ? 'Дауыс зорайтқышты қосып, «Тыңдауды бастау» түймесін басыңыз.' : (state.lang === 'ru' ? 'Включите громкую связь и нажмите «Начать прослушивание».' : 'Turn on speakerphone and tap Start Live Listen so Pause. can hear the caller and coach you.'));
+      : (state.lang === 'kk' ? 'Дауыс зорайтқышты қосып, «Тыңдауды бастау» түймесін басыңыз.' : (state.lang === 'ru' ? 'Включите громкую связь и нажмите «Начать слушать звонок».' : 'Turn on speakerphone and tap Start Live Listen so Pause. can help you during the call.'));
     const tip = c
       ? (state.lang === 'kk' ? c.coaching_tip_kk : (state.lang === 'ru' ? c.coaching_tip_ru : c.coaching_tip_en))
-      : (state.lang === 'kk' ? 'Аудио сақталмайды — сөздер нақты уақытта жергілікті ЖИ арқылы тексеріледі.' : (state.lang === 'ru' ? 'Аудио не сохраняется — фразы проверяются мгновенно и локально.' : 'Zero audio saved — words are checked locally in ~1 ms with cached patterns.'));
+      : (state.lang === 'kk' ? 'Ештеңе жазылмайды және сақталмайды.' : (state.lang === 'ru' ? 'Ничего не записывается и не сохраняется.' : 'Nothing is recorded or saved.'));
 
     const heroTitle = isHigh
       ? (state.lang === 'kk' ? 'Код айтпаңыз.' : (state.lang === 'ru' ? 'Не диктуйте.' : 'Do not share.'))
@@ -1570,9 +1491,15 @@ function _renderInner() {
       : '';
 
     const fullText = (state.liveTranscript + (state.liveInterim ? ' ' + state.liveInterim : '')).trim();
+    const riskWord = isHigh
+      ? (state.lang === 'kk' ? 'ЖОҒАРЫ ҚАУІП' : (state.lang === 'ru' ? 'ВЫСОКИЙ РИСК' : 'HIGH RISK'))
+      : (isMed
+        ? (state.lang === 'kk' ? 'АБАЙ БОЛЫҢЫЗ' : (state.lang === 'ru' ? 'ОСТОРОЖНО' : 'BE CAREFUL'))
+        : (state.lang === 'kk' ? 'ҚАУІПСІЗ' : (state.lang === 'ru' ? 'ПОКА БЕЗОПАСНО' : 'SAFE SO FAR')));
+    const privWord = state.lang === 'kk' ? 'ЖАЗЫЛМАЙДЫ' : (state.lang === 'ru' ? 'НЕ ЗАПИСЫВАЕТСЯ' : 'NOT RECORDED');
     const statusLabel = state.liveListening
-      ? `<span class="live-dot ${isHigh ? 'danger' : ''}"></span>${isHigh ? 'SCAM DETECTED · ' + pct + '%' : 'LISTENING · SPEAKERPHONE'}`
-      : `<span class="live-dot idle"></span>LIVE CALL CO-PILOT`;
+      ? `<span class="live-dot ${isHigh ? 'danger' : ''}"></span>${isHigh ? riskWord : (state.lang === 'kk' ? 'ТЫҢДАП ТҰРМЫН' : (state.lang === 'ru' ? 'СЛУШАЮ ЗВОНОК' : 'LISTENING LIVE'))}`
+      : `<span class="live-dot idle"></span>${state.lang === 'kk' ? 'ҚОҢЫРАУ КӨМЕГІ' : (state.lang === 'ru' ? 'ПОМОЩЬ В ЗВОНКЕ' : 'LIVE CALL HELP')}`;
 
     el.innerHTML = `
       ${innerTopbar('call', state.lang === 'kk' ? 'Қоңырау' : (state.lang === 'ru' ? 'Звонок' : 'Call'))}
@@ -1590,8 +1517,8 @@ function _renderInner() {
 
         <div class="risk-meter-wrap">
           <div class="risk-meter-head">
-            <span>SCAM RISK · ${pct}%</span>
-            <span>${c ? `${c.latency_ms} ms${c.cache_hit ? ' · CACHED' : ' · LOCAL AI'}` : 'ZERO AUDIO STORED'}</span>
+            <span>${riskWord}</span>
+            <span>${privWord}</span>
           </div>
           <div class="risk-track">
             <div class="risk-fill ${isHigh ? 'high' : (isMed ? 'medium' : '')}" style="width:${Math.max(pct, state.liveListening ? 6 : 0)}%"></div>
@@ -1600,7 +1527,7 @@ function _renderInner() {
 
         <div class="coach-card ${isHigh ? 'high' : (isMed ? 'medium' : '')}">
           <div class="coach-head">
-            <span class="eyebrow ${isHigh ? 'danger' : ''}">${isHigh ? 'SAY THIS NOW' : 'COACHING'}</span>
+            <span class="eyebrow ${isHigh ? 'danger' : ''}">${isHigh ? 'SAY THIS NOW' : 'WHAT TO DO'}</span>
             <button class="mini-speak-btn" onclick="speakLiveCoach()">${ICON.speaker}<span>${state.lang === 'kk' ? 'Оқу' : (state.lang === 'ru' ? 'Озвучить' : 'Speak')}</span></button>
           </div>
           <div class="coach-title">${escapeHtml(headline)}</div>
@@ -1609,16 +1536,14 @@ function _renderInner() {
           ${chips}
         </div>
 
-        <label class="field-label field-label-sm" for="liveTranscriptBox">${state.lang === 'kk' ? 'Қоңырау шалушы не айтып жатыр' : (state.lang === 'ru' ? 'Что говорит собеседник (в реальном времени)' : 'What the caller is saying (live)')}</label>
+        <label class="field-label field-label-sm" for="liveTranscriptBox">${state.lang === 'kk' ? 'Қоңырау шалушы не айтып жатыр' : (state.lang === 'ru' ? 'Что говорит собеседник' : 'What the caller is saying')}</label>
         <div class="message-card" style="padding:11px 14px">
-          <textarea id="liveTranscriptBox" class="editorial-textarea" style="min-height:76px;font-size:14.5px" placeholder="${state.lang === 'kk' ? 'Сөйлеген сөздер осында көрінеді…' : (state.lang === 'ru' ? 'Речь с громкой связи появится здесь… (можно и ввести вручную)' : 'Caller speech appears here live… (or type to test)')}">${escapeHtml(fullText)}</textarea>
+          <textarea id="liveTranscriptBox" class="editorial-textarea" style="min-height:76px;font-size:14.5px" placeholder="${state.lang === 'kk' ? 'Сөздер осында көрінеді…' : (state.lang === 'ru' ? 'Речь с громкой связи появится здесь…' : 'Caller speech appears here live…')}">${escapeHtml(fullText)}</textarea>
         </div>
 
         <div class="sample-links">
-          <button class="text-link" onclick="simulateLiveScamCall('en')">Demo: Kaspi OTP call (EN)</button>
-          <button class="text-link" onclick="simulateLiveScamCall('ru')">Demo: Kaspi + AnyDesk (RU)</button>
-          <button class="text-link" onclick="simulateLiveScamCall('kk')">Demo: Жалған Kaspi (KK)</button>
-          <button class="text-link" onclick="clearLiveCall()">Clear</button>
+          <button class="text-link" onclick="simulateLiveScamCall(state.lang)">${state.lang === 'kk' ? 'Мысал қоңырауды көру' : (state.lang === 'ru' ? 'Попробовать пример звонка' : 'Try example call')}</button>
+          ${fullText ? `<button class="text-link" onclick="clearLiveCall()">${state.lang === 'kk' ? 'Тазалау' : (state.lang === 'ru' ? 'Очистить' : 'Clear')}</button>` : ''}
         </div>
 
         ${state.liveMicError ? `<div class="status-banner">${escapeHtml(state.liveMicError)}</div>` : ''}
@@ -1629,7 +1554,7 @@ function _renderInner() {
             <span>${tr.callFamilyNow} (${escapeHtml(state.familyName)})</span>${ctaArrowBadge()}
           </button>` : ''}
         <button class="${isHigh ? 'btn-outline' : 'btn-primary'}" onclick="toggleLiveListen()">
-          <span>${state.liveListening ? `<span class="loading-dot"></span>${state.lang === 'kk' ? 'Тыңдауды тоқтату' : (state.lang === 'ru' ? 'Остановить прослушивание' : 'Stop Live Listen')}` : (state.lang === 'kk' ? 'Тікелей тыңдауды бастау' : (state.lang === 'ru' ? 'Начать слушать звонок' : 'Start Live Listen'))}</span>${ctaArrowBadge()}
+          <span>${state.liveListening ? `<span class="loading-dot"></span>${state.lang === 'kk' ? 'Тыңдауды тоқтату' : (state.lang === 'ru' ? 'Остановить' : 'Stop Live Listen')}` : (state.lang === 'kk' ? 'Тікелей тыңдауды бастау' : (state.lang === 'ru' ? 'Начать слушать звонок' : 'Start Live Listen'))}</span>${ctaArrowBadge()}
         </button>
       </div>
       ${bottomNav('check')}`;
@@ -1644,17 +1569,15 @@ function _renderInner() {
     return;
   }
 
-  // 08 · Live call warning (Context Fusion)
+  // 08 · Live call warning
   if (state.screen === 'live_call') {
     const cv = state.callVerdict || {
       risk: 'high', score: 0.999,
       evidence: ['Unknown WhatsApp call (4 min)', 'Kaspi.kz opened during the call', 'SMS confirmation code arrived'],
       explanation_ru: 'СТОП! Не переводите деньги и не диктуйте SMS-коды во время звонка с незнакомцем.',
       explanation_kk: 'ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз.',
-      signals: { context_fusion_ml: 0.999 },
     };
     const isSafe = cv.risk === 'low';
-    const pct = Math.round((cv.score || 0) * 100);
     const items = (cv.evidence && cv.evidence.length)
       ? cv.evidence.slice(0, 4).map(e => `
           <div class="row row-static" style="padding:11px 0">
@@ -1672,22 +1595,16 @@ function _renderInner() {
           ${signalEngraving(isSafe ? '#94C9AF' : '#EA8B79', 0.42)}
           <div class="hero-content">
             <div class="hero-head-row">
-              <span class="eyebrow ${isSafe ? 'safe' : 'danger'}">${isSafe ? 'SAFE CALL' : tr.stopLiveCall} · ${pct}%</span>
+              <span class="eyebrow ${isSafe ? 'safe' : 'danger'}">${isSafe ? 'SAFE CALL' : tr.stopLiveCall}</span>
               <span class="icon-medallion ${isSafe ? 'white' : 'peach'}">${isSafe ? ICON.check : ICON.warn}</span>
             </div>
             <h1 class="h1 h1-md ${isSafe ? 'safe' : 'danger'}" style="margin-top:0">${isSafe ? tr.looksSafe : tr.hangUpDontTransfer}</h1>
-            <div class="hero-sub strong">${isSafe ? 'Known family contact — Kaspi transfer allowed.' : tr.unusualActivity}</div>
+            <div class="hero-sub strong">${isSafe ? 'Known family contact — transfer allowed.' : tr.unusualActivity}</div>
           </div>
         </div>
 
         <div class="sec-title">${tr.whySteppedIn}</div>
         <div class="list" style="margin-top:4px">${items}</div>
-        <div class="mono-meta">Context Fusion ML (${pct}%) · Zero call audio recorded</div>
-
-        <div class="sample-links" style="margin-top:10px">
-          <button class="text-link" onclick="triggerLiveCallWarning('scam')">Unknown call + Kaspi + OTP</button>
-          <button class="text-link" onclick="triggerLiveCallWarning('safe')">Family contact + Kaspi (Safe)</button>
-        </div>
 
         <div class="callout-inline">
           <span style="margin-top:2px;flex-shrink:0">${ICON.phone}</span>
@@ -2019,25 +1936,10 @@ async function sendFeedback() {
       note: 'Reported from Pause. web app',
     }),
   });
-  if (r.ok) alert('Thank you — redacted feedback saved for future training.');
+  if (r.ok) alert('Thank you — your feedback was saved.');
 }
 
-async function loadHealth() {
-  try {
-    const r = await fetch('/health');
-    const h = await r.json();
-    const hits = h.cache?.hits ?? 0;
-    document.getElementById('studioStatus').innerHTML = `
-      <span><span class="dot"></span>Pause. API</span>
-      <span><span class="dot"></span>ML: ${h.ml_model?.n_samples || 550} msgs</span>
-      <span><span class="dot"></span>Cache: ${hits} hits</span>
-      <span><span class="dot ${h.llm_available ? '' : 'off'}"></span>Deep AI: ${h.llm_available ? 'ready' : 'offline'}</span>`;
-  } catch {
-    document.getElementById('studioStatus').innerHTML = '<span><span class="dot off"></span>API offline</span>';
-  }
-}
-
-// -------- Opt-In Live Call Co-Pilot (Browser Web Speech API + /v1/analyze/call_live) --------
+// -------- Opt-In Live Call Help (Browser Web Speech API) --------
 let _speechRec = null;
 let _liveAnalyzeTimer = null;
 let _liveSimTimers = [];
@@ -2062,7 +1964,6 @@ async function analyzeLiveTranscript() {
     const data = await r.json();
     state.liveCoaching = data;
     if (state.screen === 'live_listen') {
-      // Preserve caret if user is typing manually
       const activeId = document.activeElement?.id;
       if (activeId !== 'liveTranscriptBox') render();
       else updateLiveCoachingCardOnly();
@@ -2071,7 +1972,6 @@ async function analyzeLiveTranscript() {
       _lastSpokenRisk = 'high';
       speakLiveCoach();
     }
-    loadHealth();
   } catch { /* keep listening silently */ }
 }
 
@@ -2084,8 +1984,14 @@ function updateLiveCoachingCardOnly() {
     fill.style.width = Math.max(pct, 6) + '%';
     fill.className = 'risk-fill ' + (c.risk === 'high' ? 'high' : (c.risk === 'medium' ? 'medium' : ''));
   }
+  const riskWord = c.risk === 'high'
+    ? (state.lang === 'kk' ? 'ЖОҒАРЫ ҚАУІП' : (state.lang === 'ru' ? 'ВЫСОКИЙ РИСК' : 'HIGH RISK'))
+    : (c.risk === 'medium'
+      ? (state.lang === 'kk' ? 'АБАЙ БОЛЫҢЫЗ' : (state.lang === 'ru' ? 'ОСТОРОЖНО' : 'BE CAREFUL'))
+      : (state.lang === 'kk' ? 'ҚАУІПСІЗ' : (state.lang === 'ru' ? 'ПОКА БЕЗОПАСНО' : 'SAFE SO FAR')));
+  const privWord = state.lang === 'kk' ? 'ЖАЗЫЛМАЙДЫ' : (state.lang === 'ru' ? 'НЕ ЗАПИСЫВАЕТСЯ' : 'NOT RECORDED');
   const head = document.querySelector('.risk-meter-head');
-  if (head) head.innerHTML = `<span>SCAM RISK · ${pct}%</span><span>${c.latency_ms} ms${c.cache_hit ? ' · CACHED' : ' · LOCAL AI'}</span>`;
+  if (head) head.innerHTML = `<span>${riskWord}</span><span>${privWord}</span>`;
   const card = document.querySelector('.coach-card');
   if (card) {
     card.className = 'coach-card ' + (c.risk === 'high' ? 'high' : (c.risk === 'medium' ? 'medium' : ''));
@@ -2229,7 +2135,6 @@ function simulateLiveScamCall(demoLang = 'en') {
   });
 }
 
-loadHealth();
 render('anim-fade');
 </script>
 </body>

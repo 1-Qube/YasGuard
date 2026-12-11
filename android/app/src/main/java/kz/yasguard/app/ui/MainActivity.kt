@@ -985,7 +985,7 @@ private fun CheckMessageScreen(
     )
     Spacer(Modifier.height(10.dp))
     PauseOutlineButton(
-        text = when (lang) { "kk" -> "Терең ЖИ тексеруі"; "ru" -> "Глубокая проверка ИИ"; else -> "Deep AI check" },
+        text = when (lang) { "kk" -> "Мұқият тексеру"; "ru" -> "Более тщательная проверка"; else -> "Extra thorough check" },
         onClick = { if (inputText.isNotBlank()) onDeepCheck() },
     )
 }
@@ -1005,7 +1005,6 @@ private fun ResultScreen(
 ) {
     if (verdict == null) { onBack(); return }
     val isSafe = verdict.risk == Risk.LOW
-    val pct = (verdict.score * 100).toInt().coerceIn(0, 100)
 
     InnerTopBar(if (lang == "kk") "Артқа" else if (lang == "ru") "Назад" else "Message", onBack, onBack)
 
@@ -1019,7 +1018,7 @@ private fun ResultScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            EyebrowText("AI RESULT · $pct%", color = if (isSafe) PauseColors.Safe else PauseColors.Danger)
+            EyebrowText("AI RESULT", color = if (isSafe) PauseColors.Safe else PauseColors.Danger)
             IconMedallion(
                 symbol = if (isSafe) "✓" else "△",
                 background = if (isSafe) PauseColors.Surface else PauseColors.Peach,
@@ -1101,29 +1100,6 @@ private fun ResultScreen(
         title = when (lang) { "kk" -> "Дауыстап оқу"; "ru" -> "Прочитать вслух"; else -> "Read result aloud" },
         onClick = { onSpeak(verdict) },
     )
-    val tierStr = when {
-        verdict.offlineFallback -> "Tier 0 · Offline on-device"
-        verdict.tierUsed == 3 -> "Tier 3 · Local ML + Deep AI"
-        verdict.tierUsed == 1 -> "Tier 1 · Offline ML + Rules"
-        else -> "Tier 0 · Rules / URL"
-    }
-    val cachedTag = if (verdict.signals["cache_hit"] == 1.0) " · Cached" else ""
-    PauseListRow(
-        title = "AI details ($tierStr$cachedTag)",
-        trailingText = if (showDetails) "−" else "+",
-        onClick = onToggleDetails,
-    )
-    if (showDetails) {
-        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Scam type: ${verdict.scamType}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = PauseColors.Muted)
-            val sig = verdict.signals.entries.joinToString("  ") { "${it.key}=${it.value}" }
-            if (sig.isNotBlank()) Text("Signals: $sig", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = PauseColors.Muted)
-            if (!verdict.extractedText.isNullOrBlank()) {
-                Text("Extracted: ${verdict.extractedText}", fontSize = 12.sp, color = PauseColors.Muted)
-            }
-        }
-        HorizontalDivider(color = PauseColors.Border)
-    }
     PauseListRow(
         title = when (lang) { "kk" -> "Қате туралы хабарлау"; "ru" -> "Сообщить об ошибке"; else -> "Report wrong result" },
         trailingColor = PauseColors.Muted,
@@ -1206,7 +1182,7 @@ private fun OtherChecksScreen(
     )
     if (loading) {
         Spacer(Modifier.height(14.dp))
-        Text("Analyzing media with Deep AI…", fontSize = 13.5.sp, color = PauseColors.Ink)
+        Text("Checking your file…", fontSize = 13.5.sp, color = PauseColors.Ink)
     }
     if (errorMsg != null) {
         Spacer(Modifier.height(12.dp))
@@ -1260,9 +1236,9 @@ private fun CheckCallScreen(
     Spacer(Modifier.height(16.dp))
     PausePrimaryButton(
         text = when (lang) {
-            "kk" -> "Тікелей қоңырау тыңдау (Co-Pilot)"
+            "kk" -> "Қоңырауды тікелей тыңдау"
             "ru" -> "Слушать звонок в реальном времени"
-            else -> "Start Live Call Co-Pilot"
+            else -> "Listen to a call live"
         },
         onClick = onOpenLiveCoPilot,
     )
@@ -1331,6 +1307,13 @@ private fun LiveCallCoPilotScreen(
     val isHigh = risk == Risk.HIGH
     val isMed = risk == Risk.MEDIUM
 
+    val riskWord = when {
+        isHigh -> when (lang) { "kk" -> "ЖОҒАРЫ ҚАУІП"; "ru" -> "ВЫСОКИЙ РИСК"; else -> "HIGH RISK" }
+        isMed -> when (lang) { "kk" -> "АБАЙ БОЛЫҢЫЗ"; "ru" -> "ОСТОРОЖНО"; else -> "BE CAREFUL" }
+        else -> when (lang) { "kk" -> "ҚАУІПСІЗ"; "ru" -> "ПОКА БЕЗОПАСНО"; else -> "SAFE SO FAR" }
+    }
+    val privWord = when (lang) { "kk" -> "ЖАЗЫЛМАЙДЫ"; "ru" -> "НЕ ЗАПИСЫВАЕТСЯ"; else -> "NOT RECORDED" }
+
     InnerTopBar(if (lang == "kk") "Қоңырау" else if (lang == "ru") "Звонок" else "Call", onBack, onBack)
     PauseHeroStage(
         engravingColor = when {
@@ -1347,9 +1330,9 @@ private fun LiveCallCoPilotScreen(
         ) {
             EyebrowText(
                 text = when {
-                    isHigh -> "SCAM DETECTED · $pct%"
-                    listening -> "LISTENING · SPEAKERPHONE"
-                    else -> "LIVE CALL CO-PILOT"
+                    isHigh -> riskWord
+                    listening -> when (lang) { "kk" -> "ТЫҢДАП ТҰРМЫН"; "ru" -> "СЛУШАЮ ЗВОНОК"; else -> "LISTENING LIVE" }
+                    else -> when (lang) { "kk" -> "ҚОҢЫРАУ КӨМЕГІ"; "ru" -> "ПОМОЩЬ В ЗВОНКЕ"; else -> "LIVE CALL HELP" }
                 },
                 color = when {
                     isHigh -> PauseColors.Danger
@@ -1377,21 +1360,17 @@ private fun LiveCallCoPilotScreen(
         )
     }
 
-    // Risk meter bar
+    // Plain-language safety meter
     Spacer(Modifier.height(14.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
-            text = "SCAM RISK · $pct%",
+            text = riskWord,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.5.sp,
             color = PauseColors.Muted,
         )
         Text(
-            text = if (coaching != null) {
-                "${coaching.latencyMs} ms${if (coaching.cacheHit) " · CACHED" else " · LOCAL AI"}"
-            } else {
-                "ZERO AUDIO STORED"
-            },
+            text = privWord,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.5.sp,
             color = PauseColors.Muted,
@@ -1438,7 +1417,7 @@ private fun LiveCallCoPilotScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EyebrowText(
-                text = if (isHigh) "SAY THIS NOW" else "COACHING",
+                text = if (isHigh) "SAY THIS NOW" else "WHAT TO DO",
                 color = if (isHigh) PauseColors.Danger else PauseColors.Indigo,
             )
             if (coaching != null) {
@@ -1470,7 +1449,7 @@ private fun LiveCallCoPilotScreen(
                 text = coaching?.reply(lang) ?: when (lang) {
                     "kk" -> "Дауыс зорайтқышты қосып, «Тікелей тыңдауды бастау» түймесін басыңыз."
                     "ru" -> "Включите громкую связь и нажмите «Начать слушать звонок»."
-                    else -> "Turn on speakerphone and tap Start Live Listen so Pause. can coach you live."
+                    else -> "Turn on speakerphone and tap Start Live Listen so Pause. can help you during the call."
                 },
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1479,14 +1458,18 @@ private fun LiveCallCoPilotScreen(
             )
         }
         Text(
-            text = coaching?.tip(lang) ?: "Zero audio saved — words are checked locally in ~1 ms with cached patterns.",
+            text = coaching?.tip(lang) ?: when (lang) {
+                "kk" -> "Ештеңе жазылмайды және сақталмайды."
+                "ru" -> "Ничего не записывается и не сохраняется."
+                else -> "Nothing is recorded or saved."
+            },
             fontSize = 13.sp,
             color = PauseColors.Muted,
             lineHeight = 18.sp,
         )
         if (!coaching?.evidence.isNullOrEmpty()) {
             Text(
-                text = "Flags: ${coaching!!.evidence.joinToString(" · ")}",
+                text = coaching!!.evidence.joinToString(" · "),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 11.5.sp,
                 color = PauseColors.Danger,
@@ -1499,8 +1482,8 @@ private fun LiveCallCoPilotScreen(
     Text(
         text = when (lang) {
             "kk" -> "Қоңырау шалушы не айтып жатыр"
-            "ru" -> "Что говорит собеседник (в реальном времени)"
-            else -> "What the caller is saying (live)"
+            "ru" -> "Что говорит собеседник"
+            else -> "What the caller is saying"
         },
         fontSize = 15.5.sp,
         fontWeight = FontWeight.SemiBold,
@@ -1517,7 +1500,7 @@ private fun LiveCallCoPilotScreen(
             focusedBorderColor = PauseColors.Indigo,
             unfocusedBorderColor = PauseColors.InputBorder,
         ),
-        placeholder = { Text("Caller speech appears here live… (or tap Demo)", color = PauseColors.Muted, fontSize = 14.sp) },
+        placeholder = { Text("Caller speech appears here live…", color = PauseColors.Muted, fontSize = 14.sp) },
         modifier = Modifier.fillMaxWidth().height(104.dp),
     )
 
@@ -1540,7 +1523,7 @@ private fun LiveCallCoPilotScreen(
     }
     PausePrimaryButton(
         text = if (listening) {
-            when (lang) { "kk" -> "Тыңдауды тоқтату"; "ru" -> "Остановить прослушивание"; else -> "Stop Live Listen" }
+            when (lang) { "kk" -> "Тыңдауды тоқтату"; "ru" -> "Остановить"; else -> "Stop Live Listen" }
         } else {
             when (lang) { "kk" -> "Тікелей тыңдауды бастау"; "ru" -> "Начать слушать звонок"; else -> "Start Live Listen" }
         },
@@ -1548,7 +1531,7 @@ private fun LiveCallCoPilotScreen(
     )
     Spacer(Modifier.height(10.dp))
     PauseOutlineButton(
-        text = when (lang) { "kk" -> "Демо: Жалған Kaspi қоңырауы"; "ru" -> "Демо: Звонок от лже-Kaspi"; else -> "Demo: Simulate live Kaspi scam call" },
+        text = when (lang) { "kk" -> "Мысал қоңырауды көру"; "ru" -> "Попробовать пример звонка"; else -> "Try example call" },
         onClick = onDemoScamCall,
     )
     if (transcript.isNotBlank()) {
@@ -1680,14 +1663,6 @@ private fun ProtectionScreen(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
-            OutlinedTextField(
-                value = backendUrl,
-                onValueChange = { backendUrl = it; prefs.backendUrl = it },
-                label = { Text("AI server URL") },
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-            )
         }
         HorizontalDivider(color = PauseColors.Border)
     }
@@ -1700,7 +1675,6 @@ private fun ProtectionScreen(
         trailingColor = if (autoSpeak) PauseColors.Ink else PauseColors.Muted,
         onClick = { autoSpeak = !autoSpeak; prefs.autoSpeak = autoSpeak },
     )
-    PauseListRow("Test AI server connection", onClick = onTestBackend)
 
     Spacer(Modifier.height(16.dp))
     PausePrimaryButton("Start background guard", onClick = onStartGuard)
