@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,9 +30,10 @@ import kz.yasguard.app.data.Prefs
 /**
  * Screen 08 · Live call warning (Context Fusion full-screen intervention).
  *
- * Matches PAUSE.fig pixel-for-pixel: warm paper canvas, coral STOP poster ("Hang up. Don't transfer."),
- * hairline "Why Pause stepped in" reasons, soft sage advice block, flat forest-green "Call family now →",
- * and crisp bordered "I know this caller →" button.
+ * Matches PAUSE1.2.fig: soft lavender canvas (#F5F3FF), coral Pause mark (#FFAA94),
+ * peach LIVE CALL GUARD badge (#FFE3D9), red Signal engraving + crimson serif "Hang up. Don't transfer.",
+ * hairline "Why Pause stepped in" reasons, deep-indigo "Call family now" CTA with yellow arrow medallion,
+ * and white bordered "I know this caller" CTA with lilac arrow medallion.
  */
 class InterventionActivity : ComponentActivity() {
 
@@ -122,71 +122,68 @@ private fun LiveCallWarningScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PauseColors.Paper)
+            .background(PauseColors.Bg)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = 22.dp, vertical = 18.dp),
     ) {
-        // Top brand bar: Pause. | LIVE CALL GUARD
+        // Top brand bar: Coral Pause. mark + Peach LIVE CALL GUARD badge
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                PauseDotMark(24.dp)
+                PauseDotMark(size = 31.dp, cornerRadius = 12.dp, background = PauseColors.CoralMark)
                 Text(
                     text = "Pause.",
                     fontFamily = FontFamily.Serif,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PauseColors.Forest,
+                    fontSize = 30.sp,
+                    color = PauseColors.Ink,
                 )
             }
-            EyebrowText(if (lang == "kk") "ҚОҢЫРАУ ҚОРҒАНЫСЫ" else if (lang == "ru") "ЗАЩИТА ЗВОНКА" else "LIVE CALL GUARD")
+            HeaderPillBadge(
+                text = if (lang == "kk") "ҚОҢЫРАУ ҚОРҒАНЫСЫ" else if (lang == "ru") "ЗАЩИТА ЗВОНКА" else "LIVE CALL GUARD",
+                background = PauseColors.Peach,
+            )
         }
 
-        // Warm Coral STOP Poster
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(PauseColors.Coral)
-                .padding(22.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    EyebrowText("STOP · LIVE CALL · $scorePercent%", color = PauseColors.Forest.copy(alpha = 0.75f))
-                    Text("△", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PauseColors.Forest)
-                }
-                Text(
-                    text = when (lang) {
-                        "kk" -> "Тұтқаны қойыңыз.\nАудармаңыз."
-                        "ru" -> "Положите трубку.\nНе переводите."
-                        else -> "Hang up.\nDon't transfer."
-                    },
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 34.sp,
-                    lineHeight = 37.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PauseColors.Forest,
-                )
-                Text(
-                    text = when (lang) {
-                        "kk" -> "Бейтаныс қоңырау кезіндегі қауіпті әрекет."
-                        "ru" -> "Опасные действия во время незнакомого звонка."
-                        else -> "Unusual activity during an unknown call."
-                    },
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = PauseColors.Forest,
-                )
+        // Open editorial crimson hero with red Signal engraving
+        PauseHeroStage(engravingColor = PauseColors.EngravingDanger, engravingAlpha = 0.42f) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EyebrowText("STOP · LIVE CALL · $scorePercent%", color = PauseColors.Danger)
+                IconMedallion(symbol = "△", background = PauseColors.Peach)
             }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = when (lang) {
+                    "kk" -> "Тұтқаны қойыңыз.\nАудармаңыз."
+                    "ru" -> "Положите трубку.\nНе переводите."
+                    else -> "Hang up.\nDon't transfer."
+                },
+                fontFamily = FontFamily.Serif,
+                fontSize = 42.sp,
+                lineHeight = 45.sp,
+                color = PauseColors.Danger,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = when (lang) {
+                    "kk" -> "Бейтаныс қоңырау кезіндегі қауіпті әрекет."
+                    "ru" -> "Опасные действия во время незнакомого звонка."
+                    else -> "Unusual activity during an unknown call."
+                },
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PauseColors.Ink,
+                lineHeight = 23.sp,
+            )
         }
 
         Spacer(Modifier.height(20.dp))
@@ -196,12 +193,12 @@ private fun LiveCallWarningScreen(
                 "ru" -> "Почему сработала защита"
                 else -> "Why Pause stepped in"
             },
-            fontSize = 15.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = PauseColors.Forest,
+            color = PauseColors.Ink,
         )
         Spacer(Modifier.height(8.dp))
-        HorizontalDivider(color = PauseColors.Line, thickness = 1.dp)
+        HorizontalDivider(color = PauseColors.Border, thickness = 1.dp)
         evidence.take(4).forEach { item ->
             PauseListRow(
                 title = item,
@@ -213,27 +210,30 @@ private fun LiveCallWarningScreen(
         Spacer(Modifier.height(10.dp))
         Text(
             text = if (lang == "kk") explanationKk else explanationRu,
-            fontSize = 14.sp,
-            color = PauseColors.Forest,
-            lineHeight = 20.sp,
+            fontSize = 14.5.sp,
+            color = PauseColors.Ink,
+            lineHeight = 21.sp,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            text = "Context Fusion ML ($scorePercent%) · Zero call audio recorded.",
-            fontSize = 12.sp,
+            text = "Context Fusion ML ($scorePercent%) · Zero call audio recorded",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.5.sp,
             color = PauseColors.Muted,
         )
 
-        Spacer(Modifier.height(14.dp))
-        PauseSageCallout(
+        Spacer(Modifier.height(12.dp))
+        PauseInlineCallout(
+            leadingSymbol = "☎",
             text = when (lang) {
                 "kk" -> "Әрекет етпес бұрын сенімді туысыңызға қоңырау шалыңыз."
                 "ru" -> "Позвоните близкому человеку, которому доверяете, прежде чем действовать."
                 else -> "Call a family member you trust before acting."
-            }
+            },
         )
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(8.dp))
+        HorizontalDivider(color = PauseColors.Border, thickness = 1.dp)
         PauseListRow(
             title = if (lang == "kk") "Ескертуді қайта оқу" else if (lang == "ru") "Повторить предупреждение голосом" else "Read warning aloud again",
             onClick = onSpeakAgain,
@@ -243,7 +243,7 @@ private fun LiveCallWarningScreen(
             onClick = onSmsFamily,
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
         PausePrimaryButton(
             text = when (lang) {
                 "kk" -> "Туысыма қоңырау ($familyName)"

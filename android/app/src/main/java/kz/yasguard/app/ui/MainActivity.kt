@@ -17,14 +17,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +56,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -76,9 +84,9 @@ import kz.yasguard.app.guard.YasGuardNotificationListener
 import kz.yasguard.app.ml.ContextFusionEngine
 
 /**
- * Pause. — 10-screen editorial Android UI faithfully implementing PAUSE.fig.
+ * Pause. — 10-screen Android UI faithfully implementing PAUSE1.2.fig.
  *
- * Also receives Android Share Intents ("Share -> Pause.") from WhatsApp, Telegram, SMS, Chrome,
+ * Receives Android Share Intents ("Share -> Pause.") from WhatsApp, Telegram, SMS, Chrome,
  * and Gallery for text, URLs, screenshots, and voice notes.
  */
 class MainActivity : ComponentActivity() {
@@ -295,7 +303,7 @@ private fun PauseApp(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PauseColors.Paper),
+            .background(PauseColors.Bg),
     ) {
         // Directional animated page transitions between screens
         AnimatedContent(
@@ -313,124 +321,124 @@ private fun PauseApp(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 18.dp),
+                    .padding(horizontal = 22.dp, vertical = 16.dp),
             ) {
                 when (target) {
-                Screen.WELCOME -> WelcomeScreen(
-                    lang = lang,
-                    onPickLang = { chosen ->
-                        lang = chosen
-                        prefs.language = chosen
-                    },
-                    onStart = { screen = Screen.HOME },
-                )
+                    Screen.WELCOME -> WelcomeScreen(
+                        lang = lang,
+                        onPickLang = { chosen ->
+                            lang = chosen
+                            prefs.language = chosen
+                        },
+                        onStart = { screen = Screen.HOME },
+                    )
 
-                Screen.HOME -> HomeScreen(
-                    lang = lang,
-                    onBrandClick = { screen = Screen.WELCOME },
-                    onGuardClick = { screen = Screen.GUARD },
-                    onCheckMsg = { screen = Screen.MESSAGE },
-                    onCheckCall = { screen = Screen.CALL },
-                    onCheckOther = { screen = Screen.OTHER },
-                    onGetHelp = { screen = Screen.HELP },
-                )
+                    Screen.HOME -> HomeScreen(
+                        lang = lang,
+                        onBrandClick = { screen = Screen.WELCOME },
+                        onGuardClick = { screen = Screen.GUARD },
+                        onCheckMsg = { screen = Screen.MESSAGE },
+                        onCheckCall = { screen = Screen.CALL },
+                        onCheckOther = { screen = Screen.OTHER },
+                        onGetHelp = { screen = Screen.HELP },
+                    )
 
-                Screen.MESSAGE -> CheckMessageScreen(
-                    lang = lang,
-                    inputText = inputText,
-                    onInputChange = { inputText = it },
-                    loading = loading,
-                    errorMsg = errorMsg,
-                    onBack = { screen = Screen.HOME },
-                    onCheck = { runTextOrUrlCheck(inputText, deep = false) },
-                    onDeepCheck = { runTextOrUrlCheck(inputText, deep = true) },
-                )
+                    Screen.MESSAGE -> CheckMessageScreen(
+                        lang = lang,
+                        inputText = inputText,
+                        onInputChange = { inputText = it },
+                        loading = loading,
+                        errorMsg = errorMsg,
+                        onBack = { screen = Screen.HOME },
+                        onCheck = { runTextOrUrlCheck(inputText, deep = false) },
+                        onDeepCheck = { runTextOrUrlCheck(inputText, deep = true) },
+                    )
 
-                Screen.RESULT -> ResultScreen(
-                    lang = lang,
-                    verdict = verdict,
-                    showDetails = showAiDetails,
-                    onToggleDetails = { showAiDetails = !showAiDetails },
-                    onBack = { screen = Screen.MESSAGE },
-                    onSpeak = { v -> speech.speak(v.explanation(lang), lang) },
-                    onReportWrong = { v ->
-                        scope.launch {
-                            val ok = api.sendFeedback(lastCheckedPreview, v.risk, v.risk == Risk.LOW)
-                            Toast.makeText(
-                                context,
-                                if (ok) "Feedback saved." else "Server offline — try again later.",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        }
-                    },
-                    onAlreadyResponded = { screen = Screen.HELP },
-                    onCheckAnother = { screen = Screen.MESSAGE },
-                )
-
-                Screen.OTHER -> OtherChecksScreen(
-                    lang = lang,
-                    urlText = urlText,
-                    onUrlChange = { urlText = it },
-                    loading = loading,
-                    errorMsg = errorMsg,
-                    onBack = { screen = Screen.HOME },
-                    onCheckUrl = { runTextOrUrlCheck(urlText, deep = false) },
-                    onPickScreenshot = { pickImage.launch("image/*") },
-                    onPickVoice = { pickAudio.launch("audio/*") },
-                )
-
-                Screen.CALL -> CheckCallScreen(
-                    lang = lang,
-                    phoneText = phoneText,
-                    onPhoneChange = { phoneText = it },
-                    loading = loading,
-                    onBack = { screen = Screen.HOME },
-                    onCheckPhone = { runPhoneCheck(phoneText) },
-                    onTestLiveCall = { triggerLiveCallDemo() },
-                    onAlreadyShared = { screen = Screen.HELP },
-                )
-
-                Screen.HELP -> GetHelpScreen(
-                    lang = lang,
-                    onBack = { screen = Screen.HOME },
-                    onOpenGuard = { screen = Screen.GUARD },
-                    onBackHome = { screen = Screen.HOME },
-                )
-
-                Screen.GUARD -> ProtectionScreen(
-                    lang = lang,
-                    prefs = prefs,
-                    resumeTick = resumeTick,
-                    onBack = { screen = Screen.HOME },
-                    onChangeLang = { screen = Screen.WELCOME },
-                    onStartGuard = {
-                        val perms = buildList {
-                            add(Manifest.permission.READ_PHONE_STATE)
-                            add(Manifest.permission.READ_CONTACTS)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                add(Manifest.permission.POST_NOTIFICATIONS)
+                    Screen.RESULT -> ResultScreen(
+                        lang = lang,
+                        verdict = verdict,
+                        showDetails = showAiDetails,
+                        onToggleDetails = { showAiDetails = !showAiDetails },
+                        onBack = { screen = Screen.MESSAGE },
+                        onSpeak = { v -> speech.speak(v.explanation(lang), lang) },
+                        onReportWrong = { v ->
+                            scope.launch {
+                                val ok = api.sendFeedback(lastCheckedPreview, v.risk, v.risk == Risk.LOW)
+                                Toast.makeText(
+                                    context,
+                                    if (ok) "Feedback saved." else "Server offline — try again later.",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                             }
-                        }
-                        requestPerms.launch(perms.toTypedArray())
-                    },
-                    onOpenCallScreeningRole = onOpenCallScreeningRole,
-                    onTestLiveCall = { triggerLiveCallDemo() },
-                    onTestBackend = {
-                        scope.launch {
-                            val ok = api.isBackendOnline()
-                            Toast.makeText(
-                                context,
-                                if (ok) "Pause. AI server connected." else "Offline (${prefs.backendUrl})",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        }
-                    },
-                )
+                        },
+                        onAlreadyResponded = { screen = Screen.HELP },
+                        onCheckAnother = { screen = Screen.MESSAGE },
+                    )
+
+                    Screen.OTHER -> OtherChecksScreen(
+                        lang = lang,
+                        urlText = urlText,
+                        onUrlChange = { urlText = it },
+                        loading = loading,
+                        errorMsg = errorMsg,
+                        onBack = { screen = Screen.HOME },
+                        onCheckUrl = { runTextOrUrlCheck(urlText, deep = false) },
+                        onPickScreenshot = { pickImage.launch("image/*") },
+                        onPickVoice = { pickAudio.launch("audio/*") },
+                    )
+
+                    Screen.CALL -> CheckCallScreen(
+                        lang = lang,
+                        phoneText = phoneText,
+                        onPhoneChange = { phoneText = it },
+                        loading = loading,
+                        onBack = { screen = Screen.HOME },
+                        onCheckPhone = { runPhoneCheck(phoneText) },
+                        onTestLiveCall = { triggerLiveCallDemo() },
+                        onAlreadyShared = { screen = Screen.HELP },
+                    )
+
+                    Screen.HELP -> GetHelpScreen(
+                        lang = lang,
+                        onBack = { screen = Screen.HOME },
+                        onOpenGuard = { screen = Screen.GUARD },
+                        onBackHome = { screen = Screen.HOME },
+                    )
+
+                    Screen.GUARD -> ProtectionScreen(
+                        lang = lang,
+                        prefs = prefs,
+                        resumeTick = resumeTick,
+                        onBack = { screen = Screen.HOME },
+                        onChangeLang = { screen = Screen.WELCOME },
+                        onStartGuard = {
+                            val perms = buildList {
+                                add(Manifest.permission.READ_PHONE_STATE)
+                                add(Manifest.permission.READ_CONTACTS)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    add(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                            }
+                            requestPerms.launch(perms.toTypedArray())
+                        },
+                        onOpenCallScreeningRole = onOpenCallScreeningRole,
+                        onTestLiveCall = { triggerLiveCallDemo() },
+                        onTestBackend = {
+                            scope.launch {
+                                val ok = api.isBackendOnline()
+                                Toast.makeText(
+                                    context,
+                                    if (ok) "Pause. AI server connected." else "Offline (${prefs.backendUrl})",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                    )
+                }
             }
         }
-        }
 
-        // Bottom 3-tab editorial bar (hidden on 10 · Welcome)
+        // PAUSE 1.2 Solid Deep Indigo Bottom Tab Bar (hidden on 10 · Welcome)
         if (screen != Screen.WELCOME) {
             PauseBottomNav(
                 lang = lang,
@@ -451,116 +459,197 @@ private fun PauseApp(
     }
 }
 
+/** PAUSE 1.2 inner header: white rounded Back pill (#FFFFFF + #D9D5EE border) + mono "Pause". */
 @Composable
 private fun InnerTopBar(backLabel: String, onBack: () -> Unit, onBrand: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = backLabel,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = PauseColors.Forest,
-            modifier = Modifier.clickable(onClick = onBack).padding(vertical = 4.dp),
-        )
+        val pillShape = RoundedCornerShape(16.dp)
+        Row(
+            modifier = Modifier
+                .clip(pillShape)
+                .background(PauseColors.Surface)
+                .border(1.dp, PauseColors.Border, pillShape)
+                .clickable(onClick = onBack)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("←", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = PauseColors.Ink)
+            Text(backLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = PauseColors.Ink)
+        }
         Text(
             text = "Pause",
-            fontFamily = FontFamily.Serif,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            color = PauseColors.Forest,
-            modifier = Modifier.clickable(onClick = onBrand),
+            fontFamily = FontFamily.Monospace,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = PauseColors.Ink,
+            modifier = Modifier.clickable(onClick = onBrand).padding(vertical = 6.dp),
         )
     }
 }
 
+/** PAUSE 1.2 Solid Deep Indigo (#211E5B) Bottom Tab Bar with Luminous Yellow (#F5F887) active pill. */
 @Composable
 private fun PauseBottomNav(lang: String, active: String, onSelect: (String) -> Unit) {
     val homeLbl = when (lang) { "kk" -> "Басты"; "ru" -> "Главная"; else -> "Home" }
     val checkLbl = when (lang) { "kk" -> "Тексеру"; "ru" -> "Проверка"; else -> "Check" }
     val helpLbl = when (lang) { "kk" -> "Көмек"; "ru" -> "Помощь"; else -> "Help" }
 
-    Column(Modifier.fillMaxWidth().background(PauseColors.PaperSubtle)) {
-        HorizontalDivider(color = PauseColors.Line, thickness = 1.dp)
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            NavTabItem(homeLbl, active == "home") { onSelect("home") }
-            NavTabItem(checkLbl, active == "check") { onSelect("check") }
-            NavTabItem(helpLbl, active == "help") { onSelect("help") }
-        }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(PauseColors.Navy)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NavTabItem(homeLbl, "home", active == "home") { onSelect("home") }
+        NavTabItem(checkLbl, "check", active == "check") { onSelect("check") }
+        NavTabItem(helpLbl, "help", active == "help") { onSelect("help") }
     }
 }
 
 @Composable
-private fun NavTabItem(label: String, selected: Boolean, onClick: () -> Unit) {
-    val barWidth by animateDpAsState(if (selected) 22.dp else 0.dp, tween(220), label = "tab_bar")
+private fun NavTabItem(label: String, iconKind: String, selected: Boolean, onClick: () -> Unit) {
+    val pillBg by animateColorAsState(
+        targetValue = if (selected) PauseColors.Yellow else Color.Transparent,
+        animationSpec = tween(200),
+        label = "tab_pill_bg",
+    )
+    val iconColor by animateColorAsState(
+        targetValue = if (selected) PauseColors.Ink else Color.White,
+        animationSpec = tween(200),
+        label = "tab_icon_color",
+    )
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 4.dp),
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 2.dp),
     ) {
-        Text(
-            text = label,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) PauseColors.Forest else PauseColors.Muted,
-        )
-        Spacer(Modifier.height(4.dp))
         Box(
             modifier = Modifier
-                .width(barWidth)
-                .height(2.dp)
-                .background(PauseColors.Coral),
+                .width(50.dp)
+                .height(27.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(pillBg),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavGlyphIcon(kind = iconKind, color = iconColor)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = label,
+            fontSize = 13.5.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = Color.White,
         )
+    }
+}
+
+@Composable
+private fun NavGlyphIcon(kind: String, color: Color) {
+    Canvas(modifier = Modifier.size(19.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (kind) {
+            "home" -> {
+                val p = Path().apply {
+                    moveTo(w * 0.14f, h * 0.46f)
+                    lineTo(w * 0.50f, h * 0.14f)
+                    lineTo(w * 0.86f, h * 0.46f)
+                    lineTo(w * 0.86f, h * 0.86f)
+                    lineTo(w * 0.62f, h * 0.86f)
+                    lineTo(w * 0.62f, h * 0.60f)
+                    lineTo(w * 0.38f, h * 0.60f)
+                    lineTo(w * 0.38f, h * 0.86f)
+                    lineTo(w * 0.14f, h * 0.86f)
+                    close()
+                }
+                drawPath(p, color = color, style = stroke)
+            }
+            "check" -> {
+                drawCircle(
+                    color = color,
+                    radius = w * 0.30f,
+                    center = Offset(w * 0.44f, h * 0.44f),
+                    style = stroke,
+                )
+                drawLine(
+                    color = color,
+                    start = Offset(w * 0.66f, h * 0.66f),
+                    end = Offset(w * 0.88f, h * 0.88f),
+                    strokeWidth = 1.9.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
+            else -> {
+                drawCircle(
+                    color = color,
+                    radius = w * 0.38f,
+                    center = Offset(w * 0.50f, h * 0.50f),
+                    style = stroke,
+                )
+                val q = Path().apply {
+                    moveTo(w * 0.39f, h * 0.39f)
+                    cubicTo(w * 0.40f, h * 0.27f, w * 0.61f, h * 0.27f, w * 0.60f, h * 0.42f)
+                    cubicTo(w * 0.59f, h * 0.50f, w * 0.50f, h * 0.51f, w * 0.50f, h * 0.59f)
+                }
+                drawPath(q, color = color, style = stroke)
+                drawCircle(color = color, radius = 1.2.dp.toPx(), center = Offset(w * 0.50f, h * 0.72f))
+            }
+        }
     }
 }
 
 /* ---------------- 10 · WELCOME & LANGUAGE ---------------- */
 @Composable
 private fun WelcomeScreen(lang: String, onPickLang: (String) -> Unit, onStart: () -> Unit) {
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(22.dp))
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PauseDotMark(26.dp)
-        Spacer(Modifier.width(10.dp))
-        Text("Pause.", fontFamily = FontFamily.Serif, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = PauseColors.Forest)
+        PauseDotMark(size = 43.dp, cornerRadius = 15.dp)
+        Spacer(Modifier.width(12.dp))
+        Text("Pause.", fontFamily = FontFamily.Serif, fontSize = 42.sp, color = PauseColors.Ink)
     }
     Spacer(Modifier.height(26.dp))
-    Box(Modifier.fillMaxWidth().background(PauseColors.Forest).padding(22.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            EyebrowText("SCAM SAFETY FOR KAZAKHSTAN", color = PauseColors.Paper.copy(alpha = 0.72f))
-            Text(
-                text = when (lang) {
-                    "kk" -> "Сәл тоқтаңыз.\nӘрекет алдында."
-                    "ru" -> "Сделайте паузу.\nПрежде чем действовать."
-                    else -> "Take a breath.\nBefore you act."
-                },
-                fontFamily = FontFamily.Serif,
-                fontSize = 34.sp,
-                lineHeight = 38.sp,
-                fontWeight = FontWeight.Bold,
-                color = PauseColors.Paper,
-            )
-        }
+    PauseHeroStage(engravingColor = PauseColors.EngravingViolet, engravingAlpha = 0.36f) {
+        EyebrowText("SCAM SAFETY FOR KAZAKHSTAN")
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = when (lang) {
+                "kk" -> "Сәл тоқтаңыз.\nӘрекет алдында."
+                "ru" -> "Сделайте паузу.\nПрежде чем действовать."
+                else -> "Take a breath.\nBefore you act."
+            },
+            fontFamily = FontFamily.Serif,
+            fontSize = 38.sp,
+            lineHeight = 42.sp,
+            color = PauseColors.Ink,
+        )
     }
-    Spacer(Modifier.height(26.dp))
+    Spacer(Modifier.height(28.dp))
     Text(
         text = when (lang) { "kk" -> "Тілді таңдаңыз"; "ru" -> "Выберите язык"; else -> "Choose your language" },
-        fontSize = 15.sp,
+        fontSize = 18.sp,
         fontWeight = FontWeight.SemiBold,
-        color = PauseColors.Forest,
+        color = PauseColors.Ink,
     )
     Spacer(Modifier.height(8.dp))
-    HorizontalDivider(color = PauseColors.Line)
-    PauseListRow("Қазақша", trailingText = if (lang == "kk") "✓" else "→") { onPickLang("kk") }
-    PauseListRow("Русский", trailingText = if (lang == "ru") "✓" else "→") { onPickLang("ru") }
-    PauseListRow("English", trailingText = if (lang == "en") "✓" else "→") { onPickLang("en") }
+    HorizontalDivider(color = PauseColors.Border)
+    PauseListRow("Қазақша", trailingText = if (lang == "kk") "✓" else "→", trailingColor = PauseColors.Ink) { onPickLang("kk") }
+    PauseListRow("Русский", trailingText = if (lang == "ru") "✓" else "→", trailingColor = PauseColors.Ink) { onPickLang("ru") }
+    PauseListRow("English", trailingText = if (lang == "en") "✓" else "→", trailingColor = PauseColors.Ink) { onPickLang("en") }
     Spacer(Modifier.height(28.dp))
     PausePrimaryButton(
         text = when (lang) { "kk" -> "Қорғанысты бастау"; "ru" -> "Включить защиту"; else -> "Start protection" },
@@ -580,79 +669,79 @@ private fun HomeScreen(
     onGetHelp: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.clickable(onClick = onBrandClick),
         ) {
-            PauseDotMark(24.dp)
-            Text("Pause.", fontFamily = FontFamily.Serif, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = PauseColors.Forest)
+            PauseDotMark(size = 31.dp, cornerRadius = 12.dp)
+            Text("Pause.", fontFamily = FontFamily.Serif, fontSize = 30.sp, color = PauseColors.Ink)
         }
-        Box(Modifier.clickable(onClick = onGuardClick)) {
-            EyebrowText(when (lang) { "kk" -> "ҚОРҒАНЫС"; "ru" -> "ЗАЩИТА"; else -> "SCAM SAFETY" })
-        }
+        HeaderPillBadge(
+            text = when (lang) { "kk" -> "ҚОРҒАНЫС"; "ru" -> "ЗАЩИТА"; else -> "SCAM SAFETY" },
+            background = PauseColors.Lilac,
+            onClick = onGuardClick,
+        )
     }
 
-    // Deep forest green "Take a breath." hero poster
-    Box(Modifier.fillMaxWidth().background(PauseColors.Forest).padding(22.dp)) {
-        Column {
-            EyebrowText(
-                text = when (lang) { "kk" -> "ҚАДАМ АЛДЫНДА"; "ru" -> "ПАУЗА ПЕРЕД ШАГОМ"; else -> "THE MOMENT BEFORE" },
-                color = PauseColors.Paper.copy(alpha = 0.72f),
-            )
-            Spacer(Modifier.height(18.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = buildAnnotatedString {
-                        when (lang) {
-                            "kk" -> { append("Сәл\n"); withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("тоқтаңыз.") } }
-                            "ru" -> { append("Сделайте\n"); withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("паузу.") } }
-                            else -> { append("Take a\n"); withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("breath.") } }
-                        }
-                    },
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 38.sp,
-                    lineHeight = 40.sp,
-                    color = PauseColors.Paper,
-                )
-                PauseHeroSeal(88.dp)
-            }
-            Spacer(Modifier.height(22.dp))
+    // Open editorial hero with Signal engraving + breathing yellow Pause seal
+    PauseHeroStage(engravingColor = PauseColors.EngravingViolet, engravingAlpha = 0.23f) {
+        EyebrowText(when (lang) { "kk" -> "ҚАДАМ АЛДЫНДА"; "ru" -> "ПАУЗА ПЕРЕД ШАГОМ"; else -> "THE MOMENT BEFORE" })
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = when (lang) { "kk" -> "Әрекет етпес бұрын тексеріңіз."; "ru" -> "Проверьте, прежде чем действовать."; else -> "Check before you act." },
-                fontSize = 14.sp,
-                color = PauseColors.Paper.copy(alpha = 0.86f),
+                text = buildAnnotatedString {
+                    when (lang) {
+                        "kk" -> { append("Сәл\n"); withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("тоқтаңыз.") } }
+                        "ru" -> { append("Сделайте\n"); withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("паузу.") } }
+                        else -> { append("Take a\n"); withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("breath.") } }
+                    }
+                },
+                fontFamily = FontFamily.Serif,
+                fontSize = 46.sp,
+                lineHeight = 47.sp,
+                color = PauseColors.Ink,
             )
+            PauseHeroSeal(116.dp)
         }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = when (lang) { "kk" -> "Әрекет етпес бұрын тексеріңіз."; "ru" -> "Проверьте, прежде чем действовать."; else -> "Check before you act." },
+            fontSize = 17.sp,
+            color = PauseColors.Ink,
+        )
     }
 
     Spacer(Modifier.height(18.dp))
-    HorizontalDivider(color = PauseColors.Line)
+    HorizontalDivider(color = PauseColors.Border)
     PauseListRow(
         title = when (lang) { "kk" -> "Хабарламаны тексеру"; "ru" -> "Проверить сообщение"; else -> "Check a message" },
         subtitle = when (lang) { "kk" -> "SMS, WhatsApp және Telegram"; "ru" -> "ИИ проверит SMS, WhatsApp и Telegram"; else -> "AI checks SMS, WhatsApp and Telegram." },
+        leadingMedallion = "✉",
         onClick = onCheckMsg,
     )
     PauseListRow(
         title = when (lang) { "kk" -> "Қоңырауды тексеру"; "ru" -> "Проверить звонок"; else -> "Check a call" },
         subtitle = when (lang) { "kk" -> "Қоңырау кезіндегі қауіпті белгілер"; "ru" -> "Признаки обмана и защита при звонке"; else -> "Red flags and live call warning." },
+        leadingMedallion = "☎",
         onClick = onCheckCall,
     )
     PauseListRow(
         title = when (lang) { "kk" -> "Сілтеме, скриншот немесе дауыс"; "ru" -> "Ссылка, скриншот или голос"; else -> "Check a link, photo or voice" },
         subtitle = when (lang) { "kk" -> "Жалған Kaspi/eGov сайты, сурет, аудио"; "ru" -> "Поддельные сайты, фото и голосовые"; else -> "Fake links, screenshots and recordings." },
+        leadingMedallion = "⎋",
         onClick = onCheckOther,
     )
 
-    Spacer(Modifier.height(26.dp))
+    Spacer(Modifier.height(24.dp))
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -660,14 +749,14 @@ private fun HomeScreen(
     ) {
         Text(
             text = when (lang) { "kk" -> "Деректерді беріп қойдыңыз ба?"; "ru" -> "Уже успели ответить?"; else -> "Already shared something?" },
-            fontSize = 14.sp,
+            fontSize = 15.sp,
             color = PauseColors.Muted,
         )
         Text(
             text = when (lang) { "kk" -> "Көмек →"; "ru" -> "Помощь →"; else -> "Get help →" },
-            fontSize = 14.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = PauseColors.Forest,
+            color = PauseColors.Ink,
             modifier = Modifier.clickable(onClick = onGetHelp).padding(vertical = 4.dp),
         )
     }
@@ -685,36 +774,37 @@ private fun CheckMessageScreen(
     onCheck: () -> Unit,
     onDeepCheck: () -> Unit,
 ) {
-    InnerTopBar(if (lang == "kk") "← Басты" else if (lang == "ru") "← Главная" else "← Home", onBack, onBack)
-    EyebrowText(if (lang == "kk") "ХАБАРЛАМАНЫ ТЕКСЕРУ" else if (lang == "ru") "ПРОВЕРКА СООБЩЕНИЯ" else "AI MESSAGE CHECK")
-    Spacer(Modifier.height(8.dp))
-    Text(
-        text = when (lang) { "kk" -> "Хабарламаны\nтексеріңіз."; "ru" -> "Проверьте\nсообщение."; else -> "Check a\nmessage." },
-        fontFamily = FontFamily.Serif,
-        fontSize = 36.sp,
-        lineHeight = 39.sp,
-        fontWeight = FontWeight.Bold,
-        color = PauseColors.Forest,
-    )
-    Spacer(Modifier.height(20.dp))
+    InnerTopBar(if (lang == "kk") "Басты" else if (lang == "ru") "Главная" else "Home", onBack, onBack)
+    PauseHeroStage(engravingColor = PauseColors.EngravingIndigo, engravingAlpha = 0.40f) {
+        EyebrowText(if (lang == "kk") "ХАБАРЛАМАНЫ ТЕКСЕРУ" else if (lang == "ru") "ПРОВЕРКА СООБЩЕНИЯ" else "AI MESSAGE CHECK")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = when (lang) { "kk" -> "Хабарламаны\nтексеріңіз."; "ru" -> "Проверьте\nсообщение."; else -> "Check a\nmessage." },
+            fontFamily = FontFamily.Serif,
+            fontSize = 44.sp,
+            lineHeight = 46.sp,
+            color = PauseColors.Ink,
+        )
+    }
+    Spacer(Modifier.height(18.dp))
     Text(
         text = when (lang) { "kk" -> "Мәтінді осында қойыңыз"; "ru" -> "Вставьте текст сообщения"; else -> "Paste a text or message" },
-        fontSize = 14.sp,
+        fontSize = 17.sp,
         fontWeight = FontWeight.SemiBold,
-        color = PauseColors.Forest,
+        color = PauseColors.Ink,
     )
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
     OutlinedTextField(
         value = inputText,
         onValueChange = onInputChange,
-        shape = RoundedCornerShape(0.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = PauseColors.PaperInput,
-            unfocusedContainerColor = PauseColors.PaperInput,
-            focusedBorderColor = PauseColors.Forest,
-            unfocusedBorderColor = PauseColors.Line,
+            focusedContainerColor = PauseColors.Surface,
+            unfocusedContainerColor = PauseColors.Surface,
+            focusedBorderColor = PauseColors.Indigo,
+            unfocusedBorderColor = PauseColors.InputBorder,
         ),
-        placeholder = { Text("Paste SMS, WhatsApp or Telegram text…", color = PauseColors.Muted, fontSize = 14.sp) },
+        placeholder = { Text("Paste SMS, WhatsApp or Telegram text…", color = PauseColors.Muted, fontSize = 15.sp) },
         modifier = Modifier.fillMaxWidth().height(155.dp),
     )
     Spacer(Modifier.height(12.dp))
@@ -724,20 +814,20 @@ private fun CheckMessageScreen(
             "ru" -> "Номера карт, ИИН и SMS-коды скрываются до отправки в ИИ."
             else -> "Personal details and SMS codes are hidden before AI analysis."
         },
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         color = PauseColors.Muted,
-        lineHeight = 19.sp,
+        lineHeight = 20.sp,
     )
     if (loading) {
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = PauseColors.Forest, strokeWidth = 2.dp)
-            Text("Checking…", fontSize = 14.sp, color = PauseColors.Forest)
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = PauseColors.Navy, strokeWidth = 2.dp)
+            Text("Checking…", fontSize = 14.sp, color = PauseColors.Ink)
         }
     }
     if (errorMsg != null) {
         Spacer(Modifier.height(12.dp))
-        Text(errorMsg, fontSize = 13.sp, color = PauseColors.CoralDark)
+        Text(errorMsg, fontSize = 13.5.sp, color = PauseColors.Danger)
     }
     Spacer(Modifier.height(20.dp))
     PausePrimaryButton(
@@ -769,86 +859,96 @@ private fun ResultScreen(
     val isSafe = verdict.risk == Risk.LOW
     val pct = (verdict.score * 100).toInt().coerceIn(0, 100)
 
-    InnerTopBar(if (lang == "kk") "← Артқа" else if (lang == "ru") "← Назад" else "← Message", onBack, onBack)
+    InnerTopBar(if (lang == "kk") "Артқа" else if (lang == "ru") "Назад" else "Message", onBack, onBack)
 
-    // Coral poster (03) or Sage poster (06)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(if (isSafe) PauseColors.Sage else PauseColors.Coral)
-            .padding(22.dp),
+    // Open PAUSE 1.2 editorial result hero (crimson #842E2C for scam, emerald #23604C for safe)
+    PauseHeroStage(
+        engravingColor = if (isSafe) PauseColors.EngravingSafe else PauseColors.EngravingDanger,
+        engravingAlpha = 0.42f,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                EyebrowText("AI RESULT · $pct%", color = PauseColors.Forest.copy(alpha = 0.72f))
-                Text(if (isSafe) "✓" else "△", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PauseColors.Forest)
-            }
-            Text(
-                text = if (isSafe) {
-                    when (lang) { "kk" -> "Қауіпсіз\nкөрінеді."; "ru" -> "Выглядит\nбезопасно."; else -> "Looks safe." }
-                } else {
-                    when (lang) { "kk" -> "Алаяқтық\nболуы мүмкін."; "ru" -> "Похоже на\nобман."; else -> "Possible\nscam." }
-                },
-                fontFamily = FontFamily.Serif,
-                fontSize = 34.sp,
-                lineHeight = 37.sp,
-                fontWeight = FontWeight.Bold,
-                color = PauseColors.Forest,
-            )
-            Text(
-                text = if (isSafe) {
-                    when (lang) { "kk" -> "Алаяқтық белгілері табылмады."; "ru" -> "Признаков мошенничества не найдено."; else -> "No scam signs found." }
-                } else {
-                    when (lang) { "kk" -> "Баспаңыз және жауап бермеңіз."; "ru" -> "Не нажимайте и не отвечайте."; else -> "Don't click or reply." }
-                },
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color = PauseColors.Forest,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EyebrowText("AI RESULT · $pct%", color = if (isSafe) PauseColors.Safe else PauseColors.Danger)
+            IconMedallion(
+                symbol = if (isSafe) "✓" else "△",
+                background = if (isSafe) PauseColors.Surface else PauseColors.Peach,
+                bordered = isSafe,
             )
         }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = if (isSafe) {
+                when (lang) { "kk" -> "Қауіпсіз\nкөрінеді."; "ru" -> "Выглядит\nбезопасно."; else -> "Looks safe." }
+            } else {
+                when (lang) { "kk" -> "Алаяқтық\nболуы мүмкін."; "ru" -> "Похоже на\nобман."; else -> "Possible\nscam." }
+            },
+            fontFamily = FontFamily.Serif,
+            fontSize = 46.sp,
+            lineHeight = 48.sp,
+            color = if (isSafe) PauseColors.Safe else PauseColors.Danger,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = if (isSafe) {
+                when (lang) { "kk" -> "Алаяқтық белгілері табылмады."; "ru" -> "Признаков мошенничества не найдено."; else -> "No scam signs found." }
+            } else {
+                when (lang) { "kk" -> "Баспаңыз және жауап бермеңіз."; "ru" -> "Не нажимайте и не отвечайте."; else -> "Don't click or reply." }
+            },
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = PauseColors.Ink,
+        )
     }
 
-    Spacer(Modifier.height(18.dp))
+    Spacer(Modifier.height(20.dp))
     Text(
         text = if (isSafe) "What AI checked" else "What AI noticed",
-        fontSize = 15.sp,
+        fontSize = 18.sp,
         fontWeight = FontWeight.SemiBold,
-        color = PauseColors.Forest,
+        color = PauseColors.Ink,
     )
     Spacer(Modifier.height(8.dp))
+    HorizontalDivider(color = PauseColors.Border)
+    Spacer(Modifier.height(10.dp))
     if (verdict.evidence.isNotEmpty() && !isSafe) {
         verdict.evidence.take(4).forEach { ev ->
-            Text("• $ev", fontSize = 14.sp, color = PauseColors.Forest, modifier = Modifier.padding(bottom = 4.dp))
+            Text("•  $ev", fontSize = 15.sp, color = PauseColors.Ink, modifier = Modifier.padding(bottom = 5.dp))
         }
     }
     Text(
         text = verdict.explanation(lang),
-        fontSize = 15.sp,
+        fontSize = 15.5.sp,
         fontWeight = FontWeight.Medium,
-        color = PauseColors.Forest,
+        color = PauseColors.Ink,
         lineHeight = 22.sp,
     )
     Spacer(Modifier.height(6.dp))
     Text(
         text = if (lang == "kk") verdict.explanationRu else verdict.explanationKk,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         color = PauseColors.Muted,
-        lineHeight = 19.sp,
+        lineHeight = 20.sp,
     )
+    Spacer(Modifier.height(10.dp))
+    HorizontalDivider(color = PauseColors.Border)
 
     if (!isSafe) {
-        Spacer(Modifier.height(14.dp))
-        PauseSageCallout(
-            when (lang) {
+        Spacer(Modifier.height(10.dp))
+        PauseInlineCallout(
+            leadingSymbol = "☎",
+            text = when (lang) {
                 "kk" -> "Банкке немесе туысыңызға өзіңіз білетін ресми нөмірмен қоңырау шалыңыз."
                 "ru" -> "Позвоните в банк или родным по номеру, которому доверяете."
                 else -> "Call the company or a family member on a number you trust."
-            }
+            },
         )
     }
 
-    Spacer(Modifier.height(14.dp))
-    HorizontalDivider(color = PauseColors.Line)
+    Spacer(Modifier.height(8.dp))
+    HorizontalDivider(color = PauseColors.Border)
     PauseListRow(
         title = when (lang) { "kk" -> "Дауыстап оқу"; "ru" -> "Прочитать вслух"; else -> "Read result aloud" },
         onClick = { onSpeak(verdict) },
@@ -866,14 +966,14 @@ private fun ResultScreen(
     )
     if (showDetails) {
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Scam type: ${verdict.scamType}", fontSize = 12.sp, color = PauseColors.Muted)
+            Text("Scam type: ${verdict.scamType}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = PauseColors.Muted)
             val sig = verdict.signals.entries.joinToString("  ") { "${it.key}=${it.value}" }
-            if (sig.isNotBlank()) Text("Signals: $sig", fontSize = 12.sp, color = PauseColors.Muted)
+            if (sig.isNotBlank()) Text("Signals: $sig", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = PauseColors.Muted)
             if (!verdict.extractedText.isNullOrBlank()) {
                 Text("Extracted: ${verdict.extractedText}", fontSize = 12.sp, color = PauseColors.Muted)
             }
         }
-        HorizontalDivider(color = PauseColors.Line)
+        HorizontalDivider(color = PauseColors.Border)
     }
     PauseListRow(
         title = when (lang) { "kk" -> "Қате туралы хабарлау"; "ru" -> "Сообщить об ошибке"; else -> "Report wrong result" },
@@ -908,57 +1008,60 @@ private fun OtherChecksScreen(
     onPickScreenshot: () -> Unit,
     onPickVoice: () -> Unit,
 ) {
-    InnerTopBar(if (lang == "kk") "← Басты" else if (lang == "ru") "← Главная" else "← Home", onBack, onBack)
-    EyebrowText(if (lang == "kk") "БАСҚА ТЕКСЕРУЛЕР" else if (lang == "ru") "ДРУГИЕ ПРОВЕРКИ" else "OTHER CHECKS")
-    Spacer(Modifier.height(8.dp))
-    Text(
-        text = when (lang) { "kk" -> "Сілтеме, скриншот\nнемесе дауыс."; "ru" -> "Ссылка, скриншот\nили голосовое."; else -> "Check a link,\nscreenshot or voice." },
-        fontFamily = FontFamily.Serif,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
-        fontWeight = FontWeight.Bold,
-        color = PauseColors.Forest,
-    )
+    InnerTopBar(if (lang == "kk") "Басты" else if (lang == "ru") "Главная" else "Home", onBack, onBack)
+    PauseHeroStage(engravingColor = PauseColors.EngravingIndigo, engravingAlpha = 0.40f) {
+        EyebrowText(if (lang == "kk") "БАСҚА ТЕКСЕРУЛЕР" else if (lang == "ru") "ДРУГИЕ ПРОВЕРКИ" else "OTHER CHECKS")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = when (lang) { "kk" -> "Сілтеме, скриншот\nнемесе дауыс."; "ru" -> "Ссылка, скриншот\nили голосовое."; else -> "Check a link,\nscreenshot or voice." },
+            fontFamily = FontFamily.Serif,
+            fontSize = 40.sp,
+            lineHeight = 43.sp,
+            color = PauseColors.Ink,
+        )
+    }
     Spacer(Modifier.height(18.dp))
     OutlinedTextField(
         value = urlText,
         onValueChange = onUrlChange,
-        shape = RoundedCornerShape(0.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = PauseColors.PaperInput,
-            unfocusedContainerColor = PauseColors.PaperInput,
-            focusedBorderColor = PauseColors.Forest,
-            unfocusedBorderColor = PauseColors.Line,
+            focusedContainerColor = PauseColors.Surface,
+            unfocusedContainerColor = PauseColors.Surface,
+            focusedBorderColor = PauseColors.Indigo,
+            unfocusedBorderColor = PauseColors.InputBorder,
         ),
         placeholder = { Text("kaspi-verify.online/login", color = PauseColors.Muted, fontSize = 14.sp) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
     )
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(12.dp))
     PausePrimaryButton(
         text = when (lang) { "kk" -> "Сілтемені тексеру"; "ru" -> "Проверить ссылку"; else -> "Check website link" },
         enabled = !loading && urlText.isNotBlank(),
         onClick = onCheckUrl,
     )
     Spacer(Modifier.height(18.dp))
-    HorizontalDivider(color = PauseColors.Line)
+    HorizontalDivider(color = PauseColors.Border)
     PauseListRow(
         title = when (lang) { "kk" -> "Скриншотты тексеру"; "ru" -> "Проверить скриншот"; else -> "Check a screenshot" },
         subtitle = "Photos of WhatsApp, Telegram or SMS",
+        leadingMedallion = "▣",
         onClick = onPickScreenshot,
     )
     PauseListRow(
         title = when (lang) { "kk" -> "Дауыстық хабарлама"; "ru" -> "Проверить голосовое"; else -> "Check a voice note" },
         subtitle = "Audio messages or call recordings",
+        leadingMedallion = "♫",
         onClick = onPickVoice,
     )
     if (loading) {
         Spacer(Modifier.height(14.dp))
-        Text("Analyzing media with Deep AI…", fontSize = 13.sp, color = PauseColors.Forest)
+        Text("Analyzing media with Deep AI…", fontSize = 13.5.sp, color = PauseColors.Ink)
     }
     if (errorMsg != null) {
         Spacer(Modifier.height(12.dp))
-        Text(errorMsg, fontSize = 13.sp, color = PauseColors.CoralDark)
+        Text(errorMsg, fontSize = 13.5.sp, color = PauseColors.Danger)
     }
 }
 
@@ -974,33 +1077,40 @@ private fun CheckCallScreen(
     onTestLiveCall: () -> Unit,
     onAlreadyShared: () -> Unit,
 ) {
-    InnerTopBar(if (lang == "kk") "← Басты" else if (lang == "ru") "← Главная" else "← Home", onBack, onBack)
-    Box(Modifier.fillMaxWidth().background(PauseColors.Sage).padding(22.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            EyebrowText("CALL CHECK", color = PauseColors.Forest.copy(alpha = 0.72f))
-            Text(
-                text = when (lang) { "kk" -> "Тұтқаны қойыңыз.\nҚайта шалыңыз."; "ru" -> "Положите трубку.\nПерезвоните."; else -> "Hang up.\nCall back." },
-                fontFamily = FontFamily.Serif,
-                fontSize = 34.sp,
-                lineHeight = 37.sp,
-                fontWeight = FontWeight.Bold,
-                color = PauseColors.Forest,
-            )
-            Text(
-                text = when (lang) {
-                    "kk" -> "Картаңыздың артындағы ресми нөмірге өзіңіз қоңырау шалыңыз."
-                    "ru" -> "Наберите номер сами — например, с обратной стороны вашей карты."
-                    else -> "Use a number you know is real, like the one on your bank card."
-                },
-                fontSize = 14.sp,
-                color = PauseColors.Forest,
-            )
+    InnerTopBar(if (lang == "kk") "Басты" else if (lang == "ru") "Главная" else "Home", onBack, onBack)
+    PauseHeroStage(engravingColor = PauseColors.EngravingIndigo, engravingAlpha = 0.40f) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EyebrowText("CALL CHECK")
+            IconMedallion(symbol = "☎", background = PauseColors.Surface, bordered = true)
         }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = when (lang) { "kk" -> "Тұтқаны қойыңыз.\nҚайта шалыңыз."; "ru" -> "Положите трубку.\nПерезвоните."; else -> "Hang up.\nCall back." },
+            fontFamily = FontFamily.Serif,
+            fontSize = 44.sp,
+            lineHeight = 46.sp,
+            color = PauseColors.Ink,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = when (lang) {
+                "kk" -> "Картаңыздың артындағы ресми нөмірге өзіңіз қоңырау шалыңыз."
+                "ru" -> "Наберите номер сами — например, с обратной стороны вашей карты."
+                else -> "Use a number you know is real, like the one on your bank card."
+            },
+            fontSize = 16.sp,
+            color = PauseColors.Ink,
+            lineHeight = 22.sp,
+        )
     }
     Spacer(Modifier.height(20.dp))
-    Text("Red flags", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PauseColors.Forest)
+    Text("Red flags", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = PauseColors.Ink)
     Spacer(Modifier.height(6.dp))
-    HorizontalDivider(color = PauseColors.Line)
+    HorizontalDivider(color = PauseColors.Border)
     PauseListRow("\"Keep this call secret.\"", leadingTag = "△", trailingText = "")
     PauseListRow("\"Read me the SMS security code.\"", leadingTag = "△", trailingText = "")
     PauseListRow("\"Transfer savings to a safe account.\"", leadingTag = "△", trailingText = "")
@@ -1009,20 +1119,20 @@ private fun CheckCallScreen(
     Spacer(Modifier.height(18.dp))
     Text(
         text = when (lang) { "kk" -> "Нөмірді тексеру"; "ru" -> "Проверить номер телефона"; else -> "Check a phone number" },
-        fontSize = 14.sp,
+        fontSize = 16.sp,
         fontWeight = FontWeight.SemiBold,
-        color = PauseColors.Forest,
+        color = PauseColors.Ink,
     )
     Spacer(Modifier.height(8.dp))
     OutlinedTextField(
         value = phoneText,
         onValueChange = onPhoneChange,
-        shape = RoundedCornerShape(0.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = PauseColors.PaperInput,
-            unfocusedContainerColor = PauseColors.PaperInput,
-            focusedBorderColor = PauseColors.Forest,
-            unfocusedBorderColor = PauseColors.Line,
+            focusedContainerColor = PauseColors.Surface,
+            unfocusedContainerColor = PauseColors.Surface,
+            focusedBorderColor = PauseColors.Indigo,
+            unfocusedBorderColor = PauseColors.InputBorder,
         ),
         placeholder = { Text("+7 708 555 12 34 · 9999 · +44...", color = PauseColors.Muted, fontSize = 14.sp) },
         modifier = Modifier.fillMaxWidth(),
@@ -1034,7 +1144,7 @@ private fun CheckCallScreen(
         onClick = { if (!loading && phoneText.isNotBlank()) onCheckPhone() },
     )
 
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(12.dp))
     PauseOutlineButton("Test live call warning", onClick = onTestLiveCall)
     Spacer(Modifier.height(10.dp))
     PausePrimaryButton("I already shared details", onClick = onAlreadyShared)
@@ -1048,27 +1158,28 @@ private fun GetHelpScreen(
     onOpenGuard: () -> Unit,
     onBackHome: () -> Unit,
 ) {
-    InnerTopBar(if (lang == "kk") "← Басты" else if (lang == "ru") "← Главная" else "← Home", onBack, onBack)
-    EyebrowText("AFTER A SCAM")
-    Spacer(Modifier.height(8.dp))
-    Text(
-        text = when (lang) { "kk" -> "Сіз жалғыз\nемессіз."; "ru" -> "Вы не\nодни."; else -> "You're not\nalone." },
-        fontFamily = FontFamily.Serif,
-        fontSize = 36.sp,
-        lineHeight = 39.sp,
-        fontWeight = FontWeight.Bold,
-        color = PauseColors.Forest,
-    )
+    InnerTopBar(if (lang == "kk") "Басты" else if (lang == "ru") "Главная" else "Home", onBack, onBack)
+    PauseHeroStage(engravingColor = PauseColors.EngravingViolet, engravingAlpha = 0.36f) {
+        EyebrowText("AFTER A SCAM")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = when (lang) { "kk" -> "Сіз жалғыз\nемессіз."; "ru" -> "Вы не\nодни."; else -> "You're not\nalone." },
+            fontFamily = FontFamily.Serif,
+            fontSize = 44.sp,
+            lineHeight = 46.sp,
+            color = PauseColors.Ink,
+        )
+    }
     Spacer(Modifier.height(18.dp))
-    HorizontalDivider(color = PauseColors.Line)
+    HorizontalDivider(color = PauseColors.Border)
     PauseListRow("Stop replying", "Don't send more money or SMS codes.", leadingTag = "01", trailingText = "")
     PauseListRow("Call your bank or card issuer", "If you shared card details, freeze your card now.", leadingTag = "02", trailingText = "")
     PauseListRow("Change shared passwords", "Use the official Kaspi, Halyk or eGov app.", leadingTag = "03", trailingText = "")
     PauseListRow("Protection & family settings", leadingTag = "04", onClick = onOpenGuard)
 
-    Spacer(Modifier.height(16.dp))
-    PauseSageCallout("Ask someone you trust to sit with you.")
-    Spacer(Modifier.height(20.dp))
+    Spacer(Modifier.height(14.dp))
+    PauseInlineCallout("Ask someone you trust to sit with you.", leadingSymbol = "✓", muted = true)
+    Spacer(Modifier.height(18.dp))
     PauseOutlineButton("Back to home", onClick = onBackHome)
 }
 
@@ -1096,38 +1207,39 @@ private fun ProtectionScreen(
     val usageOn = remember(resumeTick) { isUsageAccessEnabled(context) }
     val overlayOn = remember(resumeTick) { Settings.canDrawOverlays(context) }
 
-    InnerTopBar(if (lang == "kk") "← Басты" else if (lang == "ru") "← Главная" else "← Home", onBack, onBack)
-    EyebrowText("PROTECTION")
-    Spacer(Modifier.height(8.dp))
-    Text(
-        text = when (lang) { "kk" -> "Әрдайым\nқорғаныста."; "ru" -> "Всегда\nна страже."; else -> "Always on\nguard." },
-        fontFamily = FontFamily.Serif,
-        fontSize = 34.sp,
-        lineHeight = 37.sp,
-        fontWeight = FontWeight.Bold,
-        color = PauseColors.Forest,
-    )
+    InnerTopBar(if (lang == "kk") "Басты" else if (lang == "ru") "Главная" else "Home", onBack, onBack)
+    PauseHeroStage(engravingColor = PauseColors.EngravingIndigo, engravingAlpha = 0.40f) {
+        EyebrowText("PROTECTION")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = when (lang) { "kk" -> "Әрдайым қорғаныста."; "ru" -> "Всегда на страже."; else -> "Always on guard." },
+            fontFamily = FontFamily.Serif,
+            fontSize = 40.sp,
+            lineHeight = 43.sp,
+            color = PauseColors.Ink,
+        )
+    }
     Spacer(Modifier.height(16.dp))
-    HorizontalDivider(color = PauseColors.Line)
+    HorizontalDivider(color = PauseColors.Border)
     PauseListRow(
         title = "Messages (SMS, WhatsApp, Telegram)",
         leadingTag = "01",
         trailingText = if (notifOn) "On" else "Set up",
-        trailingColor = if (notifOn) PauseColors.Forest else PauseColors.CoralDark,
+        trailingColor = if (notifOn) PauseColors.Ink else PauseColors.Danger,
         onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
     )
     PauseListRow(
         title = "Banking apps during calls",
         leadingTag = "02",
         trailingText = if (usageOn) "On" else "Set up",
-        trailingColor = if (usageOn) PauseColors.Forest else PauseColors.CoralDark,
+        trailingColor = if (usageOn) PauseColors.Ink else PauseColors.Danger,
         onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
     )
     PauseListRow(
         title = "Full-screen stop alerts",
         leadingTag = "03",
         trailingText = if (overlayOn) "On" else "Set up",
-        trailingColor = if (overlayOn) PauseColors.Forest else PauseColors.CoralDark,
+        trailingColor = if (overlayOn) PauseColors.Ink else PauseColors.Danger,
         onClick = {
             context.startActivity(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
@@ -1146,7 +1258,7 @@ private fun ProtectionScreen(
                 value = familyName,
                 onValueChange = { familyName = it; prefs.familyName = it },
                 label = { Text("Family name") },
-                shape = RoundedCornerShape(0.dp),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
@@ -1154,7 +1266,7 @@ private fun ProtectionScreen(
                 value = familyPhone,
                 onValueChange = { familyPhone = it; prefs.familyPhone = it },
                 label = { Text("Phone (+7 701 ...)") },
-                shape = RoundedCornerShape(0.dp),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
@@ -1162,20 +1274,20 @@ private fun ProtectionScreen(
                 value = backendUrl,
                 onValueChange = { backendUrl = it; prefs.backendUrl = it },
                 label = { Text("AI server URL") },
-                shape = RoundedCornerShape(0.dp),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
         }
-        HorizontalDivider(color = PauseColors.Line)
+        HorizontalDivider(color = PauseColors.Border)
     }
 
     PauseListRow("Call screening role", trailingText = "Set up", onClick = onOpenCallScreeningRole)
-    PauseListRow("Language", trailingText = "Қаз / Рус / Eng →", onClick = onChangeLang)
+    PauseListRow("Language", trailingText = "Қаз / Рус / Eng →", trailingColor = PauseColors.Ink, onClick = onChangeLang)
     PauseListRow(
         title = "Read results aloud",
         trailingText = if (autoSpeak) "On" else "Off",
-        trailingColor = if (autoSpeak) PauseColors.Forest else PauseColors.Muted,
+        trailingColor = if (autoSpeak) PauseColors.Ink else PauseColors.Muted,
         onClick = { autoSpeak = !autoSpeak; prefs.autoSpeak = autoSpeak },
     )
     PauseListRow("Test AI server connection", onClick = onTestBackend)

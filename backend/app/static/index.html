@@ -6,20 +6,28 @@
 <title>Pause. — Scam Safety</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --canvas: #1E1E1E;
-    --paper: #F8F3E7;
-    --paper-subtle: #F2ECDE;
-    --forest: #192F25;
-    --coral: #FF7F5C;
-    --sage: #D9E6DA;
-    --ink: #192F25;
-    --muted: #666D64;
-    --line: #D4CEC0;
+    --canvas: #141326;
+    --bg: #F5F3FF;
+    --surface: #FFFFFF;
+    --navy: #211E5B;
+    --navy-hover: #19174A;
+    --ink: #171640;
+    --muted: #524E70;
+    --indigo: #4134B0;
+    --yellow: #F5F887;
+    --lilac: #DCD8FD;
+    --border: #D9D5EE;
+    --input-border: #A49CF4;
+    --danger: #842E2C;
+    --peach: #FFE3D9;
+    --coral-mark: #FFAA94;
+    --safe: #23604C;
     --serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
     --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,38 +51,47 @@
 
   .studio-bar {
     width: 100%;
-    max-width: 760px;
+    max-width: 780px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    color: #B8B5AD;
+    color: #BEBBE0;
     font-size: 12px;
   }
   .studio-status { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #64B883; margin-right: 5px; }
-  .dot.off { background: var(--coral); }
-  .screen-jump { display: flex; gap: 4px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #F5F887; margin-right: 5px; }
+  .dot.off { background: #FFAA94; }
+  .screen-jump { display: flex; gap: 5px; flex-wrap: wrap; }
   .jump-btn {
-    background: transparent; border: 1px solid #3A3A38; color: #B8B5AD;
-    padding: 4px 8px; font-size: 11px; font-family: var(--sans); cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease, transform 120ms ease;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #353263;
+    border-radius: 8px;
+    color: #BEBBE0;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 120ms ease;
   }
-  .jump-btn:hover, .jump-btn.active { border-color: var(--coral); color: #F8F3E7; }
+  .jump-btn:hover { border-color: var(--lilac); color: #FFFFFF; }
+  .jump-btn.active { border-color: var(--yellow); background: var(--yellow); color: var(--ink); font-weight: 600; }
   .jump-btn:active { transform: scale(0.95); }
 
-  /* 390x844 Pause. editorial mobile frame */
+  /* 390x844 Pause 1.2 mobile frame */
   .phone {
     width: 390px;
-    min-height: 820px;
+    min-height: 824px;
     max-width: 100%;
-    background: var(--paper);
+    background: var(--bg);
     display: flex;
     flex-direction: column;
     position: relative;
     overflow: hidden;
-    border: 1px solid #2E2E2C;
+    border-radius: 26px;
+    border: 1px solid #2E2B57;
+    box-shadow: 0 28px 70px rgba(7, 6, 22, 0.55);
   }
 
   /* Directional editorial page transitions */
@@ -107,17 +124,17 @@
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* Subtle staggered editorial entrance for cards/rows on page arrival */
-  .anim-forward .poster, .anim-back .poster, .anim-fade .poster {
-    animation: itemReveal 340ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+  /* Subtle staggered entrance for header and list items */
+  .anim-forward .hero-stage, .anim-back .hero-stage, .anim-fade .hero-stage {
+    animation: itemReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) 35ms both;
   }
   .anim-forward .list > *, .anim-back .list > *, .anim-fade .list > * {
-    animation: itemReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: itemReveal 310ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .anim-forward .list > *:nth-child(1), .anim-back .list > *:nth-child(1), .anim-fade .list > *:nth-child(1) { animation-delay: 55ms; }
-  .anim-forward .list > *:nth-child(2), .anim-back .list > *:nth-child(2), .anim-fade .list > *:nth-child(2) { animation-delay: 95ms; }
-  .anim-forward .list > *:nth-child(3), .anim-back .list > *:nth-child(3), .anim-fade .list > *:nth-child(3) { animation-delay: 135ms; }
-  .anim-forward .list > *:nth-child(4), .anim-back .list > *:nth-child(4), .anim-fade .list > *:nth-child(4) { animation-delay: 175ms; }
+  .anim-forward .list > *:nth-child(1), .anim-back .list > *:nth-child(1), .anim-fade .list > *:nth-child(1) { animation-delay: 50ms; }
+  .anim-forward .list > *:nth-child(2), .anim-back .list > *:nth-child(2), .anim-fade .list > *:nth-child(2) { animation-delay: 90ms; }
+  .anim-forward .list > *:nth-child(3), .anim-back .list > *:nth-child(3), .anim-fade .list > *:nth-child(3) { animation-delay: 130ms; }
+  .anim-forward .list > *:nth-child(4), .anim-back .list > *:nth-child(4), .anim-fade .list > *:nth-child(4) { animation-delay: 170ms; }
   .anim-forward .list > *:nth-child(5), .anim-back .list > *:nth-child(5), .anim-fade .list > *:nth-child(5) { animation-delay: 205ms; }
 
   @keyframes itemReveal {
@@ -125,16 +142,16 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* Calm breathing animation for the "Take a breath." Pause seal */
+  /* Calm breathing animation for the Home Pause seal */
   .hero-seal-svg .seal-core {
     transform-box: fill-box;
     transform-origin: center;
     animation: pauseBreathe 5.2s ease-in-out infinite;
   }
-  .hero-seal-svg .seal-dash {
+  .hero-seal-svg .seal-orbit {
     transform-box: fill-box;
     transform-origin: center;
-    animation: ringRotate 42s linear infinite;
+    animation: ringRotate 46s linear infinite;
   }
   @keyframes pauseBreathe {
     0%, 100% { transform: scale(1); }
@@ -145,7 +162,7 @@
     to   { transform: rotate(360deg); }
   }
 
-  /* Subtle ink press wave inside buttons */
+  /* Press ripple inside buttons and rows */
   .press-wave {
     position: absolute;
     border-radius: 50%;
@@ -161,7 +178,7 @@
   .loading-dot {
     display: inline-block;
     width: 8px; height: 8px; border-radius: 50%;
-    background: var(--coral);
+    background: var(--yellow);
     margin-right: 9px;
     animation: pulseDot 1.1s ease-in-out infinite;
   }
@@ -179,147 +196,213 @@
   }
 
   @media (max-width: 480px) {
-    body { background: var(--paper); }
+    body { background: var(--bg); }
     .studio { padding: 0; gap: 0; }
     .studio-bar { display: none; }
-    .phone { width: 100%; min-height: 100vh; border: none; }
+    .phone { width: 100%; min-height: 100vh; border: none; border-radius: 0; box-shadow: none; }
   }
 
-  /* Top bar */
+  /* App Header (PAUSE 1.2) */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px 16px;
+    padding: 18px 22px 12px;
+    position: relative;
+    z-index: 2;
   }
   .brand-lockup {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     cursor: pointer;
   }
-  .pause-dot {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--coral);
+  .pause-mark {
+    width: 31px;
+    height: 31px;
+    border-radius: 12px;
+    background: var(--yellow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 160ms ease;
+  }
+  .pause-mark.coral { background: var(--coral-mark); }
+  .pause-mark.lg { width: 43px; height: 43px; border-radius: 15px; }
+  .brand-lockup:active .pause-mark { transform: scale(0.92); }
+
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 31px;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .wordmark-lg { font-size: 44px; }
+  .wordmark-mono {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    letter-spacing: 0.2px;
+  }
+
+  .header-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: var(--lilac);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--ink);
+    cursor: pointer;
+    border: none;
+    transition: transform 140ms ease, opacity 140ms ease;
+  }
+  .header-pill.peach { background: var(--peach); }
+  .header-pill:active { transform: scale(0.96); }
+
+  .back-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    height: 44px;
+    padding: 0 16px 0 12px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, background-color 150ms ease;
+  }
+  .back-btn:hover { border-color: var(--input-border); transform: translateX(-2px); }
+  .back-btn:active { transform: translateX(-4px) scale(0.97); background: #FAF9FF; }
+
+  /* Screen body */
+  .body {
+    flex: 1;
+    padding: 6px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Open editorial hero stage with subtle Signal engraving on right */
+  .hero-stage {
+    position: relative;
+    padding: 8px 0 10px;
+  }
+  .signal-engraving {
+    position: absolute;
+    top: -16px;
+    right: -22px;
+    width: 170px;
+    height: 196px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  /* Mono eyebrows */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--indigo);
+  }
+  .eyebrow.danger { color: var(--danger); }
+  .eyebrow.safe { color: var(--safe); }
+
+  /* Editorial serif headlines */
+  .h1 {
+    font-family: var(--serif);
+    font-size: 48px;
+    line-height: 1.04;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.4px;
+    margin-top: 8px;
+  }
+  .h1-md { font-size: 43px; line-height: 1.06; }
+  .h1-sm { font-size: 40px; line-height: 1.08; }
+  .h1.danger { color: var(--danger); }
+  .h1.safe { color: var(--safe); }
+  .h1 i { font-style: italic; }
+
+  .hero-sub {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .hero-sub.strong { font-weight: 600; font-size: 18px; }
+
+  /* Home "Take a breath." split layout */
+  .home-hero-split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .home-hero-title {
+    font-family: var(--serif);
+    font-size: 52px;
+    line-height: 0.98;
+    color: var(--ink);
+    font-weight: 400;
+    letter-spacing: -0.5px;
+  }
+  .home-hero-title i { font-style: italic; }
+
+  /* 37x37 Squircle icon medallions */
+  .icon-medallion {
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+    background: var(--lilac);
+    color: var(--ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .wordmark {
-    font-family: var(--serif);
-    font-size: 21px;
-    color: var(--forest);
-    letter-spacing: -0.2px;
-  }
-  .wordmark-sm {
-    font-family: var(--serif);
-    font-size: 16px;
-    color: var(--forest);
-    cursor: pointer;
-  }
-  .back-btn {
-    background: none;
-    border: none;
-    color: var(--ink);
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 0;
-    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
-  }
-  .back-btn:hover { transform: translateX(-3px); }
-  .back-btn:active { transform: translateX(-5px) scale(0.97); opacity: 0.72; }
-  .eyebrow {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .eyebrow-light { color: rgba(248, 243, 231, 0.72); }
-  .eyebrow-dark { color: rgba(25, 47, 37, 0.72); }
-
-  /* Main scrollable screen body */
-  .body {
-    flex: 1;
-    padding: 4px 24px 20px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Editorial serif headlines */
-  .h1 {
-    font-family: var(--serif);
-    font-size: 40px;
-    line-height: 1.04;
-    font-weight: 400;
-    color: var(--forest);
-    letter-spacing: -0.4px;
-    margin-top: 8px;
-  }
-  .h1-md { font-size: 34px; line-height: 1.08; }
-  .h1 i { font-style: italic; }
-
-  /* Poster blocks (sharp editorial rectangles) */
-  .poster {
-    padding: 22px 22px 20px;
-    width: 100%;
-  }
-  .poster-forest {
-    background: var(--forest);
-    color: var(--paper);
-  }
-  .poster-coral {
-    background: var(--coral);
-    color: var(--forest);
-  }
-  .poster-sage {
-    background: var(--sage);
-    color: var(--forest);
-  }
-  .poster-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-
-  /* Home "Take a breath." hero layout */
-  .hero-split {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin: 22px 0 28px;
-  }
-  .hero-title {
-    font-family: var(--serif);
-    font-size: 40px;
-    line-height: 1.02;
-    color: var(--paper);
-    font-weight: 400;
-  }
-  .hero-title i { font-style: italic; }
-  .hero-foot {
-    font-size: 13.5px;
-    color: rgba(248, 243, 231, 0.86);
-  }
+  .icon-medallion.peach { background: var(--peach); }
+  .icon-medallion.white { background: var(--surface); border: 1px solid var(--border); }
 
   /* Hairline list rows */
-  .list { margin-top: 16px; border-top: 1px solid var(--line); }
+  .list {
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+  }
   .row {
     width: 100%;
     background: none;
     border: none;
-    border-bottom: 1px solid var(--line);
-    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -332,140 +415,197 @@
     overflow: hidden;
     transition: background-color 160ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), padding-left 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .row:hover { background: rgba(25, 47, 37, 0.035); padding-left: 4px; }
-  .row:active { background: rgba(25, 47, 37, 0.075); transform: scale(0.99); }
+  .row:hover { background: rgba(65, 52, 176, 0.04); padding-left: 4px; }
+  .row:active { background: rgba(65, 52, 176, 0.08); transform: scale(0.99); }
   .row:hover .row-arrow, .row:active .row-arrow { transform: translateX(4px); }
   .row-static { cursor: default; }
   .row-static:hover, .row-static:active { background: none; padding-left: 0; transform: none; }
-  .row-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
-  .row-icon { margin-top: 2px; flex-shrink: 0; color: var(--forest); }
-  .row-title { font-size: 15.5px; font-weight: 500; color: var(--forest); line-height: 1.3; }
-  .row-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
-  .row-arrow { font-size: 16px; color: var(--forest); flex-shrink: 0; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .row-status-on { font-size: 13px; font-weight: 600; color: var(--forest); white-space: nowrap; }
-  .row-status-warn { font-size: 13px; font-weight: 600; color: #C95334; white-space: nowrap; }
+  .row-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .row-left.top { align-items: flex-start; }
+  .row-title { font-size: 16.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .row-sub { font-size: 14px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .row-arrow {
+    color: var(--indigo);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .row-arrow.ink { color: var(--ink); }
+  .row-status-on { font-size: 14.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .row-status-warn { font-size: 14.5px; font-weight: 600; color: var(--danger); white-space: nowrap; }
 
-  /* Numbered steps (05 Get help / 09 Protection) */
+  /* Mono numbered steps (01, 02, 03, 04) in deep crimson #842E2C */
   .step-num {
-    font-size: 12px;
-    font-weight: 600;
-    color: #C96548;
-    min-width: 22px;
-    padding-top: 2px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--danger);
+    min-width: 24px;
+    padding-top: 3px;
   }
 
-  /* Form controls (sharp paper boxes) */
+  /* Form controls (PAUSE 1.2 white rounded #A49CF4 bordered cards) */
   .field-label {
-    font-size: 13.5px;
+    font-size: 18px;
     font-weight: 600;
-    color: var(--forest);
-    margin: 22px 0 8px;
+    color: var(--ink);
+    margin: 18px 0 10px;
     display: block;
   }
-  .editorial-input, .editorial-textarea {
+  .field-label-sm { font-size: 15.5px; margin: 16px 0 8px; }
+
+  .message-card {
+    background: var(--surface);
+    border: 1.25px solid var(--input-border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .message-card:focus-within {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px rgba(164, 156, 244, 0.22);
+  }
+  .message-card-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.9px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .editorial-textarea {
     width: 100%;
-    background: #FCF9F2;
-    border: 1px solid var(--line);
+    min-height: 118px;
+    background: transparent;
+    border: none;
     color: var(--ink);
     font-family: var(--sans);
-    font-size: 15px;
+    font-size: 16.5px;
     line-height: 1.48;
-    padding: 14px;
+    resize: vertical;
     outline: none;
-    border-radius: 0;
   }
-  .editorial-textarea { min-height: 148px; resize: vertical; }
-  .editorial-input:focus, .editorial-textarea:focus { border-color: var(--forest); }
+  .editorial-textarea::placeholder { color: #8A86A8; }
+
+  .editorial-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.25px solid var(--input-border);
+    border-radius: 16px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.45;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .editorial-input:focus {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px rgba(164, 156, 244, 0.22);
+  }
 
   .privacy-note {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 9px;
     margin-top: 14px;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.45;
     color: var(--muted);
   }
   .sample-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     margin-top: 10px;
   }
   .text-link {
-    background: none;
-    border: none;
-    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
     color: var(--muted);
     font-family: var(--sans);
     font-size: 12px;
-    padding: 2px 0;
+    font-weight: 500;
+    padding: 5px 9px;
     cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
   }
-  .text-link:hover { color: var(--forest); border-color: var(--forest); }
+  .text-link:hover { color: var(--ink); border-color: var(--input-border); background: #FAF9FF; }
 
-  /* Advice sage callout block */
-  .callout-sage {
-    background: var(--sage);
-    padding: 14px 16px;
+  /* Clean inline advice strip matching PAUSE 1.2 */
+  .callout-inline {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 11px;
     margin-top: 16px;
-    font-size: 13.5px;
-    font-weight: 500;
+    padding: 12px 0 4px;
+    font-size: 16px;
+    font-weight: 600;
     line-height: 1.4;
-    color: var(--forest);
+    color: var(--ink);
   }
+  .callout-inline.muted { font-weight: 400; color: var(--muted); font-size: 15px; }
 
   /* Section heading inside body */
   .sec-title {
-    font-size: 14px;
+    font-size: 18.5px;
     font-weight: 600;
-    color: var(--forest);
-    margin: 20px 0 8px;
+    color: var(--ink);
+    margin: 18px 0 8px;
   }
-  .bullets { list-style: disc; padding-left: 18px; color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .rule { height: 1px; background: var(--border); width: 100%; margin: 8px 0; }
+  .bullets { list-style: disc; padding-left: 20px; color: var(--ink); font-size: 15.5px; line-height: 1.55; margin: 10px 0; }
   .bullets li { margin-bottom: 5px; }
-  .muted-copy { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+  .muted-copy { font-size: 14.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .mono-meta {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 14px;
+  }
 
-  /* Flat full-width editorial CTA buttons */
+  /* PAUSE 1.2 Pill CTA buttons with 38x38 r=13 right arrow medallion */
   .spacer { flex: 1; min-height: 16px; }
   .btn-primary {
     width: 100%;
-    background: var(--forest);
-    color: var(--paper);
-    border: 1px solid var(--forest);
-    padding: 16px 18px;
+    height: 59px;
+    background: var(--navy);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 17px;
+    padding: 0 10px 0 18px;
     font-family: var(--sans);
-    font-size: 15px;
-    font-weight: 500;
+    font-size: 17px;
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    margin-top: 16px;
+    margin-top: 14px;
     position: relative;
     overflow: hidden;
     transition: background-color 160ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
   }
-  .btn-primary > span:last-child, .btn-outline > span:last-child {
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .btn-primary:hover { background: #13251D; }
-  .btn-primary:hover > span:last-child, .btn-outline:hover > span:last-child { transform: translateX(4px); }
+  .btn-primary:hover { background: var(--navy-hover); }
   .btn-primary:active { transform: scale(0.98) translateY(1px); }
-  .btn-primary:disabled { opacity: 0.6; cursor: default; transform: none; }
+  .btn-primary:disabled { opacity: 0.62; cursor: default; transform: none; }
 
   .btn-outline {
     width: 100%;
-    background: transparent;
-    color: var(--forest);
-    border: 1px solid var(--forest);
-    padding: 15px 18px;
+    height: 59px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 0 10px 0 18px;
     font-family: var(--sans);
-    font-size: 15px;
-    font-weight: 500;
+    font-size: 17px;
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -473,57 +613,78 @@
     margin-top: 10px;
     position: relative;
     overflow: hidden;
-    transition: background-color 160ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: border-color 160ms ease, background-color 160ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .btn-outline:hover { background: rgba(25, 47, 37, 0.05); }
-  .btn-outline:active { transform: scale(0.98) translateY(1px); background: rgba(25, 47, 37, 0.1); }
+  .btn-outline:hover { border-color: var(--input-border); background: #FAF9FF; }
+  .btn-outline:active { transform: scale(0.98) translateY(1px); }
+
+  .cta-arrow-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: var(--yellow);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-outline .cta-arrow-badge { background: var(--lilac); }
+  .btn-primary:hover .cta-arrow-badge, .btn-outline:hover .cta-arrow-badge { transform: translateX(3px); }
 
   .footer-link-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 20px;
-    padding-top: 14px;
-    font-size: 13.5px;
+    margin-top: 18px;
+    padding-top: 12px;
+    font-size: 15px;
     color: var(--muted);
   }
   .footer-link-row button {
-    background: none; border: none; color: var(--forest); font-weight: 600;
-    font-family: var(--sans); font-size: 13.5px; cursor: pointer;
+    background: none; border: none; color: var(--ink); font-weight: 600;
+    font-family: var(--sans); font-size: 15px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
   }
 
   /* Collapsible AI transparency drawer */
   details.ai-details {
-    margin-top: 14px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     padding: 10px 0;
     font-size: 12.5px;
     color: var(--muted);
   }
   details.ai-details summary {
     cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
     font-weight: 500;
-    color: var(--forest);
+    color: var(--ink);
     list-style: none;
     display: flex;
     justify-content: space-between;
   }
   .ai-meta { margin-top: 8px; line-height: 1.55; }
   .ai-meta code {
-    background: var(--paper-subtle);
-    padding: 1px 5px;
-    font-size: 11.5px;
-    color: var(--forest);
+    background: var(--lilac);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink);
   }
 
-  /* Bottom 3-tab navigation matching Pause.fig */
+  /* PAUSE 1.2 Solid Deep Indigo Bottom Tab Bar with Luminous Yellow Active Pill */
   .bottom-nav {
-    border-top: 1px solid var(--line);
-    background: var(--paper-subtle);
+    background: var(--navy);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    padding: 10px 12px 14px;
+    padding: 13px 16px 18px;
+    position: relative;
+    z-index: 2;
   }
   .nav-btn {
     background: none;
@@ -531,42 +692,49 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    color: var(--muted);
+    gap: 5px;
+    color: #FFFFFF;
     font-family: var(--sans);
-    font-size: 11.5px;
+    font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    padding: 2px 0;
-    transition: color 180ms ease, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 0;
+    transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .nav-btn:hover { color: var(--forest); }
   .nav-btn:active { transform: scale(0.92); }
-  .nav-btn.active { color: var(--forest); font-weight: 600; }
-  .nav-bar {
-    width: 20px;
-    height: 2px;
-    background: var(--coral);
-    margin-top: 2px;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  .nav-btn.active { font-weight: 700; }
+  .nav-pill {
+    width: 50px;
+    height: 28px;
+    border-radius: 10px;
+    background: transparent;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .nav-btn.active .nav-bar { transform: scaleX(1); }
+  .nav-btn.active .nav-pill {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .nav-btn:hover:not(.active) .nav-pill {
+    background: rgba(255, 255, 255, 0.1);
+  }
 
   .hidden { display: none !important; }
   .inline-check {
-    display: flex; align-items: center; gap: 8px; margin-top: 12px;
-    font-size: 13px; color: var(--muted); cursor: pointer;
+    display: flex; align-items: center; gap: 9px; margin-top: 12px;
+    font-size: 14px; color: var(--muted); cursor: pointer;
   }
-  .inline-check input { accent-color: var(--forest); width: 15px; height: 15px; }
+  .inline-check input { accent-color: var(--navy); width: 16px; height: 16px; }
   .status-banner {
-    margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line);
-    background: var(--paper-subtle); font-size: 13px; color: var(--forest);
+    margin-top: 12px; padding: 11px 14px; border: 1px solid var(--border);
+    border-radius: 14px; background: var(--surface); font-size: 13.5px; color: var(--ink);
   }
   .sub-panel {
     padding: 12px 0 16px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
   }
 </style>
 </head>
@@ -591,7 +759,7 @@
     </div>
   </div>
 
-  <!-- 390px Pause. Mobile App -->
+  <!-- 390px Pause 1.2 Mobile App -->
   <div class="phone" id="app"></div>
 </div>
 
@@ -599,44 +767,64 @@
 <input type="file" id="hiddenAudioInput" accept="audio/*" class="hidden" onchange="handleMediaUpload(this, true)" />
 
 <script>
-// Exact SVG icon set (thin hairline stroke, zero emojis)
+// PAUSE 1.2 vector icon set + Signal engraving generator
+function signalEngraving(stroke = '#B8AEF1', opacity = 0.40) {
+  return `<svg class="signal-engraving" viewBox="0 0 180 200" fill="none" aria-hidden="true" style="opacity:${opacity}">
+    <circle cx="152" cy="96" r="24" stroke="${stroke}" stroke-width="1"/>
+    <circle cx="152" cy="96" r="39" stroke="${stroke}" stroke-width="1"/>
+    <circle cx="152" cy="96" r="54" stroke="${stroke}" stroke-width="1"/>
+    <circle cx="152" cy="96" r="69" stroke="${stroke}" stroke-width="1"/>
+    <circle cx="152" cy="96" r="84" stroke="${stroke}" stroke-width="1"/>
+    <circle cx="152" cy="96" r="99" stroke="${stroke}" stroke-width="1"/>
+    <circle cx="152" cy="96" r="4" fill="${stroke}"/>
+  </svg>`;
+}
+
 const ICON = {
-  pauseDot: `<span class="pause-dot"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.3" height="8" fill="#192F25"/><rect x="6.2" y="1" width="2.3" height="8" fill="#192F25"/></svg></span>`,
-  heroSeal: `<svg class="hero-seal-svg" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
-    <circle cx="48" cy="48" r="45" fill="none" stroke="#F8F3E7" stroke-opacity="0.22" stroke-width="1"/>
-    <circle class="seal-dash" cx="48" cy="48" r="39" fill="none" stroke="#FF7F5C" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 3"/>
+  pauseMark: (cls = '') => `<span class="pause-mark ${cls}"><svg width="${cls.includes('lg') ? 16 : 12}" height="${cls.includes('lg') ? 18 : 14}" viewBox="0 0 12 14"><rect x="1.5" y="1" width="3" height="12" rx="1" fill="#171640"/><rect x="7.5" y="1" width="3" height="12" rx="1" fill="#171640"/></svg></span>`,
+  heroSeal: `<svg class="hero-seal-svg" width="128" height="128" viewBox="0 0 142 142" aria-hidden="true" style="flex-shrink:0">
+    <circle cx="71" cy="71" r="69" fill="none" stroke="#8577EA" stroke-width="1"/>
+    <circle class="seal-orbit" cx="71" cy="71" r="61" fill="none" stroke="#A49CF4" stroke-width="1.2" stroke-dasharray="2.5 5"/>
     <g class="seal-core">
-      <circle cx="48" cy="48" r="31" fill="#FF7F5C"/>
-      <rect x="39" y="34" width="6" height="28" fill="#192F25"/>
-      <rect x="51" y="34" width="6" height="28" fill="#192F25"/>
+      <circle cx="71" cy="71" r="52" fill="#F5F887"/>
+      <circle cx="71" cy="71" r="45" fill="none" stroke="#8577EA" stroke-width="1"/>
+      <rect x="57" y="48" width="9.5" height="46" rx="2.5" fill="#211E5B"/>
+      <rect x="75.5" y="48" width="9.5" height="46" rx="2.5" fill="#211E5B"/>
     </g>
   </svg>`,
-  msg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>`,
-  phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.7 21 3 14.3 3 6a2 2 0 0 1 2-2z"/></svg>`,
-  link: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg>`,
-  photo: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>`,
-  mic: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>`,
-  lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
-  warn: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>`,
-  warnSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C95334" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17.2" r="0.8" fill="#C95334"/></svg>`,
-  check: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 12 10 18 20 6"/></svg>`,
-  speaker: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>`,
-  home: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`,
-  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>`,
-  help: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3.5"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>`,
+  arrowRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`,
+  arrowLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/></svg>`,
+  msg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>`,
+  phone: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.7 21 3 14.3 3 6a2 2 0 0 1 2-2z"/></svg>`,
+  link: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg>`,
+  photo: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>`,
+  mic: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>`,
+  lock: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  warn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>`,
+  warnSm: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#842E2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17.2" r="0.8" fill="#842E2C"/></svg>`,
+  check: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>`,
+  speaker: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>`,
+  home: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`,
+  search: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>`,
+  help: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3.5"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>`,
 };
+
+function ctaArrowBadge() {
+  return `<span class="cta-arrow-badge">${ICON.arrowRight}</span>`;
+}
 
 // Trilingual copy (English default for Infomatrix; instant switch to Russian & Kazakh)
 const I18N = {
   en: {
     scamSafety: 'SCAM SAFETY', liveCallGuard: 'LIVE CALL GUARD',
-    home: 'Home', check: 'Check', help: 'Help', backHome: '← Home', backMsg: '← Message',
+    home: 'Home', check: 'Check', help: 'Help', backHome: 'Home', backMsg: 'Message',
     momentBefore: 'THE MOMENT BEFORE', takeBreathHtml: 'Take a<br/><i>breath.</i>', checkBeforeAct: 'Check before you act.',
     checkMsg: 'Check a message', checkMsgSub: 'AI checks SMS, WhatsApp and Telegram.',
     checkCall: 'Check a call', checkCallSub: 'Spot phone scams and live call warnings.',
     checkOther: 'Check a link, photo or voice', checkOtherSub: 'Fake Kaspi/eGov links, screenshots, audio.',
-    alreadyShared: 'Already shared something?', getHelp: 'Get help →',
+    alreadyShared: 'Already shared something?', getHelp: 'Get help',
     aiMsgCheck: 'AI MESSAGE CHECK', checkMsgTitle: 'Check a<br/>message.', pasteLabel: 'Paste a text or message',
+    msgTag: 'MESSAGE',
     msgPlaceholder: 'Paste a suspicious SMS, WhatsApp or Telegram message…',
     privacyNote: 'Personal details, card numbers and SMS codes are hidden before AI analysis.',
     deepCheck: 'Deep AI check', checkWithAi: 'Check with AI', checking: 'Checking…',
@@ -663,12 +851,12 @@ const I18N = {
     checkLinkRow: 'Check a website link', checkLinkSub: 'Spot fake Kaspi, Halyk or eGov sites',
     checkShotRow: 'Check a screenshot', checkShotSub: 'Photos of WhatsApp, Telegram or SMS',
     checkVoiceRow: 'Check a voice note', checkVoiceSub: 'Audio messages or call recordings',
-    uploadFile: 'Check link',
+    uploadFile: 'Upload file', checkLinkBtn: 'Check link',
     stopLiveCall: 'STOP · LIVE CALL', hangUpDontTransfer: "Hang up.<br/>Don't transfer.",
     unusualActivity: 'Unusual activity during an unknown call.',
     whySteppedIn: 'Why Pause stepped in', callFamilyAdvice: 'Call a family member you trust before acting.',
     callFamilyNow: 'Call family now', knowCaller: 'I know this caller',
-    protection: 'PROTECTION', alwaysOnGuard: 'Always on<br/>guard.',
+    protection: 'PROTECTION', alwaysOnGuard: 'Always on guard.',
     g1: 'Messages (SMS, WhatsApp, Telegram)', g2: 'Banking apps during calls', g3: 'Full-screen stop alerts', g4: 'Family contact',
     on: 'On', off: 'Off', langLabel: 'Language', readAloudSetting: 'Read results aloud',
     welcomeEyebrow: 'SCAM SAFETY FOR KAZAKHSTAN', welcomeTitle: 'Take a breath.<br/>Before you act.',
@@ -676,13 +864,14 @@ const I18N = {
   },
   ru: {
     scamSafety: 'ЗАЩИТА ОТ МОШЕННИКОВ', liveCallGuard: 'ЗАЩИТА ЗВОНКА',
-    home: 'Главная', check: 'Проверка', help: 'Помощь', backHome: '← Главная', backMsg: '← Назад',
+    home: 'Главная', check: 'Проверка', help: 'Помощь', backHome: 'Главная', backMsg: 'Назад',
     momentBefore: 'ПАУЗА ПЕРЕД ШАГОМ', takeBreathHtml: 'Сделайте<br/><i>паузу.</i>', checkBeforeAct: 'Проверьте, прежде чем действовать.',
     checkMsg: 'Проверить сообщение', checkMsgSub: 'ИИ проверит SMS, WhatsApp и Telegram.',
     checkCall: 'Проверить звонок', checkCallSub: 'Признаки обмана и защита во время звонка.',
     checkOther: 'Ссылка, скриншот или голос', checkOtherSub: 'Поддельные сайты Kaspi/eGov, фото и аудио.',
-    alreadyShared: 'Уже успели ответить?', getHelp: 'Помощь →',
+    alreadyShared: 'Уже успели ответить?', getHelp: 'Помощь',
     aiMsgCheck: 'ПРОВЕРКА СООБЩЕНИЯ', checkMsgTitle: 'Проверьте<br/>сообщение.', pasteLabel: 'Вставьте текст сообщения',
+    msgTag: 'СООБЩЕНИЕ',
     msgPlaceholder: 'Вставьте подозрительное SMS или сообщение из WhatsApp…',
     privacyNote: 'Номера карт, ИИН, телефоны и SMS-коды скрываются до отправки в ИИ.',
     deepCheck: 'Глубокая проверка ИИ', checkWithAi: 'Проверить с ИИ', checking: 'Проверяем…',
@@ -709,12 +898,12 @@ const I18N = {
     checkLinkRow: 'Проверить ссылку', checkLinkSub: 'Поддельные сайты Kaspi, Halyk и eGov',
     checkShotRow: 'Проверить скриншот', checkShotSub: 'Фото чата WhatsApp, Telegram или SMS',
     checkVoiceRow: 'Проверить голосовое', checkVoiceSub: 'Голосовые сообщения или запись звонка',
-    uploadFile: 'Проверить ссылку',
+    uploadFile: 'Загрузить файл', checkLinkBtn: 'Проверить ссылку',
     stopLiveCall: 'СТОП · ЗВОНОК', hangUpDontTransfer: 'Положите трубку.<br/>Не переводите.',
     unusualActivity: 'Опасные действия во время незнакомого звонка.',
     whySteppedIn: 'Почему сработала защита', callFamilyAdvice: 'Сначала позвоните близкому человеку.',
     callFamilyNow: 'Позвонить родным сейчас', knowCaller: 'Я знаю этого человека',
-    protection: 'ЗАЩИТА', alwaysOnGuard: 'Всегда<br/>на страже.',
+    protection: 'ЗАЩИТА', alwaysOnGuard: 'Всегда на страже.',
     g1: 'Сообщения (SMS, WhatsApp, Telegram)', g2: 'Банки во время звонка', g3: 'Экран СТОП поверх приложений', g4: 'Контакт родных',
     on: 'Вкл', off: 'Выкл', langLabel: 'Язык', readAloudSetting: 'Озвучивать ответы вслух',
     welcomeEyebrow: 'ЗАЩИТА ОТ МОШЕННИКОВ · КАЗАХСТАН', welcomeTitle: 'Сделайте паузу.<br/>Прежде чем действовать.',
@@ -722,13 +911,14 @@ const I18N = {
   },
   kk: {
     scamSafety: 'АЛАЯҚТЫҚТАН ҚОРҒАУ', liveCallGuard: 'ҚОҢЫРАУ ҚОРҒАНЫСЫ',
-    home: 'Басты', check: 'Тексеру', help: 'Көмек', backHome: '← Басты', backMsg: '← Артқа',
+    home: 'Басты', check: 'Тексеру', help: 'Көмек', backHome: 'Басты', backMsg: 'Артқа',
     momentBefore: 'ҚАДАМ АЛДЫНДАҒЫ ҮЗІЛІС', takeBreathHtml: 'Сәл<br/><i>тоқтаңыз.</i>', checkBeforeAct: 'Әрекет етпес бұрын тексеріңіз.',
     checkMsg: 'Хабарламаны тексеру', checkMsgSub: 'ЖИ SMS, WhatsApp және Telegram-ды тексереді.',
     checkCall: 'Қоңырауды тексеру', checkCallSub: 'Телефон алаяқтығының белгілері мен қорғаныс.',
     checkOther: 'Сілтеме, скриншот немесе дауыс', checkOtherSub: 'Жалған Kaspi/eGov сайты, сурет және аудио.',
-    alreadyShared: 'Деректерді айтып қойдыңыз ба?', getHelp: 'Көмек →',
+    alreadyShared: 'Деректерді айтып қойдыңыз ба?', getHelp: 'Көмек',
     aiMsgCheck: 'ХАБАРЛАМАНЫ ТЕКСЕРУ', checkMsgTitle: 'Хабарламаны<br/>тексеріңіз.', pasteLabel: 'Мәтінді осында қойыңыз',
+    msgTag: 'ХАБАРЛАМА',
     msgPlaceholder: 'Күдікті SMS немесе WhatsApp хабарламасын қойыңыз…',
     privacyNote: 'Карта нөмірі, ЖСН және SMS кодтар ЖИ-ге жіберілмес бұрын жасырылады.',
     deepCheck: 'Терең ЖИ тексеруі', checkWithAi: 'ЖИ арқылы тексеру', checking: 'Тексерілуде…',
@@ -755,12 +945,12 @@ const I18N = {
     checkLinkRow: 'Сілтемені тексеру', checkLinkSub: 'Жалған Kaspi, Halyk немесе eGov сайттары',
     checkShotRow: 'Скриншотты тексеру', checkShotSub: 'WhatsApp, Telegram немесе SMS суреттері',
     checkVoiceRow: 'Дауыстық хабарлама', checkVoiceSub: 'Аудио немесе қоңырау жазбасы',
-    uploadFile: 'Сілтемені тексеру',
+    uploadFile: 'Файл жүктеу', checkLinkBtn: 'Сілтемені тексеру',
     stopLiveCall: 'ТОҚТА · ҚОҢЫРАУ', hangUpDontTransfer: 'Тұтқаны қойыңыз.<br/>Аудармаңыз.',
     unusualActivity: 'Бейтаныс қоңырау кезіндегі қауіпті әрекет.',
     whySteppedIn: 'Қорғаныс неліктен қосылды', callFamilyAdvice: 'Алдымен сенімді туысыңызға хабарласыңыз.',
     callFamilyNow: 'Туысыма қоңырау шалу', knowCaller: 'Мен бұл адамды танимын',
-    protection: 'ҚОРҒАНЫС', alwaysOnGuard: 'Әрдайым<br/>қорғаныста.',
+    protection: 'ҚОРҒАНЫС', alwaysOnGuard: 'Әрдайым қорғаныста.',
     g1: 'Хабарламалар (SMS, WhatsApp, Telegram)', g2: 'Қоңырау кезіндегі банктер', g3: 'Толық экранды СТОП ескертуі', g4: 'Жақын туыс',
     on: 'Қосулы', off: 'Өшірулі', langLabel: 'Тіл', readAloudSetting: 'Нәтижені дауыстап оқу',
     welcomeEyebrow: 'ҚАЗАҚСТАН ҮШІН ҚОРҒАНЫС', welcomeTitle: 'Сәл тоқтаңыз.<br/>Әрекет алдында.',
@@ -811,13 +1001,13 @@ function bottomNav(active) {
   return `
     <nav class="bottom-nav">
       <button class="nav-btn ${active === 'home' ? 'active' : ''}" onclick="go('home')">
-        ${ICON.home}<span>${tr.home}</span><span class="nav-bar"></span>
+        <span class="nav-pill">${ICON.home}</span><span>${tr.home}</span>
       </button>
       <button class="nav-btn ${active === 'check' ? 'active' : ''}" onclick="go('message')">
-        ${ICON.search}<span>${tr.check}</span><span class="nav-bar"></span>
+        <span class="nav-pill">${ICON.search}</span><span>${tr.check}</span>
       </button>
       <button class="nav-btn ${active === 'help' ? 'active' : ''}" onclick="go('help')">
-        ${ICON.help}<span>${tr.help}</span><span class="nav-bar"></span>
+        <span class="nav-pill">${ICON.help}</span><span>${tr.help}</span>
       </button>
     </nav>`;
 }
@@ -825,8 +1015,8 @@ function bottomNav(active) {
 function innerTopbar(backScreen, backLabel) {
   return `
     <header class="topbar">
-      <button class="back-btn" onclick="go('${backScreen}')">${backLabel}</button>
-      <span class="wordmark-sm" onclick="go('home')">Pause</span>
+      <button class="back-btn" onclick="go('${backScreen}')">${ICON.arrowLeft}<span>${backLabel}</span></button>
+      <span class="wordmark-mono" onclick="go('home')">Pause</span>
     </header>`;
 }
 
@@ -858,117 +1048,138 @@ function _renderInner() {
   const tr = t();
   const el = document.getElementById('app');
 
+  // 10 · Welcome & language
   if (state.screen === 'welcome') {
     el.innerHTML = `
-      <div class="body" style="padding-top:44px">
-        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:26px">
-          ${ICON.pauseDot}<span class="wordmark" style="font-size:26px">Pause.</span>
+      <div class="body" style="padding-top:34px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:26px">
+          ${ICON.pauseMark('lg')}<span class="wordmark wordmark-lg">Pause.</span>
         </div>
-        <div class="poster poster-forest">
-          <div class="eyebrow eyebrow-light" style="margin-bottom:16px">${tr.welcomeEyebrow}</div>
-          <div class="hero-title" style="font-size:36px;line-height:1.08">${tr.welcomeTitle}</div>
+
+        <div class="hero-stage">
+          ${signalEngraving('#7567DC', 0.36)}
+          <div class="hero-content">
+            <div class="eyebrow">${tr.welcomeEyebrow}</div>
+            <h1 class="h1 h1-md">${tr.welcomeTitle}</h1>
+          </div>
         </div>
-        <div class="sec-title" style="margin-top:28px">${tr.chooseLang}</div>
+
+        <div class="sec-title" style="margin-top:26px">${tr.chooseLang}</div>
         <div class="list" style="margin-top:6px">
           <button class="row" onclick="setLang('kk')">
             <span class="row-title">Қазақша</span>
-            <span class="${state.lang === 'kk' ? 'row-status-on' : 'row-arrow'}">${state.lang === 'kk' ? '✓' : '→'}</span>
+            <span class="row-arrow ink">${state.lang === 'kk' ? ICON.check : ICON.arrowRight}</span>
           </button>
           <button class="row" onclick="setLang('ru')">
             <span class="row-title">Русский</span>
-            <span class="${state.lang === 'ru' ? 'row-status-on' : 'row-arrow'}">${state.lang === 'ru' ? '✓' : '→'}</span>
+            <span class="row-arrow ink">${state.lang === 'ru' ? ICON.check : ICON.arrowRight}</span>
           </button>
           <button class="row" onclick="setLang('en')">
             <span class="row-title">English</span>
-            <span class="${state.lang === 'en' ? 'row-status-on' : 'row-arrow'}">${state.lang === 'en' ? '✓' : '→'}</span>
+            <span class="row-arrow ink">${state.lang === 'en' ? ICON.check : ICON.arrowRight}</span>
           </button>
         </div>
+
         <div class="spacer"></div>
         <button class="btn-primary" onclick="go('home')">
-          <span>${tr.startProtection}</span><span>→</span>
+          <span>${tr.startProtection}</span>${ctaArrowBadge()}
         </button>
       </div>`;
     return;
   }
 
+  // 01 · Home
   if (state.screen === 'home') {
     el.innerHTML = `
       <header class="topbar">
         <div class="brand-lockup" onclick="go('welcome')">
-          ${ICON.pauseDot}<span class="wordmark">Pause.</span>
+          ${ICON.pauseMark()}<span class="wordmark">Pause.</span>
         </div>
-        <span class="eyebrow" style="cursor:pointer" onclick="go('guard')">${tr.scamSafety}</span>
+        <button class="header-pill" onclick="go('guard')">${tr.scamSafety}</button>
       </header>
       <div class="body">
-        <div class="poster poster-forest">
-          <div class="eyebrow eyebrow-light">${tr.momentBefore}</div>
-          <div class="hero-split">
-            <div class="hero-title">${tr.takeBreathHtml}</div>
-            ${ICON.heroSeal}
+        <div class="hero-stage">
+          ${signalEngraving('#7567DC', 0.23)}
+          <div class="hero-content">
+            <div class="eyebrow">${tr.momentBefore}</div>
+            <div class="home-hero-split">
+              <div class="home-hero-title">${tr.takeBreathHtml}</div>
+              ${ICON.heroSeal}
+            </div>
+            <div class="hero-sub">${tr.checkBeforeAct}</div>
           </div>
-          <div class="hero-foot">${tr.checkBeforeAct}</div>
         </div>
 
-        <div class="list" style="margin-top:20px">
+        <div class="list" style="margin-top:18px">
           <button class="row" onclick="go('message')">
             <div class="row-left">
-              <span class="row-icon">${ICON.msg}</span>
+              <span class="icon-medallion">${ICON.msg}</span>
               <div>
                 <div class="row-title">${tr.checkMsg}</div>
                 <div class="row-sub">${tr.checkMsgSub}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
           <button class="row" onclick="go('call')">
             <div class="row-left">
-              <span class="row-icon">${ICON.phone}</span>
+              <span class="icon-medallion">${ICON.phone}</span>
               <div>
                 <div class="row-title">${tr.checkCall}</div>
                 <div class="row-sub">${tr.checkCallSub}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
           <button class="row" onclick="go('other')">
             <div class="row-left">
-              <span class="row-icon">${ICON.link}</span>
+              <span class="icon-medallion">${ICON.link}</span>
               <div>
                 <div class="row-title">${tr.checkOther}</div>
                 <div class="row-sub">${tr.checkOtherSub}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
         </div>
 
         <div class="spacer"></div>
         <div class="footer-link-row">
           <span>${tr.alreadyShared}</span>
-          <button onclick="go('help')">${tr.getHelp}</button>
+          <button onclick="go('help')"><span>${tr.getHelp}</span>${ICON.arrowRight}</button>
         </div>
       </div>
       ${bottomNav('home')}`;
     return;
   }
 
+  // 02 · Check a message
   if (state.screen === 'message') {
     el.innerHTML = `
       ${innerTopbar('home', tr.backHome)}
       <div class="body">
-        <div class="eyebrow">${tr.aiMsgCheck}</div>
-        <h1 class="h1">${tr.checkMsgTitle}</h1>
+        <div class="hero-stage">
+          ${signalEngraving('#B8AEF1', 0.40)}
+          <div class="hero-content">
+            <div class="eyebrow">${tr.aiMsgCheck}</div>
+            <h1 class="h1">${tr.checkMsgTitle}</h1>
+          </div>
+        </div>
+
         <label class="field-label" for="msgArea">${tr.pasteLabel}</label>
-        <textarea id="msgArea" class="editorial-textarea" placeholder="${tr.msgPlaceholder}">${escapeHtml(state.msgText)}</textarea>
+        <div class="message-card">
+          <span class="message-card-tag">${tr.msgTag}</span>
+          <textarea id="msgArea" class="editorial-textarea" placeholder="${tr.msgPlaceholder}">${escapeHtml(state.msgText)}</textarea>
+        </div>
 
         <div class="sample-links">
-          <button class="text-link" onclick="fillSample('scam_mix')">Sample: Fake Kaspi (KK/RU)</button>
-          <button class="text-link" onclick="fillSample('scam_kk')">Sample: Relative in trouble (KK)</button>
-          <button class="text-link" onclick="fillSample('safe_otp')">Sample: Real Kaspi OTP</button>
+          <button class="text-link" onclick="fillSample('scam_mix')">Fake Kaspi (KK/RU)</button>
+          <button class="text-link" onclick="fillSample('scam_kk')">Relative in trouble (KK)</button>
+          <button class="text-link" onclick="fillSample('safe_otp')">Real Kaspi OTP</button>
         </div>
 
         <div class="privacy-note">
-          <span style="margin-top:1px;flex-shrink:0">${ICON.lock}</span>
+          <span style="margin-top:2px;flex-shrink:0;color:var(--ink)">${ICON.lock}</span>
           <span>${tr.privacyNote}</span>
         </div>
 
@@ -980,7 +1191,7 @@ function _renderInner() {
         ${state.error ? `<div class="status-banner">${escapeHtml(state.error)}</div>` : ''}
         <div class="spacer"></div>
         <button class="btn-primary" ${state.loading ? 'disabled' : ''} onclick="submitMessage()">
-          <span>${state.loading ? `<span class="loading-dot"></span>${tr.checking}` : tr.checkWithAi}</span><span>→</span>
+          <span>${state.loading ? `<span class="loading-dot"></span>${tr.checking}` : tr.checkWithAi}</span>${ctaArrowBadge()}
         </button>
       </div>
       ${bottomNav('check')}`;
@@ -988,6 +1199,7 @@ function _renderInner() {
     return;
   }
 
+  // 03 · Scam / Caution Result  &  06 · Safe Result
   if (state.screen === 'result') {
     const v = state.verdict;
     if (!v) { go('message'); return; }
@@ -1002,31 +1214,36 @@ function _renderInner() {
       el.innerHTML = `
         ${innerTopbar('message', tr.backMsg)}
         <div class="body">
-          <div class="poster poster-sage">
-            <div class="poster-head">
-              <span class="eyebrow eyebrow-dark">${tr.aiResult} · ${pct}%</span>
-              <span>${ICON.check}</span>
+          <div class="hero-stage">
+            ${signalEngraving('#94C9AF', 0.42)}
+            <div class="hero-content">
+              <div class="hero-head-row">
+                <span class="eyebrow safe">${tr.aiResult} · ${pct}%</span>
+                <span class="icon-medallion white">${ICON.check}</span>
+              </div>
+              <h1 class="h1 safe" style="margin-top:0">${tr.looksSafe}</h1>
+              <div class="hero-sub strong">${tr.noScamSigns}</div>
             </div>
-            <h1 class="h1 h1-md" style="margin-top:0">${tr.looksSafe}</h1>
-            <div style="margin-top:8px;font-size:14.5px;color:var(--forest)">${tr.noScamSigns}</div>
           </div>
 
           <div class="sec-title">${tr.whatAiChecked}</div>
+          <div class="rule"></div>
           <ul class="bullets">
             <li>${escapeHtml(primaryExp)}</li>
             <li>${escapeHtml(altExp)}</li>
           </ul>
+          <div class="rule"></div>
           <p class="muted-copy">${tr.stillNeverCode}</p>
 
           <div class="list">
             <button class="row" onclick="speakCurrentVerdict()">
               <span class="row-left">${ICON.speaker}<span class="row-title">${tr.readAloud}</span></span>
-              <span class="row-arrow">→</span>
+              <span class="row-arrow">${ICON.arrowRight}</span>
             </button>
           </div>
 
           <details class="ai-details">
-            <summary><span>${tierName} · 1.2 ms</span><span>+</span></summary>
+            <summary><span>${tierName}</span><span>+</span></summary>
             <div class="ai-meta">
               Signals: ${sigHtml}<br/>
               ${v.redacted_preview ? `PII check: <code>${escapeHtml(v.redacted_preview)}</code><br/>` : ''}
@@ -1035,9 +1252,10 @@ function _renderInner() {
           </details>
 
           <div class="spacer"></div>
-          <button class="text-link" style="align-self:flex-start" onclick="sendFeedback()">${tr.reportWrong}</button>
+          <div class="mono-meta">Checked locally · Personal data hidden</div>
+          <button class="text-link" style="align-self:flex-start;margin-top:8px" onclick="sendFeedback()">${tr.reportWrong}</button>
           <button class="btn-primary" onclick="go('message')">
-            <span>${tr.checkAnother}</span><span>→</span>
+            <span>${tr.checkAnother}</span>${ctaArrowBadge()}
           </button>
         </div>
         ${bottomNav('check')}`;
@@ -1048,29 +1266,34 @@ function _renderInner() {
       el.innerHTML = `
         ${innerTopbar('message', tr.backMsg)}
         <div class="body">
-          <div class="poster poster-coral">
-            <div class="poster-head">
-              <span class="eyebrow eyebrow-dark">${tr.aiResult} · ${pct}%</span>
-              <span>${ICON.warn}</span>
+          <div class="hero-stage">
+            ${signalEngraving('#EA8B79', 0.42)}
+            <div class="hero-content">
+              <div class="hero-head-row">
+                <span class="eyebrow danger">${tr.aiResult} · ${pct}%</span>
+                <span class="icon-medallion peach">${ICON.warn}</span>
+              </div>
+              <h1 class="h1 danger" style="margin-top:0">${isHigh ? tr.possibleScam : tr.beCareful}</h1>
+              <div class="hero-sub strong">${isHigh ? tr.dontClick : tr.slowDown}</div>
             </div>
-            <h1 class="h1 h1-md" style="margin-top:0">${isHigh ? tr.possibleScam : tr.beCareful}</h1>
-            <div style="margin-top:8px;font-size:14.5px;font-weight:500">${isHigh ? tr.dontClick : tr.slowDown}</div>
           </div>
 
           <div class="sec-title">${tr.whatAiNoticed}</div>
+          <div class="rule"></div>
           <ul class="bullets">${bullets}</ul>
-          <p class="muted-copy" style="color:var(--forest);font-weight:500">${escapeHtml(primaryExp)}</p>
+          <div class="rule"></div>
+          <p class="muted-copy" style="color:var(--ink);font-weight:500">${escapeHtml(primaryExp)}</p>
           <p class="muted-copy">${escapeHtml(altExp)}</p>
 
-          <div class="callout-sage">
-            <span style="margin-top:1px;flex-shrink:0">${ICON.phone}</span>
+          <div class="callout-inline">
+            <span style="margin-top:2px;flex-shrink:0">${ICON.phone}</span>
             <span>${tr.callTrusted}</span>
           </div>
 
           <div class="list">
             <button class="row" onclick="speakCurrentVerdict()">
               <span class="row-left">${ICON.speaker}<span class="row-title">${tr.readAloud}</span></span>
-              <span class="row-arrow">→</span>
+              <span class="row-arrow">${ICON.arrowRight}</span>
             </button>
           </div>
 
@@ -1086,7 +1309,7 @@ function _renderInner() {
           <div class="spacer"></div>
           <button class="text-link" style="align-self:flex-start" onclick="sendFeedback()">${tr.reportWrong}</button>
           <button class="btn-primary" onclick="go('help')">
-            <span>${tr.alreadyResponded}</span><span>→</span>
+            <span>${tr.alreadyResponded}</span>${ctaArrowBadge()}
           </button>
         </div>
         ${bottomNav('check')}`;
@@ -1094,23 +1317,29 @@ function _renderInner() {
     return;
   }
 
+  // 07 · Check link, photo or voice
   if (state.screen === 'other') {
     el.innerHTML = `
       ${innerTopbar('home', tr.backHome)}
       <div class="body">
-        <div class="eyebrow">${tr.otherChecks}</div>
-        <h1 class="h1 h1-md">${tr.otherTitle}</h1>
+        <div class="hero-stage">
+          ${signalEngraving('#B8AEF1', 0.40)}
+          <div class="hero-content">
+            <div class="eyebrow">${tr.otherChecks}</div>
+            <h1 class="h1 h1-md">${tr.otherTitle}</h1>
+          </div>
+        </div>
 
-        <div class="list" style="margin-top:20px">
+        <div class="list" style="margin-top:16px">
           <button class="row" onclick="state.showUrlInput=!state.showUrlInput; render();">
             <div class="row-left">
-              <span class="row-icon">${ICON.link}</span>
+              <span class="icon-medallion">${ICON.link}</span>
               <div>
                 <div class="row-title">${tr.checkLinkRow}</div>
                 <div class="row-sub">${tr.checkLinkSub}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
 
           ${state.showUrlInput ? `
@@ -1122,43 +1351,43 @@ function _renderInner() {
                 <button class="text-link" onclick="setUrl('https://kaspi.kz/shop')">kaspi.kz (real)</button>
               </div>
               <button class="btn-primary" style="margin-top:12px" onclick="submitUrl()">
-                <span>${tr.uploadFile}</span><span>→</span>
+                <span>${tr.checkLinkBtn}</span>${ctaArrowBadge()}
               </button>
             </div>` : ''}
 
           <button class="row" onclick="document.getElementById('hiddenImageInput').click()">
             <div class="row-left">
-              <span class="row-icon">${ICON.photo}</span>
+              <span class="icon-medallion">${ICON.photo}</span>
               <div>
                 <div class="row-title">${tr.checkShotRow}</div>
                 <div class="row-sub">${tr.checkShotSub}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
 
           <button class="row" onclick="document.getElementById('hiddenAudioInput').click()">
             <div class="row-left">
-              <span class="row-icon">${ICON.mic}</span>
+              <span class="icon-medallion">${ICON.mic}</span>
               <div>
                 <div class="row-title">${tr.checkVoiceRow}</div>
                 <div class="row-sub">${tr.checkVoiceSub}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
         </div>
 
         <div class="privacy-note">
-          <span style="margin-top:1px;flex-shrink:0">${ICON.lock}</span>
+          <span style="margin-top:2px;flex-shrink:0;color:var(--ink)">${ICON.lock}</span>
           <span>${tr.privacyNote}</span>
         </div>
 
         ${state.loading ? `<div class="status-banner">${tr.checking}</div>` : ''}
         ${state.error ? `<div class="status-banner">${escapeHtml(state.error)}</div>` : ''}
         <div class="spacer"></div>
-        <button class="btn-outline" onclick="go('message')">
-          <span>${tr.checkMsg}</span><span>→</span>
+        <button class="btn-primary" onclick="document.getElementById('hiddenImageInput').click()">
+          <span>${tr.uploadFile}</span>${ctaArrowBadge()}
         </button>
       </div>
       ${bottomNav('check')}`;
@@ -1167,46 +1396,50 @@ function _renderInner() {
     return;
   }
 
+  // 04 · Check a call
   if (state.screen === 'call') {
     const flagsHtml = tr.flags.map(f => `
-      <div class="row row-static" style="padding:12px 0">
-        <div class="row-left" style="align-items:center">
+      <div class="row row-static" style="padding:11px 0">
+        <div class="row-left">
           ${ICON.warnSm}
-          <span style="font-size:14.5px;color:var(--forest)">${f}</span>
+          <span style="font-size:15.5px;color:var(--ink)">${f}</span>
         </div>
       </div>`).join('');
     el.innerHTML = `
       ${innerTopbar('home', tr.backHome)}
       <div class="body">
-        <div class="poster poster-sage">
-          <div class="poster-head">
-            <span class="eyebrow eyebrow-dark">${tr.callCheck}</span>
-            <span>${ICON.phone}</span>
+        <div class="hero-stage">
+          ${signalEngraving('#B8AEF1', 0.40)}
+          <div class="hero-content">
+            <div class="hero-head-row">
+              <span class="eyebrow">${tr.callCheck}</span>
+              <span class="icon-medallion white">${ICON.phone}</span>
+            </div>
+            <h1 class="h1" style="margin-top:0">${tr.hangUpCallBack}</h1>
+            <div class="hero-sub">${tr.useKnownNum}</div>
           </div>
-          <h1 class="h1 h1-md" style="margin-top:0">${tr.hangUpCallBack}</h1>
-          <div style="margin-top:10px;font-size:14px;line-height:1.45;color:var(--forest)">${tr.useKnownNum}</div>
         </div>
 
         <div class="sec-title">${tr.redFlags}</div>
         <div class="list" style="margin-top:4px">${flagsHtml}</div>
 
-        <label class="field-label" for="phoneBox">${state.lang === 'kk' ? 'Нөмірді тексеру' : (state.lang === 'ru' ? 'Проверить номер телефона' : 'Check a phone number')}</label>
+        <label class="field-label field-label-sm" for="phoneBox">${state.lang === 'kk' ? 'Нөмірді тексеру' : (state.lang === 'ru' ? 'Проверить номер телефона' : 'Check a phone number')}</label>
         <input id="phoneBox" class="editorial-input" value="${escapeHtml(state.phoneText)}" placeholder="+7 708 555 12 34 · 9999 · +44..." />
         <div class="sample-links">
-          <button class="text-link" onclick="setPhone('+7 708 555 12 34')">Sample: Reported scam</button>
-          <button class="text-link" onclick="setPhone('+44 7700 900123')">Sample: Foreign caller</button>
-          <button class="text-link" onclick="setPhone('9999')">Sample: 9999 (Kaspi)</button>
+          <button class="text-link" onclick="setPhone('+7 708 555 12 34')">Reported scam</button>
+          <button class="text-link" onclick="setPhone('+44 7700 900123')">Foreign caller</button>
+          <button class="text-link" onclick="setPhone('9999')">9999 (Kaspi)</button>
         </div>
         <button class="btn-outline" style="margin-top:12px" onclick="submitPhone()">
-          <span>${state.lang === 'kk' ? 'Нөмірді тексеру' : (state.lang === 'ru' ? 'Проверить номер' : 'Check phone number')}</span><span>→</span>
+          <span>${state.lang === 'kk' ? 'Нөмірді тексеру' : (state.lang === 'ru' ? 'Проверить номер' : 'Check phone number')}</span>${ctaArrowBadge()}
         </button>
 
         <div class="spacer"></div>
         <button class="btn-outline" onclick="triggerLiveCallWarning()">
-          <span>${tr.testCallWarn}</span><span>→</span>
+          <span>${tr.testCallWarn}</span>${ctaArrowBadge()}
         </button>
         <button class="btn-primary" onclick="go('help')">
-          <span>${tr.alreadySharedBtn}</span><span>→</span>
+          <span>${tr.alreadySharedBtn}</span>${ctaArrowBadge()}
         </button>
       </div>
       ${bottomNav('check')}`;
@@ -1215,10 +1448,11 @@ function _renderInner() {
     return;
   }
 
+  // 08 · Live call warning (Context Fusion)
   if (state.screen === 'live_call') {
     const cv = state.callVerdict || {
       risk: 'high', score: 0.999,
-      evidence: ['Приложение: Kaspi.kz', 'Звонок с незнакомого номера', 'Незнакомый звонок + пришёл SMS-код', 'Долгий разговор с незнакомцем'],
+      evidence: ['Unknown WhatsApp call (4 min)', 'Kaspi.kz opened during the call', 'SMS confirmation code arrived'],
       explanation_ru: 'СТОП! Не переводите деньги и не диктуйте SMS-коды во время звонка с незнакомцем.',
       explanation_kk: 'ТОҚТАҢЫЗ! Бейтаныс адаммен сөйлесіп тұрғанда ақша аудармаңыз және SMS кодты айтпаңыз.',
       signals: { context_fusion_ml: 0.999 },
@@ -1228,107 +1462,122 @@ function _renderInner() {
     const items = (cv.evidence && cv.evidence.length)
       ? cv.evidence.slice(0, 4).map(e => `
           <div class="row row-static" style="padding:11px 0">
-            <div class="row-left" style="align-items:center">${isSafe ? ICON.check : ICON.warnSm}<span style="font-size:14px">${escapeHtml(e)}</span></div>
+            <div class="row-left">${isSafe ? ICON.check : ICON.warnSm}<span style="font-size:15px">${escapeHtml(e)}</span></div>
           </div>`).join('')
-      : `<div class="row row-static" style="padding:11px 0"><div class="row-left" style="align-items:center">${ICON.check}<span style="font-size:14px">Caller is in your trusted contacts (${escapeHtml(state.familyName)})</span></div></div>`;
+      : `<div class="row row-static" style="padding:11px 0"><div class="row-left">${ICON.check}<span style="font-size:15px">Caller is in your trusted contacts (${escapeHtml(state.familyName)})</span></div></div>`;
 
     el.innerHTML = `
       <header class="topbar">
-        <div class="brand-lockup" onclick="go('home')">${ICON.pauseDot}<span class="wordmark">Pause.</span></div>
-        <span class="eyebrow">${tr.liveCallGuard}</span>
+        <div class="brand-lockup" onclick="go('home')">${ICON.pauseMark(isSafe ? '' : 'coral')}<span class="wordmark">Pause.</span></div>
+        <span class="header-pill ${isSafe ? '' : 'peach'}">${tr.liveCallGuard}</span>
       </header>
       <div class="body">
-        <div class="poster ${isSafe ? 'poster-sage' : 'poster-coral'}">
-          <div class="poster-head">
-            <span class="eyebrow eyebrow-dark">${isSafe ? 'SAFE CALL' : tr.stopLiveCall} · ${pct}%</span>
-            <span>${isSafe ? ICON.check : ICON.warn}</span>
+        <div class="hero-stage">
+          ${signalEngraving(isSafe ? '#94C9AF' : '#EA8B79', 0.42)}
+          <div class="hero-content">
+            <div class="hero-head-row">
+              <span class="eyebrow ${isSafe ? 'safe' : 'danger'}">${isSafe ? 'SAFE CALL' : tr.stopLiveCall} · ${pct}%</span>
+              <span class="icon-medallion ${isSafe ? 'white' : 'peach'}">${isSafe ? ICON.check : ICON.warn}</span>
+            </div>
+            <h1 class="h1 h1-md ${isSafe ? 'safe' : 'danger'}" style="margin-top:0">${isSafe ? tr.looksSafe : tr.hangUpDontTransfer}</h1>
+            <div class="hero-sub strong">${isSafe ? 'Known family contact — Kaspi transfer allowed.' : tr.unusualActivity}</div>
           </div>
-          <h1 class="h1 h1-md" style="margin-top:0">${isSafe ? tr.looksSafe : tr.hangUpDontTransfer}</h1>
-          <div style="margin-top:8px;font-size:14px;font-weight:500">${isSafe ? 'Known family contact — Kaspi transfer allowed.' : tr.unusualActivity}</div>
         </div>
 
         <div class="sec-title">${tr.whySteppedIn}</div>
         <div class="list" style="margin-top:4px">${items}</div>
-        <p class="muted-copy">Context Fusion ML (${pct}%) · Zero call audio recorded.</p>
+        <div class="mono-meta">Context Fusion ML (${pct}%) · Zero call audio recorded</div>
 
-        <div class="sample-links" style="margin-top:8px">
-          <button class="text-link" onclick="triggerLiveCallWarning('scam')">Simulate: Unknown WhatsApp + Kaspi + OTP</button>
-          <button class="text-link" onclick="triggerLiveCallWarning('safe')">Simulate: Son in contacts + Kaspi (Safe)</button>
+        <div class="sample-links" style="margin-top:10px">
+          <button class="text-link" onclick="triggerLiveCallWarning('scam')">Unknown call + Kaspi + OTP</button>
+          <button class="text-link" onclick="triggerLiveCallWarning('safe')">Family contact + Kaspi (Safe)</button>
         </div>
 
-        <div class="callout-sage">
-          <span style="margin-top:1px;flex-shrink:0">${ICON.phone}</span>
+        <div class="callout-inline">
+          <span style="margin-top:2px;flex-shrink:0">${ICON.phone}</span>
           <span>${tr.callFamilyAdvice}</span>
         </div>
 
         <div class="spacer"></div>
         <button class="btn-primary" onclick="callFamily()">
-          <span>${tr.callFamilyNow} (${escapeHtml(state.familyName)})</span><span>→</span>
+          <span>${tr.callFamilyNow} (${escapeHtml(state.familyName)})</span>${ctaArrowBadge()}
         </button>
         <button class="btn-outline" onclick="go('home')">
-          <span>${tr.knowCaller}</span><span>→</span>
+          <span>${tr.knowCaller}</span>${ctaArrowBadge()}
         </button>
       </div>`;
     return;
   }
 
+  // 05 · Get help
   if (state.screen === 'help') {
     el.innerHTML = `
       ${innerTopbar('home', tr.backHome)}
       <div class="body">
-        <div class="eyebrow">${tr.afterScam}</div>
-        <h1 class="h1">${tr.notAlone}</h1>
+        <div class="hero-stage">
+          ${signalEngraving('#7567DC', 0.36)}
+          <div class="hero-content">
+            <div class="eyebrow">${tr.afterScam}</div>
+            <h1 class="h1">${tr.notAlone}</h1>
+          </div>
+        </div>
 
-        <div class="list" style="margin-top:20px">
+        <div class="list" style="margin-top:16px">
           <div class="row row-static">
-            <div class="row-left">
+            <div class="row-left top">
               <span class="step-num">01</span>
               <div><div class="row-title">${tr.step1}</div><div class="row-sub">${tr.step1Sub}</div></div>
             </div>
           </div>
           <div class="row row-static">
-            <div class="row-left">
+            <div class="row-left top">
               <span class="step-num">02</span>
               <div><div class="row-title">${tr.step2}</div><div class="row-sub">${tr.step2Sub}</div></div>
             </div>
           </div>
           <div class="row row-static">
-            <div class="row-left">
+            <div class="row-left top">
               <span class="step-num">03</span>
               <div><div class="row-title">${tr.step3}</div><div class="row-sub">${tr.step3Sub}</div></div>
             </div>
           </div>
           <button class="row" onclick="go('guard')">
-            <div class="row-left">
+            <div class="row-left top">
               <span class="step-num">04</span>
               <div class="row-title">${tr.protectionSettings}</div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
         </div>
 
-        <div class="callout-sage">
-          <span style="margin-top:1px;flex-shrink:0">${ICON.check}</span>
+        <div class="callout-inline muted">
+          <span style="margin-top:2px;flex-shrink:0;color:var(--ink)">${ICON.check}</span>
           <span>${tr.askTrusted}</span>
         </div>
 
         <div class="spacer"></div>
         <button class="btn-outline" onclick="go('home')">
-          <span>${tr.backToHome}</span><span>→</span>
+          <span>${tr.backToHome}</span>${ctaArrowBadge()}
         </button>
       </div>
       ${bottomNav('help')}`;
     return;
   }
 
+  // 09 · Protection & family
   if (state.screen === 'guard') {
     el.innerHTML = `
       ${innerTopbar('home', tr.backHome)}
       <div class="body">
-        <div class="eyebrow">${tr.protection}</div>
-        <h1 class="h1 h1-md">${tr.alwaysOnGuard}</h1>
+        <div class="hero-stage">
+          ${signalEngraving('#B8AEF1', 0.40)}
+          <div class="hero-content">
+            <div class="eyebrow">${tr.protection}</div>
+            <h1 class="h1 h1-md">${tr.alwaysOnGuard}</h1>
+          </div>
+        </div>
 
-        <div class="list" style="margin-top:18px">
+        <div class="list" style="margin-top:14px">
           <div class="row row-static">
             <div class="row-left"><span class="step-num">01</span><span class="row-title">${tr.g1}</span></div>
             <span class="row-status-on">${tr.on}</span>
@@ -1349,7 +1598,7 @@ function _renderInner() {
                 <div class="row-sub">${escapeHtml(state.familyName)} · ${escapeHtml(state.familyPhone)}</div>
               </div>
             </div>
-            <span class="row-arrow">→</span>
+            <span class="row-arrow">${ICON.arrowRight}</span>
           </button>
 
           ${state.editingFamily ? `
@@ -1360,7 +1609,7 @@ function _renderInner() {
 
           <button class="row" onclick="go('welcome')">
             <span class="row-title">${tr.langLabel}</span>
-            <span class="row-sub" style="margin:0;color:var(--forest);font-weight:500">Қаз / Рус / Eng →</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink)">Қаз / Рус / Eng <span class="row-arrow ink">${ICON.arrowRight}</span></span>
           </button>
           <button class="row" onclick="state.autoSpeak=!state.autoSpeak; render();">
             <span class="row-title">${tr.readAloudSetting}</span>
@@ -1370,7 +1619,7 @@ function _renderInner() {
 
         <div class="spacer"></div>
         <button class="btn-outline" onclick="triggerLiveCallWarning('scam')">
-          <span>${tr.testCallWarn}</span><span>→</span>
+          <span>${tr.testCallWarn}</span>${ctaArrowBadge()}
         </button>
       </div>
       ${bottomNav('help')}`;
@@ -1395,7 +1644,7 @@ function go(screen, forcedDir = null) {
   render(dir);
 }
 
-// Subtle editorial press wave when tapping buttons or interactive rows
+// Subtle tactile press wave when tapping buttons or interactive rows
 document.addEventListener('pointerdown', e => {
   const target = e.target.closest('.btn-primary, .btn-outline, button.row');
   if (!target || target.disabled) return;
@@ -1407,8 +1656,8 @@ document.addEventListener('pointerdown', e => {
   wave.style.left = (e.clientX - rect.left) + 'px';
   wave.style.top = (e.clientY - rect.top) + 'px';
   wave.style.background = target.classList.contains('btn-primary')
-    ? 'rgba(248, 243, 231, 0.22)'
-    : 'rgba(25, 47, 37, 0.12)';
+    ? 'rgba(245, 248, 135, 0.24)'
+    : 'rgba(65, 52, 176, 0.12)';
   target.appendChild(wave);
   setTimeout(() => wave.remove(), 460);
 });
@@ -1582,7 +1831,7 @@ async function loadHealth() {
     const h = await r.json();
     document.getElementById('studioStatus').innerHTML = `
       <span><span class="dot"></span>Pause. API</span>
-      <span><span class="dot"></span>ML: ${h.ml_model?.n_samples || 274} msgs</span>
+      <span><span class="dot"></span>ML: ${h.ml_model?.n_samples || 550} msgs</span>
       <span><span class="dot"></span>Context Fusion</span>
       <span><span class="dot ${h.llm_available ? '' : 'off'}"></span>Deep AI: ${h.llm_available ? 'ready' : 'offline'}</span>`;
   } catch {
