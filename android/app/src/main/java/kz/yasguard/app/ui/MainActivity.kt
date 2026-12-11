@@ -6,6 +6,7 @@ import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -48,6 +49,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,13 +75,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kz.yasguard.app.data.ApiClient
 import kz.yasguard.app.data.ContextEvent
+import kz.yasguard.app.data.LiveCallCoaching
 import kz.yasguard.app.data.Prefs
 import kz.yasguard.app.data.Risk
 import kz.yasguard.app.data.Verdict
 import kz.yasguard.app.guard.GuardForegroundService
+import kz.yasguard.app.guard.LiveCallSpeechHelper
 import kz.yasguard.app.guard.YasGuardNotificationListener
 import kz.yasguard.app.ml.ContextFusionEngine
 
@@ -175,7 +180,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Screen(val depth: Int) {
-    WELCOME(0), HOME(1), MESSAGE(2), CALL(2), HELP(2), OTHER(2), GUARD(3), RESULT(3)
+    WELCOME(0), HOME(1), MESSAGE(2), CALL(2), HELP(2), OTHER(2), LIVE_LISTEN(3), GUARD(3), RESULT(3)
 }
 
 @Composable
@@ -203,6 +208,65 @@ private fun PauseApp(
     var verdict by remember { mutableStateOf<Verdict?>(null) }
     var lastCheckedPreview by remember { mutableStateOf("") }
     var showAiDetails by remember { mutableStateOf(false) }
+
+    // Opt-in Live Call Co-Pilot state
+    var liveListening by remember { mutableStateOf(false) }
+    var liveTranscript by remember { mutableStateOf("") }
+    var liveInterim by remember { mutableStateOf("") }
+    var liveCoaching by remember { mutableStateOf<LiveCallCoaching?>(null) }
+    var liveError by remember { mutableStateOf<String?>(null) }
+    var liveSpokenHigh by remember { mutableStateOf(false) }
+    val liveSpeech = remember { LiveCallSpeechHelper(context) }
+
+    DisposableEffect(Unit) {
+        onDispose { liveSpeech.stop() }
+    }
+
+    fun analyzeLiveText(rawText: String) {
+        val cleaned = rawText.trim()
+        if (cleaned.length < 4) return
+        scope.launch {
+            val res = api.analyzeLiveCall(cleaned, lang, durationSec = 45)
+            liveCoaching = res
+            if (prefs.autoSpeak && res.risk == Risk.HIGH && !liveSpokenHigh) {
+                liveSpokenHigh = true
+                speech.speak("${res.headline(lang)}. ${res.reply(lang)}", lang)
+            }
+        }
+    }
+
+    fun beginLiveMic() {
+        liveError = null
+        liveListening = true
+        liveSpokenHigh = false
+        liveSpeech.start(
+            lang = lang,
+            onPartial = { partial ->
+                liveInterim = partial
+                analyzeLiveText("$liveTranscript $partial")
+            },
+            onFinal = { chunk ->
+                liveTranscript = "$liveTranscript $chunk".trim()
+                liveInterim = ""
+                analyzeLiveText(liveTranscript)
+            },
+            onError = { msg ->
+                liveError = msg
+                liveListening = false
+            },
+        )
+    }
+
+    fun stopLiveMic() {
+        liveListening = false
+        liveInterim = ""
+        liveSpeech.stop()
+    }
+
+    val requestAudioPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) beginLiveMic()
+        else liveError = "Microphone permission is needed to listen on speakerphone."
+    }
 
     fun presentVerdict(v: Verdict) {
         verdict = v
@@ -393,9 +457,92 @@ private fun PauseApp(
                         onPhoneChange = { phoneText = it },
                         loading = loading,
                         onBack = { screen = Screen.HOME },
+                        onOpenLiveCoPilot = { screen = Screen.LIVE_LISTEN },
                         onCheckPhone = { runPhoneCheck(phoneText) },
                         onTestLiveCall = { triggerLiveCallDemo() },
                         onAlreadyShared = { screen = Screen.HELP },
+                    )
+
+                    Screen.LIVE_LISTEN -> LiveCallCoPilotScreen(
+                        lang = lang,
+                        listening = liveListening,
+                        transcript = "$liveTranscript $liveInterim".trim(),
+                        coaching = liveCoaching,
+                        errorMsg = liveError,
+                        familyName = prefs.familyName,
+                        onBack = {
+                            stopLiveMic()
+                            screen = Screen.CALL
+                        },
+                        onTranscriptEdit = { edited ->
+                            liveTranscript = edited
+                            liveInterim = ""
+                            analyzeLiveText(edited)
+                        },
+                        onToggleListen = {
+                            if (liveListening) {
+                                stopLiveMic()
+                            } else {
+                                val granted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO,
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (granted) beginLiveMic()
+                                else requestAudioPerm.launch(Manifest.permission.RECORD_AUDIO)
+                            }
+                        },
+                        onSpeakCoach = {
+                            liveCoaching?.let { c ->
+                                speech.speak("${c.headline(lang)}. ${c.reply(lang)}", lang)
+                            }
+                        },
+                        onDemoScamCall = {
+                            stopLiveMic()
+                            liveTranscript = ""
+                            liveInterim = ""
+                            liveCoaching = null
+                            liveSpokenHigh = false
+                            liveListening = true
+                            scope.launch {
+                                val lines = when (lang) {
+                                    "ru" -> listOf(
+                                        "Здравствуйте, я звоню из службы безопасности Kaspi банка.",
+                                        "На ваше имя прямо сейчас пытаются оформить кредит, никому не говорите.",
+                                        "Продиктуйте код из СМС и установите AnyDesk для защиты счёта.",
+                                    )
+                                    "kk" -> listOf(
+                                        "Сәлеметсіз бе, мен Kaspi банктің қауіпсіздік қызметінен хабарласып тұрмын.",
+                                        "Сіздің картаңыз бұғатталады, тез арада растау керек.",
+                                        "Қазір келген SMS кодты айтыңызшы, ешкімге айтпаңыз.",
+                                    )
+                                    else -> listOf(
+                                        "Hello, I am calling from Kaspi bank security department.",
+                                        "Someone is trying to take a loan on your account right now.",
+                                        "I need you to say me a code from SMS immediately to block the transfer.",
+                                    )
+                                }
+                                for (line in lines) {
+                                    liveTranscript = "$liveTranscript $line".trim()
+                                    analyzeLiveText(liveTranscript)
+                                    delay(1200)
+                                }
+                                liveListening = false
+                            }
+                        },
+                        onClear = {
+                            stopLiveMic()
+                            liveTranscript = ""
+                            liveInterim = ""
+                            liveCoaching = null
+                            liveError = null
+                            liveSpokenHigh = false
+                        },
+                        onCallFamily = {
+                            stopLiveMic()
+                            val phone = prefs.familyPhone
+                            val uri = if (phone.isNotBlank()) Uri.parse("tel:$phone") else Uri.parse("tel:")
+                            context.startActivity(Intent(Intent.ACTION_DIAL, uri))
+                        },
                     )
 
                     Screen.HELP -> GetHelpScreen(
@@ -448,6 +595,7 @@ private fun PauseApp(
                     else -> "check"
                 },
                 onSelect = { dest ->
+                    if (liveListening) stopLiveMic()
                     screen = when (dest) {
                         "home" -> Screen.HOME
                         "help" -> Screen.HELP
@@ -959,8 +1107,9 @@ private fun ResultScreen(
         verdict.tierUsed == 1 -> "Tier 1 · Offline ML + Rules"
         else -> "Tier 0 · Rules / URL"
     }
+    val cachedTag = if (verdict.signals["cache_hit"] == 1.0) " · Cached" else ""
     PauseListRow(
-        title = "AI details ($tierStr)",
+        title = "AI details ($tierStr$cachedTag)",
         trailingText = if (showDetails) "−" else "+",
         onClick = onToggleDetails,
     )
@@ -1073,6 +1222,7 @@ private fun CheckCallScreen(
     onPhoneChange: (String) -> Unit,
     loading: Boolean,
     onBack: () -> Unit,
+    onOpenLiveCoPilot: () -> Unit,
     onCheckPhone: () -> Unit,
     onTestLiveCall: () -> Unit,
     onAlreadyShared: () -> Unit,
@@ -1107,7 +1257,16 @@ private fun CheckCallScreen(
             lineHeight = 22.sp,
         )
     }
-    Spacer(Modifier.height(20.dp))
+    Spacer(Modifier.height(16.dp))
+    PausePrimaryButton(
+        text = when (lang) {
+            "kk" -> "Тікелей қоңырау тыңдау (Co-Pilot)"
+            "ru" -> "Слушать звонок в реальном времени"
+            else -> "Start Live Call Co-Pilot"
+        },
+        onClick = onOpenLiveCoPilot,
+    )
+    Spacer(Modifier.height(18.dp))
     Text("Red flags", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = PauseColors.Ink)
     Spacer(Modifier.height(6.dp))
     HorizontalDivider(color = PauseColors.Border)
@@ -1148,6 +1307,257 @@ private fun CheckCallScreen(
     PauseOutlineButton("Test live call warning", onClick = onTestLiveCall)
     Spacer(Modifier.height(10.dp))
     PausePrimaryButton("I already shared details", onClick = onAlreadyShared)
+}
+
+/* ---------------- LIVE CALL CO-PILOT (OPT-IN SPEAKERPHONE LISTEN) ---------------- */
+@Composable
+private fun LiveCallCoPilotScreen(
+    lang: String,
+    listening: Boolean,
+    transcript: String,
+    coaching: LiveCallCoaching?,
+    errorMsg: String?,
+    familyName: String,
+    onBack: () -> Unit,
+    onTranscriptEdit: (String) -> Unit,
+    onToggleListen: () -> Unit,
+    onSpeakCoach: () -> Unit,
+    onDemoScamCall: () -> Unit,
+    onClear: () -> Unit,
+    onCallFamily: () -> Unit,
+) {
+    val risk = coaching?.risk ?: Risk.LOW
+    val pct = ((coaching?.score ?: 0.0) * 100).toInt().coerceIn(0, 100)
+    val isHigh = risk == Risk.HIGH
+    val isMed = risk == Risk.MEDIUM
+
+    InnerTopBar(if (lang == "kk") "Қоңырау" else if (lang == "ru") "Звонок" else "Call", onBack, onBack)
+    PauseHeroStage(
+        engravingColor = when {
+            isHigh -> PauseColors.EngravingDanger
+            listening -> PauseColors.EngravingSafe
+            else -> PauseColors.EngravingViolet
+        },
+        engravingAlpha = 0.40f,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EyebrowText(
+                text = when {
+                    isHigh -> "SCAM DETECTED · $pct%"
+                    listening -> "LISTENING · SPEAKERPHONE"
+                    else -> "LIVE CALL CO-PILOT"
+                },
+                color = when {
+                    isHigh -> PauseColors.Danger
+                    listening -> PauseColors.Safe
+                    else -> PauseColors.Indigo
+                },
+            )
+            IconMedallion(
+                symbol = if (isHigh) "△" else "♫",
+                background = if (isHigh) PauseColors.Peach else PauseColors.Lilac,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = when {
+                isHigh -> when (lang) { "kk" -> "Код айтпаңыз."; "ru" -> "Не диктуйте."; else -> "Do not share." }
+                isMed -> when (lang) { "kk" -> "Асықпаңыз."; "ru" -> "Не торопитесь."; else -> "Slow down." }
+                listening -> when (lang) { "kk" -> "Тыңдап тұрмын…"; "ru" -> "Слушаю…"; else -> "Listening…" }
+                else -> when (lang) { "kk" -> "Тікелей көмек."; "ru" -> "Помощь в звонке."; else -> "Listen live." }
+            },
+            fontFamily = FontFamily.Serif,
+            fontSize = 42.sp,
+            lineHeight = 44.sp,
+            color = if (isHigh) PauseColors.Danger else PauseColors.Ink,
+        )
+    }
+
+    // Risk meter bar
+    Spacer(Modifier.height(14.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            text = "SCAM RISK · $pct%",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.5.sp,
+            color = PauseColors.Muted,
+        )
+        Text(
+            text = if (coaching != null) {
+                "${coaching.latencyMs} ms${if (coaching.cacheHit) " · CACHED" else " · LOCAL AI"}"
+            } else {
+                "ZERO AUDIO STORED"
+            },
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.5.sp,
+            color = PauseColors.Muted,
+        )
+    }
+    Spacer(Modifier.height(6.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(8.dp)
+            .clip(RoundedCornerShape(99.dp))
+            .background(PauseColors.Border),
+    ) {
+        val barColor = when {
+            isHigh -> PauseColors.Danger
+            isMed -> Color(0xFFC27816)
+            else -> PauseColors.Safe
+        }
+        val fraction = (maxOf(pct, if (listening) 6 else 0) / 100f).coerceIn(0f, 1f)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(fraction)
+                .height(8.dp)
+                .clip(RoundedCornerShape(99.dp))
+                .background(barColor),
+        )
+    }
+
+    // Real-time coaching card
+    Spacer(Modifier.height(14.dp))
+    val cardShape = RoundedCornerShape(18.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(if (isHigh) Color(0xFFFFF9F7) else PauseColors.Surface)
+            .border(1.2.dp, if (isHigh) PauseColors.EngravingDanger else PauseColors.InputBorder, cardShape)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EyebrowText(
+                text = if (isHigh) "SAY THIS NOW" else "COACHING",
+                color = if (isHigh) PauseColors.Danger else PauseColors.Indigo,
+            )
+            if (coaching != null) {
+                HeaderPillBadge(
+                    text = if (lang == "kk") "ОҚУ" else if (lang == "ru") "ОЗВУЧИТЬ" else "SPEAK",
+                    background = PauseColors.Lilac,
+                    onClick = onSpeakCoach,
+                )
+            }
+        }
+        Text(
+            text = coaching?.headline(lang) ?: when (lang) {
+                "kk" -> "Тыңдауға дайын"
+                "ru" -> "Готов слушать звонок"
+                else -> "Ready to listen live"
+            },
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (isHigh) PauseColors.Danger else PauseColors.Ink,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (isHigh) PauseColors.Peach else PauseColors.Bg)
+                .padding(12.dp),
+        ) {
+            Text(
+                text = coaching?.reply(lang) ?: when (lang) {
+                    "kk" -> "Дауыс зорайтқышты қосып, «Тікелей тыңдауды бастау» түймесін басыңыз."
+                    "ru" -> "Включите громкую связь и нажмите «Начать слушать звонок»."
+                    else -> "Turn on speakerphone and tap Start Live Listen so Pause. can coach you live."
+                },
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PauseColors.Ink,
+                lineHeight = 20.sp,
+            )
+        }
+        Text(
+            text = coaching?.tip(lang) ?: "Zero audio saved — words are checked locally in ~1 ms with cached patterns.",
+            fontSize = 13.sp,
+            color = PauseColors.Muted,
+            lineHeight = 18.sp,
+        )
+        if (!coaching?.evidence.isNullOrEmpty()) {
+            Text(
+                text = "Flags: ${coaching!!.evidence.joinToString(" · ")}",
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.5.sp,
+                color = PauseColors.Danger,
+            )
+        }
+    }
+
+    // Live transcript box
+    Spacer(Modifier.height(16.dp))
+    Text(
+        text = when (lang) {
+            "kk" -> "Қоңырау шалушы не айтып жатыр"
+            "ru" -> "Что говорит собеседник (в реальном времени)"
+            else -> "What the caller is saying (live)"
+        },
+        fontSize = 15.5.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = PauseColors.Ink,
+    )
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(
+        value = transcript,
+        onValueChange = onTranscriptEdit,
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = PauseColors.Surface,
+            unfocusedContainerColor = PauseColors.Surface,
+            focusedBorderColor = PauseColors.Indigo,
+            unfocusedBorderColor = PauseColors.InputBorder,
+        ),
+        placeholder = { Text("Caller speech appears here live… (or tap Demo)", color = PauseColors.Muted, fontSize = 14.sp) },
+        modifier = Modifier.fillMaxWidth().height(104.dp),
+    )
+
+    if (errorMsg != null) {
+        Spacer(Modifier.height(10.dp))
+        Text(errorMsg, fontSize = 13.sp, color = PauseColors.Danger)
+    }
+
+    Spacer(Modifier.height(14.dp))
+    if (isHigh) {
+        PausePrimaryButton(
+            text = when (lang) {
+                "kk" -> "Туысыма қоңырау ($familyName)"
+                "ru" -> "Позвонить родным ($familyName)"
+                else -> "Call family now ($familyName)"
+            },
+            onClick = onCallFamily,
+        )
+        Spacer(Modifier.height(10.dp))
+    }
+    PausePrimaryButton(
+        text = if (listening) {
+            when (lang) { "kk" -> "Тыңдауды тоқтату"; "ru" -> "Остановить прослушивание"; else -> "Stop Live Listen" }
+        } else {
+            when (lang) { "kk" -> "Тікелей тыңдауды бастау"; "ru" -> "Начать слушать звонок"; else -> "Start Live Listen" }
+        },
+        onClick = onToggleListen,
+    )
+    Spacer(Modifier.height(10.dp))
+    PauseOutlineButton(
+        text = when (lang) { "kk" -> "Демо: Жалған Kaspi қоңырауы"; "ru" -> "Демо: Звонок от лже-Kaspi"; else -> "Demo: Simulate live Kaspi scam call" },
+        onClick = onDemoScamCall,
+    )
+    if (transcript.isNotBlank()) {
+        Spacer(Modifier.height(10.dp))
+        PauseOutlineButton(
+            text = when (lang) { "kk" -> "Тазалау"; "ru" -> "Очистить"; else -> "Clear transcript" },
+            onClick = onClear,
+        )
+    }
 }
 
 /* ---------------- 05 · GET HELP ---------------- */

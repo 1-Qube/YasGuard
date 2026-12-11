@@ -109,3 +109,32 @@ class FeedbackRequest(BaseModel):
     predicted_risk: Risk
     user_says_is_scam: bool
     note: str = Field(default="", max_length=300)
+
+
+class LiveCallRequest(BaseModel):
+    """Opt-in live speakerphone transcript chunk analyzed in real time (zero audio stored)."""
+    transcript: str = Field(min_length=1, max_length=5000)
+    lang: str = Field(default="en", pattern="^(en|ru|kk)$")
+    call_duration_sec: int = Field(default=0, ge=0, le=7200)
+    unknown_caller: bool = True
+
+
+class LiveCallCoaching(BaseModel):
+    """Real-time coaching response telling the user what the caller is trying and what to say/do."""
+    risk: Risk
+    score: float = Field(ge=0, le=1)
+    scam_type: ScamType = ScamType.none
+    tactics: list[Tactic] = []
+    evidence: list[str] = []
+    action_headline_en: str
+    action_headline_ru: str
+    action_headline_kk: str
+    suggested_reply_en: str
+    suggested_reply_ru: str
+    suggested_reply_kk: str
+    coaching_tip_en: str
+    coaching_tip_ru: str
+    coaching_tip_kk: str
+    should_trigger_stop: bool = False
+    cache_hit: bool = False
+    latency_ms: float = 0.0

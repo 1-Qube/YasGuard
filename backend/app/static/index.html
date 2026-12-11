@@ -736,6 +736,83 @@
     padding: 12px 0 16px;
     border-bottom: 1px solid var(--border);
   }
+
+  /* PAUSE 1.2 Live Call Co-Pilot components */
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--safe);
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: pulseDot 1.15s ease-in-out infinite;
+  }
+  .live-dot.danger { background: var(--danger); }
+  .live-dot.idle { background: var(--muted); animation: none; opacity: 0.55; }
+
+  .risk-meter-wrap { margin-top: 14px; }
+  .risk-meter-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-bottom: 6px;
+  }
+  .risk-track {
+    width: 100%; height: 8px; border-radius: 99px;
+    background: var(--border); overflow: hidden;
+  }
+  .risk-fill {
+    height: 100%; border-radius: 99px;
+    background: var(--safe);
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+  }
+  .risk-fill.medium { background: #C27816; }
+  .risk-fill.high { background: var(--danger); }
+
+  .coach-card {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1.25px solid var(--input-border);
+    border-radius: 18px;
+    padding: 15px 16px;
+    transition: border-color 220ms ease, background-color 220ms ease;
+  }
+  .coach-card.high {
+    border-color: #EA8B79;
+    background: #FFF9F7;
+  }
+  .coach-card.medium { border-color: #E6B56A; }
+  .coach-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+  }
+  .coach-title {
+    font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.3;
+  }
+  .coach-card.high .coach-title { color: var(--danger); }
+  .coach-reply {
+    margin-top: 10px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .coach-card.high .coach-reply { background: var(--peach); color: var(--ink); }
+  .coach-tip {
+    margin-top: 9px; font-size: 13px; line-height: 1.42; color: var(--muted);
+  }
+  .flag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .flag-chip {
+    background: var(--peach); color: var(--danger);
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    padding: 4px 8px; border-radius: 8px;
+  }
+  .mini-speak-btn {
+    background: var(--lilac); border: none; border-radius: 9px;
+    color: var(--ink); padding: 5px 9px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--sans); font-size: 12px; font-weight: 600;
+  }
+  .mini-speak-btn:active { transform: scale(0.95); }
 </style>
 </head>
 <body>
@@ -751,6 +828,7 @@
       <button class="jump-btn" onclick="go('message')">02 Msg</button>
       <button class="jump-btn" onclick="demoResult('scam')">03 Scam</button>
       <button class="jump-btn" onclick="go('call')">04 Call</button>
+      <button class="jump-btn" onclick="go('live_listen')">Live Mic</button>
       <button class="jump-btn" onclick="go('help')">05 Help</button>
       <button class="jump-btn" onclick="demoResult('safe')">06 Safe</button>
       <button class="jump-btn" onclick="go('other')">07 Media</button>
@@ -976,6 +1054,15 @@ const state = {
   editingFamily: false,
   showUrlInput: false,
   callSimMode: 'scam',
+  // Live Call Co-Pilot state (opt-in speakerphone speech coaching)
+  liveListening: false,
+  liveTranscript: '',
+  liveInterim: '',
+  liveCoaching: null,
+  liveStartedAt: 0,
+  liveSimRunning: false,
+  liveMicSupported: Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
+  liveMicError: null,
 };
 
 const t = () => I18N[state.lang];
@@ -1037,8 +1124,8 @@ function render(animClass = '') {
 
 function syncJumpBar() {
   const map = {
-    welcome: 0, home: 1, message: 2, call: 4, help: 5, other: 7, live_call: 8, guard: 9,
-    result: state.verdict && state.verdict.risk === 'low' ? 6 : 3,
+    welcome: 0, home: 1, message: 2, call: 4, live_listen: 5, help: 6, other: 8, live_call: 9, guard: 10,
+    result: state.verdict && state.verdict.risk === 'low' ? 7 : 3,
   };
   const idx = map[state.screen];
   document.querySelectorAll('#jumpBar .jump-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
@@ -1252,7 +1339,7 @@ function _renderInner() {
           </details>
 
           <div class="spacer"></div>
-          <div class="mono-meta">Checked locally · Personal data hidden</div>
+          <div class="mono-meta">${v.signals?.cache_hit ? 'Cache hit · 0 API calls · ' : 'Checked locally · '}Personal data hidden</div>
           <button class="text-link" style="align-self:flex-start;margin-top:8px" onclick="sendFeedback()">${tr.reportWrong}</button>
           <button class="btn-primary" onclick="go('message')">
             <span>${tr.checkAnother}</span>${ctaArrowBadge()}
@@ -1307,7 +1394,8 @@ function _renderInner() {
           </details>
 
           <div class="spacer"></div>
-          <button class="text-link" style="align-self:flex-start" onclick="sendFeedback()">${tr.reportWrong}</button>
+          <div class="mono-meta">${v.signals?.cache_hit ? 'Cache hit · 0 API calls · ' : ''}${tierName}</div>
+          <button class="text-link" style="align-self:flex-start;margin-top:8px" onclick="sendFeedback()">${tr.reportWrong}</button>
           <button class="btn-primary" onclick="go('help')">
             <span>${tr.alreadyResponded}</span>${ctaArrowBadge()}
           </button>
@@ -1420,6 +1508,10 @@ function _renderInner() {
           </div>
         </div>
 
+        <button class="btn-primary" style="margin-top:14px" onclick="go('live_listen')">
+          <span>${state.lang === 'kk' ? 'Тікелей қоңырау тыңдау (Co-Pilot)' : (state.lang === 'ru' ? 'Слушать звонок в реальном времени' : 'Start Live Call Co-Pilot')}</span>${ctaArrowBadge()}
+        </button>
+
         <div class="sec-title">${tr.redFlags}</div>
         <div class="list" style="margin-top:4px">${flagsHtml}</div>
 
@@ -1445,6 +1537,110 @@ function _renderInner() {
       ${bottomNav('check')}`;
     const pb = document.getElementById('phoneBox');
     if (pb) pb.addEventListener('input', e => { state.phoneText = e.target.value; });
+    return;
+  }
+
+  // Live Call Co-Pilot (Opt-in Speakerphone Real-Time Speech Coaching)
+  if (state.screen === 'live_listen') {
+    const c = state.liveCoaching;
+    const risk = c ? c.risk : 'low';
+    const pct = c ? Math.round((c.score || 0) * 100) : 0;
+    const isHigh = risk === 'high';
+    const isMed = risk === 'medium';
+    const headline = c
+      ? (state.lang === 'kk' ? c.action_headline_kk : (state.lang === 'ru' ? c.action_headline_ru : c.action_headline_en))
+      : (state.lang === 'kk' ? 'Тыңдауға дайын' : (state.lang === 'ru' ? 'Готов слушать звонок' : 'Ready to listen live'));
+    const reply = c
+      ? (state.lang === 'kk' ? c.suggested_reply_kk : (state.lang === 'ru' ? c.suggested_reply_ru : c.suggested_reply_en))
+      : (state.lang === 'kk' ? 'Дауыс зорайтқышты қосып, «Тыңдауды бастау» түймесін басыңыз.' : (state.lang === 'ru' ? 'Включите громкую связь и нажмите «Начать прослушивание».' : 'Turn on speakerphone and tap Start Live Listen so Pause. can hear the caller and coach you.'));
+    const tip = c
+      ? (state.lang === 'kk' ? c.coaching_tip_kk : (state.lang === 'ru' ? c.coaching_tip_ru : c.coaching_tip_en))
+      : (state.lang === 'kk' ? 'Аудио сақталмайды — сөздер нақты уақытта жергілікті ЖИ арқылы тексеріледі.' : (state.lang === 'ru' ? 'Аудио не сохраняется — фразы проверяются мгновенно и локально.' : 'Zero audio saved — words are checked locally in ~1 ms with cached patterns.'));
+
+    const heroTitle = isHigh
+      ? (state.lang === 'kk' ? 'Код айтпаңыз.' : (state.lang === 'ru' ? 'Не диктуйте.' : 'Do not share.'))
+      : (isMed
+        ? (state.lang === 'kk' ? 'Асықпаңыз.' : (state.lang === 'ru' ? 'Не торопитесь.' : 'Slow down.'))
+        : (state.liveListening
+          ? (state.lang === 'kk' ? 'Тыңдап тұрмын…' : (state.lang === 'ru' ? 'Слушаю…' : 'Listening…'))
+          : (state.lang === 'kk' ? 'Тікелей көмек.' : (state.lang === 'ru' ? 'Помощь в звонке.' : 'Listen live.'))));
+
+    const chips = (c && c.evidence && c.evidence.length)
+      ? `<div class="flag-chips">${c.evidence.map(e => `<span class="flag-chip">${escapeHtml(e)}</span>`).join('')}</div>`
+      : '';
+
+    const fullText = (state.liveTranscript + (state.liveInterim ? ' ' + state.liveInterim : '')).trim();
+    const statusLabel = state.liveListening
+      ? `<span class="live-dot ${isHigh ? 'danger' : ''}"></span>${isHigh ? 'SCAM DETECTED · ' + pct + '%' : 'LISTENING · SPEAKERPHONE'}`
+      : `<span class="live-dot idle"></span>LIVE CALL CO-PILOT`;
+
+    el.innerHTML = `
+      ${innerTopbar('call', state.lang === 'kk' ? 'Қоңырау' : (state.lang === 'ru' ? 'Звонок' : 'Call'))}
+      <div class="body">
+        <div class="hero-stage">
+          ${signalEngraving(isHigh ? '#EA8B79' : (state.liveListening ? '#94C9AF' : '#7567DC'), 0.40)}
+          <div class="hero-content">
+            <div class="hero-head-row">
+              <span class="eyebrow ${isHigh ? 'danger' : (state.liveListening ? 'safe' : '')}">${statusLabel}</span>
+              <span class="icon-medallion ${isHigh ? 'peach' : ''}">${isHigh ? ICON.warn : ICON.mic}</span>
+            </div>
+            <h1 class="h1 h1-md ${isHigh ? 'danger' : ''}" style="margin-top:0">${heroTitle}</h1>
+          </div>
+        </div>
+
+        <div class="risk-meter-wrap">
+          <div class="risk-meter-head">
+            <span>SCAM RISK · ${pct}%</span>
+            <span>${c ? `${c.latency_ms} ms${c.cache_hit ? ' · CACHED' : ' · LOCAL AI'}` : 'ZERO AUDIO STORED'}</span>
+          </div>
+          <div class="risk-track">
+            <div class="risk-fill ${isHigh ? 'high' : (isMed ? 'medium' : '')}" style="width:${Math.max(pct, state.liveListening ? 6 : 0)}%"></div>
+          </div>
+        </div>
+
+        <div class="coach-card ${isHigh ? 'high' : (isMed ? 'medium' : '')}">
+          <div class="coach-head">
+            <span class="eyebrow ${isHigh ? 'danger' : ''}">${isHigh ? 'SAY THIS NOW' : 'COACHING'}</span>
+            <button class="mini-speak-btn" onclick="speakLiveCoach()">${ICON.speaker}<span>${state.lang === 'kk' ? 'Оқу' : (state.lang === 'ru' ? 'Озвучить' : 'Speak')}</span></button>
+          </div>
+          <div class="coach-title">${escapeHtml(headline)}</div>
+          <div class="coach-reply">${escapeHtml(reply)}</div>
+          <div class="coach-tip">${escapeHtml(tip)}</div>
+          ${chips}
+        </div>
+
+        <label class="field-label field-label-sm" for="liveTranscriptBox">${state.lang === 'kk' ? 'Қоңырау шалушы не айтып жатыр' : (state.lang === 'ru' ? 'Что говорит собеседник (в реальном времени)' : 'What the caller is saying (live)')}</label>
+        <div class="message-card" style="padding:11px 14px">
+          <textarea id="liveTranscriptBox" class="editorial-textarea" style="min-height:76px;font-size:14.5px" placeholder="${state.lang === 'kk' ? 'Сөйлеген сөздер осында көрінеді…' : (state.lang === 'ru' ? 'Речь с громкой связи появится здесь… (можно и ввести вручную)' : 'Caller speech appears here live… (or type to test)')}">${escapeHtml(fullText)}</textarea>
+        </div>
+
+        <div class="sample-links">
+          <button class="text-link" onclick="simulateLiveScamCall('en')">Demo: Kaspi OTP call (EN)</button>
+          <button class="text-link" onclick="simulateLiveScamCall('ru')">Demo: Kaspi + AnyDesk (RU)</button>
+          <button class="text-link" onclick="simulateLiveScamCall('kk')">Demo: Жалған Kaspi (KK)</button>
+          <button class="text-link" onclick="clearLiveCall()">Clear</button>
+        </div>
+
+        ${state.liveMicError ? `<div class="status-banner">${escapeHtml(state.liveMicError)}</div>` : ''}
+
+        <div class="spacer"></div>
+        ${isHigh ? `
+          <button class="btn-primary" style="background:var(--danger)" onclick="callFamily()">
+            <span>${tr.callFamilyNow} (${escapeHtml(state.familyName)})</span>${ctaArrowBadge()}
+          </button>` : ''}
+        <button class="${isHigh ? 'btn-outline' : 'btn-primary'}" onclick="toggleLiveListen()">
+          <span>${state.liveListening ? `<span class="loading-dot"></span>${state.lang === 'kk' ? 'Тыңдауды тоқтату' : (state.lang === 'ru' ? 'Остановить прослушивание' : 'Stop Live Listen')}` : (state.lang === 'kk' ? 'Тікелей тыңдауды бастау' : (state.lang === 'ru' ? 'Начать слушать звонок' : 'Start Live Listen'))}</span>${ctaArrowBadge()}
+        </button>
+      </div>
+      ${bottomNav('check')}`;
+    const tb = document.getElementById('liveTranscriptBox');
+    if (tb) {
+      tb.addEventListener('input', e => {
+        state.liveTranscript = e.target.value;
+        state.liveInterim = '';
+        scheduleLiveAnalyze();
+      });
+    }
     return;
   }
 
@@ -1630,11 +1826,12 @@ function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-const SCREEN_DEPTH = { welcome: 0, home: 1, message: 2, call: 2, other: 2, help: 2, guard: 3, result: 3, live_call: 4 };
+const SCREEN_DEPTH = { welcome: 0, home: 1, message: 2, call: 2, other: 2, help: 2, live_listen: 3, guard: 3, result: 3, live_call: 4 };
 
 function go(screen, forcedDir = null) {
   const prev = state.screen;
   if (prev === screen) return;
+  if (prev === 'live_listen' && state.liveListening) stopLiveListen(false);
   const dir = forcedDir || (
     screen === 'live_call' ? 'anim-fade' :
     (SCREEN_DEPTH[screen] ?? 2) < (SCREEN_DEPTH[prev] ?? 1) ? 'anim-back' : 'anim-forward'
@@ -1829,14 +2026,207 @@ async function loadHealth() {
   try {
     const r = await fetch('/health');
     const h = await r.json();
+    const hits = h.cache?.hits ?? 0;
     document.getElementById('studioStatus').innerHTML = `
       <span><span class="dot"></span>Pause. API</span>
       <span><span class="dot"></span>ML: ${h.ml_model?.n_samples || 550} msgs</span>
-      <span><span class="dot"></span>Context Fusion</span>
+      <span><span class="dot"></span>Cache: ${hits} hits</span>
       <span><span class="dot ${h.llm_available ? '' : 'off'}"></span>Deep AI: ${h.llm_available ? 'ready' : 'offline'}</span>`;
   } catch {
     document.getElementById('studioStatus').innerHTML = '<span><span class="dot off"></span>API offline</span>';
   }
+}
+
+// -------- Opt-In Live Call Co-Pilot (Browser Web Speech API + /v1/analyze/call_live) --------
+let _speechRec = null;
+let _liveAnalyzeTimer = null;
+let _liveSimTimers = [];
+let _lastSpokenRisk = 'low';
+
+function scheduleLiveAnalyze() {
+  clearTimeout(_liveAnalyzeTimer);
+  _liveAnalyzeTimer = setTimeout(analyzeLiveTranscript, 320);
+}
+
+async function analyzeLiveTranscript() {
+  const text = (state.liveTranscript + ' ' + state.liveInterim).trim();
+  if (text.length < 4) return;
+  const dur = state.liveStartedAt ? Math.round((Date.now() - state.liveStartedAt) / 1000) : 30;
+  try {
+    const r = await fetch('/v1/analyze/call_live', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript: text, lang: state.lang, call_duration_sec: dur, unknown_caller: true }),
+    });
+    if (!r.ok) return;
+    const data = await r.json();
+    state.liveCoaching = data;
+    if (state.screen === 'live_listen') {
+      // Preserve caret if user is typing manually
+      const activeId = document.activeElement?.id;
+      if (activeId !== 'liveTranscriptBox') render();
+      else updateLiveCoachingCardOnly();
+    }
+    if (state.autoSpeak && data.risk === 'high' && _lastSpokenRisk !== 'high') {
+      _lastSpokenRisk = 'high';
+      speakLiveCoach();
+    }
+    loadHealth();
+  } catch { /* keep listening silently */ }
+}
+
+function updateLiveCoachingCardOnly() {
+  const c = state.liveCoaching;
+  if (!c) return;
+  const pct = Math.round((c.score || 0) * 100);
+  const fill = document.querySelector('.risk-fill');
+  if (fill) {
+    fill.style.width = Math.max(pct, 6) + '%';
+    fill.className = 'risk-fill ' + (c.risk === 'high' ? 'high' : (c.risk === 'medium' ? 'medium' : ''));
+  }
+  const head = document.querySelector('.risk-meter-head');
+  if (head) head.innerHTML = `<span>SCAM RISK · ${pct}%</span><span>${c.latency_ms} ms${c.cache_hit ? ' · CACHED' : ' · LOCAL AI'}</span>`;
+  const card = document.querySelector('.coach-card');
+  if (card) {
+    card.className = 'coach-card ' + (c.risk === 'high' ? 'high' : (c.risk === 'medium' ? 'medium' : ''));
+    const headline = state.lang === 'kk' ? c.action_headline_kk : (state.lang === 'ru' ? c.action_headline_ru : c.action_headline_en);
+    const reply = state.lang === 'kk' ? c.suggested_reply_kk : (state.lang === 'ru' ? c.suggested_reply_ru : c.suggested_reply_en);
+    const tip = state.lang === 'kk' ? c.coaching_tip_kk : (state.lang === 'ru' ? c.coaching_tip_ru : c.coaching_tip_en);
+    const tEl = card.querySelector('.coach-title'); if (tEl) tEl.textContent = headline;
+    const rEl = card.querySelector('.coach-reply'); if (rEl) rEl.textContent = reply;
+    const tipEl = card.querySelector('.coach-tip'); if (tipEl) tipEl.textContent = tip;
+  }
+}
+
+function speakLiveCoach() {
+  const c = state.liveCoaching;
+  if (!c) return;
+  const h = state.lang === 'kk' ? c.action_headline_kk : (state.lang === 'ru' ? c.action_headline_ru : c.action_headline_en);
+  const rep = state.lang === 'kk' ? c.suggested_reply_kk : (state.lang === 'ru' ? c.suggested_reply_ru : c.suggested_reply_en);
+  speak(h + '. ' + rep);
+}
+
+function toggleLiveListen() {
+  if (state.liveListening) stopLiveListen(true);
+  else startLiveListen();
+}
+
+function startLiveListen() {
+  clearSimTimers();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    state.liveMicError = 'Live browser microphone transcription works in Chrome/Edge/Android WebView. You can type below or run the live Demo buttons.';
+    render();
+    return;
+  }
+  state.liveMicError = null;
+  state.liveListening = true;
+  state.liveStartedAt = Date.now();
+  _lastSpokenRisk = 'low';
+  try {
+    _speechRec = new SR();
+    _speechRec.continuous = true;
+    _speechRec.interimResults = true;
+    _speechRec.lang = state.lang === 'kk' ? 'kk-KZ' : (state.lang === 'ru' ? 'ru-RU' : 'en-US');
+    _speechRec.onresult = ev => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const chunk = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) {
+          state.liveTranscript = (state.liveTranscript + ' ' + chunk).trim();
+        } else {
+          interim += chunk;
+        }
+      }
+      state.liveInterim = interim;
+      if (state.screen === 'live_listen') render();
+      scheduleLiveAnalyze();
+    };
+    _speechRec.onerror = ev => {
+      if (ev.error === 'not-allowed') {
+        state.liveMicError = 'Microphone permission denied — allow mic access or try the Demo buttons below.';
+        stopLiveListen(true);
+      }
+    };
+    _speechRec.onend = () => {
+      if (state.liveListening && _speechRec) {
+        try { _speechRec.start(); } catch { /* ignore restart race */ }
+      }
+    };
+    _speechRec.start();
+  } catch (e) {
+    state.liveMicError = e.message || 'Could not start microphone.';
+    state.liveListening = false;
+  }
+  render();
+}
+
+function stopLiveListen(doRender = true) {
+  state.liveListening = false;
+  clearSimTimers();
+  if (_speechRec) {
+    try { _speechRec.onend = null; _speechRec.stop(); } catch {}
+    _speechRec = null;
+  }
+  if (doRender) render();
+}
+
+function clearSimTimers() {
+  _liveSimTimers.forEach(clearTimeout);
+  _liveSimTimers = [];
+  state.liveSimRunning = false;
+}
+
+function clearLiveCall() {
+  stopLiveListen(false);
+  state.liveTranscript = '';
+  state.liveInterim = '';
+  state.liveCoaching = null;
+  state.liveMicError = null;
+  _lastSpokenRisk = 'low';
+  render();
+}
+
+function simulateLiveScamCall(demoLang = 'en') {
+  stopLiveListen(false);
+  state.lang = demoLang;
+  state.liveTranscript = '';
+  state.liveInterim = '';
+  state.liveCoaching = null;
+  state.liveListening = true;
+  state.liveStartedAt = Date.now() - 65000;
+  _lastSpokenRisk = 'low';
+  render();
+
+  const scripts = {
+    en: [
+      'Hello, I am calling from Kaspi bank security department.',
+      'Someone is trying to take a loan on your account right now.',
+      'I need you to say me a code from SMS immediately to block the transfer.',
+    ],
+    ru: [
+      'Здравствуйте, я звоню из службы безопасности Kaspi банка.',
+      'На ваше имя прямо сейчас пытаются оформить кредит, никому не говорите.',
+      'Продиктуйте код из СМС и установите AnyDesk для защиты счёта.',
+    ],
+    kk: [
+      'Сәлеметсіз бе, мен Kaspi банктің қауіпсіздік қызметінен хабарласып тұрмын.',
+      'Сіздің картаңыз бұғатталады, тез арада растау керек.',
+      'Қазір келген SMS кодты айтыңызшы, ешкімге айтпаңыз.',
+    ],
+  };
+  const lines = scripts[demoLang] || scripts.en;
+  lines.forEach((line, idx) => {
+    const id = setTimeout(async () => {
+      state.liveTranscript = (state.liveTranscript + ' ' + line).trim();
+      await analyzeLiveTranscript();
+      if (idx === lines.length - 1) {
+        state.liveListening = false;
+        if (state.screen === 'live_listen') render();
+      }
+    }, idx * 1300 + 250);
+    _liveSimTimers.push(id);
+  });
 }
 
 loadHealth();

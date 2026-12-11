@@ -97,6 +97,31 @@ class ApiClient(private val baseUrlProvider: () -> String) {
         OfflineRules.analyzePhoneOffline(phone).copy(offlineFallback = true)
     }
 
+    suspend fun analyzeLiveCall(transcript: String, lang: String, durationSec: Int = 30): LiveCallCoaching =
+        withContext(Dispatchers.IO) {
+            try {
+                val payload = JSONObject()
+                    .put("transcript", transcript)
+                    .put("lang", lang)
+                    .put("call_duration_sec", durationSec)
+                    .put("unknown_caller", true)
+                    .toString()
+                val req = Request.Builder()
+                    .url("${baseUrlProvider()}/v1/analyze/call_live")
+                    .post(payload.toRequestBody(jsonType))
+                    .build()
+                client.newCall(req).execute().use { resp ->
+                    if (resp.isSuccessful) {
+                        val body = resp.body?.string() ?: ""
+                        return@withContext LiveCallCoaching.fromJson(body)
+                    }
+                }
+            } catch (_: Exception) {
+                // Instant offline on-device coaching fallback below.
+            }
+            OfflineRules.analyzeLiveCallOffline(transcript)
+        }
+
     suspend fun analyzeMedia(
         bytes: ByteArray,
         fileName: String,

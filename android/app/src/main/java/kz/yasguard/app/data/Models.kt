@@ -97,3 +97,56 @@ data class ContextEvent(
     val repeatedUnknownCalls: Int = 0,
     val bankAppName: String? = null,
 )
+
+data class LiveCallCoaching(
+    val risk: Risk,
+    val score: Double,
+    val scamType: String = "none",
+    val evidence: List<String> = emptyList(),
+    val actionHeadlineEn: String,
+    val actionHeadlineRu: String,
+    val actionHeadlineKk: String,
+    val suggestedReplyEn: String,
+    val suggestedReplyRu: String,
+    val suggestedReplyKk: String,
+    val coachingTipEn: String,
+    val coachingTipRu: String,
+    val coachingTipKk: String,
+    val shouldTriggerStop: Boolean = false,
+    val cacheHit: Boolean = false,
+    val latencyMs: Double = 0.0,
+) {
+    fun headline(lang: String) = when (lang) { "kk" -> actionHeadlineKk; "ru" -> actionHeadlineRu; else -> actionHeadlineEn }
+    fun reply(lang: String) = when (lang) { "kk" -> suggestedReplyKk; "ru" -> suggestedReplyRu; else -> suggestedReplyEn }
+    fun tip(lang: String) = when (lang) { "kk" -> coachingTipKk; "ru" -> coachingTipRu; else -> coachingTipEn }
+
+    companion object {
+        fun fromJson(jsonStr: String): LiveCallCoaching {
+            val o = JSONObject(jsonStr)
+            val evArr = o.optJSONArray("evidence")
+            val evidence = buildList {
+                if (evArr != null) {
+                    for (i in 0 until evArr.length()) add(evArr.getString(i))
+                }
+            }
+            return LiveCallCoaching(
+                risk = Risk.fromApi(o.optString("risk", "low")),
+                score = o.optDouble("score", 0.0),
+                scamType = o.optString("scam_type", "none"),
+                evidence = evidence,
+                actionHeadlineEn = o.optString("action_headline_en", "Listening — no scam signs yet"),
+                actionHeadlineRu = o.optString("action_headline_ru", "Слушаю — признаков обмана пока нет"),
+                actionHeadlineKk = o.optString("action_headline_kk", "Тыңдап тұрмын — алаяқтық белгісі жоқ"),
+                suggestedReplyEn = o.optString("suggested_reply_en", ""),
+                suggestedReplyRu = o.optString("suggested_reply_ru", ""),
+                suggestedReplyKk = o.optString("suggested_reply_kk", ""),
+                coachingTipEn = o.optString("coaching_tip_en", ""),
+                coachingTipRu = o.optString("coaching_tip_ru", ""),
+                coachingTipKk = o.optString("coaching_tip_kk", ""),
+                shouldTriggerStop = o.optBoolean("should_trigger_stop", false),
+                cacheHit = o.optBoolean("cache_hit", false),
+                latencyMs = o.optDouble("latency_ms", 0.0),
+            )
+        }
+    }
+}

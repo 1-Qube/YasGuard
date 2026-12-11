@@ -51,6 +51,13 @@ def init_db() -> None:
                 scam_type TEXT NOT NULL,
                 latency_ms REAL NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS verdict_cache (
+                cache_key TEXT PRIMARY KEY,
+                verdict_json TEXT NOT NULL,
+                hits INTEGER NOT NULL DEFAULT 0,
+                updated_ts REAL NOT NULL
+            );
             """
         )
         # Seed a few clearly labeled synthetic demo numbers used in our dataset/tests
@@ -127,6 +134,53 @@ def log_analysis(kind: str, risk: str, tier_used: int, scam_type: str, latency_m
     except Exception:
         # Telemetry must never break an actual user protection request
         pass
+
+
+def get_cached_verdict(cache_key: str, max_age_seconds: int = 86400) -> dict | None:
+    import time
+
+    try:
+        with _conn() as con:
+            row = con.execute(
+                "SELECT cache_key, verdict_json, hits, updated_ts FROM verdict_cache WHERE cache_key = ?",
+                (cache_key,),
+            ).fetchone()
+            if not row:
+                return None
+            if time.time() - float(row["updated_ts"]) > max_age_seconds:
+                con.execute("DELETE FROM verdict_cache WHERE cache_key = ?", (cache_key,))
+                return None
+            con.execute("UPDATE verdict_cache SET hits = hits + 1 WHERE cache_key = ?", (cache_key,))
+            return dict(row)
+    except Exception:
+        return None
+
+
+def put_cached_verdict(cache_key: str, verdict_json: str) -> None:
+    import time
+
+    try:
+        with _conn() as con:
+            con.execute(
+                """
+                INSERT INTO verdict_cache (cache_key, verdict_json, hits, updated_ts)
+                VALUES (?, ?, 0, ?)
+                ON CONFLICT(cache_key) DO UPDATE SET
+                    verdict_json = excluded.verdict_json,
+                    updated_ts = excluded.updated_ts
+                """,
+                (cache_key, verdict_json, time.time()),
+            )
+    except Exception:
+        pass
+
+
+def count_cached_verdicts() -> int:
+    try:
+        with _conn() as con:
+            return int(con.execute("SELECT COUNT(*) FROM verdict_cache").fetchone()[0])
+    except Exception:
+        return 0
 
 
 def get_stats() -> dict:

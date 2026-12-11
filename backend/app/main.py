@@ -13,12 +13,14 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from app import cascade, db, pii, security
+from app import cache, cascade, db, pii, security
 from app.analyzers import context_fusion, phone_analyzer, text_model
 from app.config import MODEL_PATH, settings
 from app.schemas import (
     ContextEvent,
     FeedbackRequest,
+    LiveCallCoaching,
+    LiveCallRequest,
     PhoneReportRequest,
     PhoneRequest,
     TextRequest,
@@ -78,7 +80,7 @@ app.add_middleware(
 @app.get("/", include_in_schema=False)
 def root():
     if STATIC_INDEX.exists():
-        return FileResponse(STATIC_INDEX)
+        return FileResponse(STATIC_INDEX, headers={"Cache-Control": "no-cache"})
     return {"service": "Pause. API", "docs": "/docs"}
 
 
@@ -93,6 +95,7 @@ def health() -> dict:
         "fusion_model": context_fusion.load_weights().get("meta", {}),
         "llm_available": settings.llm_available,
         "live_url_checks": settings.live_url_checks,
+        "cache": cache.stats(),
     }
 
 
@@ -101,7 +104,9 @@ def stats(request: Request) -> dict:
     """Anonymized aggregate stats (cascade efficiency, latency, counts — zero user text stored)."""
     security.check_auth_and_rate_limit(request, ai_heavy=False)
     db.init_db()
-    return db.get_stats()
+    out = db.get_stats()
+    out["cache"] = cache.stats()
+    return out
 
 
 @app.post("/v1/analyze/text", response_model=Verdict)
@@ -153,6 +158,20 @@ def analyze_context(ev: ContextEvent, request: Request) -> Verdict:
     v = context_fusion.analyze(ev)
     db.log_analysis("context", v.risk.value, v.tier_used, v.scam_type.value, (time.perf_counter() - t0) * 1000)
     return v
+
+
+@app.post("/v1/analyze/call_live", response_model=LiveCallCoaching)
+def analyze_live_call(req: LiveCallRequest, request: Request) -> LiveCallCoaching:
+    """Opt-in live speakerphone transcript analyzer returning instant coaching + what to say."""
+    security.check_auth_and_rate_limit(request, ai_heavy=False)
+    res = cascade.analyze_live_call(
+        transcript=req.transcript,
+        lang=req.lang,
+        call_duration_sec=req.call_duration_sec,
+        unknown_caller=req.unknown_caller,
+    )
+    db.log_analysis("call_live", res.risk.value, 1, res.scam_type.value, res.latency_ms)
+    return res
 
 
 @app.post("/v1/feedback")

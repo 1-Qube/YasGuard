@@ -31,7 +31,8 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"кодты\s+(\w+\s+){0,3}(айт|жібер|бер)",
         r"(?:келген|sms|смс)\s+кодты\s+(\w+\s+){0,2}(айт|жібер|бер)",
         r"артындағы\s+үш\s+сан",
-        r"(send|tell|give|read|share|text)\s+(me\s+)?(the\s+|your\s+)?(\d-?digit\s+)?(sms\s+|verification\s+|security\s+|one-?time\s+|otp\s+)?code",
+        r"(send|tell|give|read|share|text|say|dictate|confirm)\s+(me\s+)?(the\s+|your\s+|a\s+|that\s+)?(\d-?digit\s+)?(sms\s+|verification\s+|security\s+|one-?time\s+|otp\s+|confirmation\s+)?code",
+        r"(need|want)\s+(you\s+)?to\s+(say|tell|give|read|send)\s+(me\s+)?(the\s+|your\s+|a\s+)?(\d-?digit\s+)?(sms\s+|verification\s+|security\s+|otp\s+)?code",
         r"(three|3)\s+digits\s+on\s+the\s+back",
     ],
     Tactic.remote_access: [
@@ -76,6 +77,9 @@ TACTIC_PATTERNS: dict[Tactic, list[str]] = {
         r"финансов\w+ мониторинг|афм",
         r"қауіпсіздік қызмет|ұлттық банк|тергеуші|ұқк",
         r"поддержка\s+(whatsapp|telegram|kaspi|halyk)",
+        r"(я|мы|звоню|звоним|беспоко\w+)\s+(вам\s+)?из\s+(каспи|kaspi|халык|halyk|форте|forte|банка|egov|егов|полици|нацбанк)",
+        r"мен\s+(каспи|kaspi|халық|halyk|банк|полиция|egov)\w*\s+(\w+\s+){0,2}(хабарлас|қоңырау|қызметкер)",
+        r"(i\s+am|i'?m|calling|this\s+is)\s+(calling\s+)?(you\s+)?from\s+(the\s+)?(kaspi|halyk|forte|jusan|bereke|egov|bank|police|national\s+bank|security)",
         r"bank\s+security|fraud\s+department|national\s+bank|police\s+(officer|investigator)|tax\s+office",
     ],
     Tactic.urgency: [

@@ -20,7 +20,7 @@ Training corpus: **550** messages (scam 278, legit 272); languages `{'ru': 290, 
 | `ru` | 290 | 0.97 | 0.98 | 0.97 | 0.03 |
 
 - **12-class scam-type classification accuracy (5-fold CV)**: **0.82** across 12 Kazakhstani scam categories.
-- **Inference latency (local ML)**: **8.1 ms** per message on CPU (5-fold CV took 13.2 s).
+- **Inference latency (local ML)**: **1.2 ms** per message on CPU (5-fold CV took 3.8 s).
 - **Cascade efficiency**: **85%** of messages resolve locally without calling Deep AI.
 
 ## 2. Strict Unseen Hold-Out Test Set (`holdout_test.csv`)

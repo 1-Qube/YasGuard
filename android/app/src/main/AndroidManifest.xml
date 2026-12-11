@@ -16,8 +16,17 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Allow the full-screen red STOP alert to appear on top of banking/remote apps -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Opt-in speakerphone Live Call Co-Pilot ONLY when the user explicitly taps Start Live Listen; zero audio saved -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Required on Android 11+ to query the on-device speech recognition service -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

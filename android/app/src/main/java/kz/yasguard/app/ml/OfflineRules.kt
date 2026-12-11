@@ -1,5 +1,6 @@
 package kz.yasguard.app.ml
 
+import kz.yasguard.app.data.LiveCallCoaching
 import kz.yasguard.app.data.Risk
 import kz.yasguard.app.data.Verdict
 
@@ -14,12 +15,12 @@ object OfflineRules {
     private data class Rule(val tactic: String, val weight: Double, val regex: Regex)
 
     private val rules = listOf(
-        Rule("otp_request", 0.65, Regex("(продиктуй|назови|сообщи|отправь|перешли|скинь)\\w*\\s+(\\w+\\s+){0,3}код|код\\w*\\s+(из|с)\\s+(смс|sms)|cvv|cvc|кодты\\s+(\\w+\\s+){0,3}(айт|жібер|бер)|артындағы\\s+үш\\s+сан|(send|tell|give|read|share)\\s+(me\\s+)?(your\\s+|the\\s+)?(sms\\s+|verification\\s+|security\\s+)?code", RegexOption.IGNORE_CASE)),
+        Rule("otp_request", 0.65, Regex("(продиктуй|назови|сообщи|отправь|перешли|скинь)\\w*\\s+(\\w+\\s+){0,3}код|код\\w*\\s+(из|с)\\s+(смс|sms)|cvv|cvc|кодты\\s+(\\w+\\s+){0,3}(айт|жібер|бер)|артындағы\\s+үш\\s+сан|(send|tell|give|read|share|say|dictate|confirm)\\s+(me\\s+)?(your\\s+|the\\s+|a\\s+)?(\\d-?digit\\s+)?(sms\\s+|verification\\s+|security\\s+|otp\\s+)?code", RegexOption.IGNORE_CASE)),
         Rule("remote_access", 0.65, Regex("anydesk|any desk|rustdesk|teamviewer|энидеск|демонстрац\\w+ экрана|экранды көрсет|share\\s+your\\s+screen", RegexOption.IGNORE_CASE)),
         Rule("personal_data_request", 0.48, Regex("(сообщите|назовите|введите)\\s+(\\w+\\s+){0,2}(номер\\w*\\s+карт|данные карт|иин|паспорт)|карта\\s+(нөмір|деректер)|жсн|(send|give|tell|share|enter)\\s+(me\\s+)?(your\\s+)?(bank\\s+|credit\\s+)?(card\\s*(number|details|cvv|cvc|pin)?|password|pin)", RegexOption.IGNORE_CASE)),
         Rule("secrecy", 0.42, Regex("никому не (говори|рассказыв)|тайн\\w* следстви|не кладите трубку|(?<!кодты\\s)(?<!оны\\s)ешкімге\\s+айтпа|тұтқаны қоймаңыз|keep\\s+this\\s+(call\\s+)?secret|don'?t\\s+tell\\s+anyone", RegexOption.IGNORE_CASE)),
         Rule("payment_request", 0.38, Regex("(безопасн|резервн|защищ[её]нн)\\w*\\s+сч[её]т|қауіпсіз\\s+шот|safe\\s+account|(?<!назар\\s)аударыңыз|ақша\\s+(жібер|аудар|керек)|переве(ди|дите)\\s+(\\w+\\s+){0,3}(\\d|деньг|на )|(transfer|send|wire|pay)\\s+(\\w+\\s+){0,2}(money|funds|gift\\s+card)", RegexOption.IGNORE_CASE)),
-        Rule("authority", 0.30, Regex("служб\\w* безопасности|нацбанк|национальн\\w* банк|полици|кнб|следовател|прокуратур|қауіпсіздік қызмет|ұлттық банк|тергеуші|ұқк|bank\\s+security|fraud\\s+department", RegexOption.IGNORE_CASE)),
+        Rule("authority", 0.30, Regex("служб\\w* безопасности|нацбанк|национальн\\w* банк|полици|кнб|следовател|прокуратур|қауіпсіздік қызмет|ұлттық банк|тергеуші|ұқк|(я|мы|звоню)\\s+(вам\\s+)?из\\s+(каспи|kaspi|халык|halyk|банка|egov|полици)|(i\\s+am|i'?m|calling)\\s+from\\s+(the\\s+)?(kaspi|halyk|egov|bank|police)|bank\\s+security|fraud\\s+department", RegexOption.IGNORE_CASE)),
         Rule("urgency", 0.25, Regex("срочно|немедленно|будет\\s+(заблокир|отключ|удал|заморож)|шұғыл|тез арада|дереу|бұғатталады|urgently|immediately|account\\s+(has\\s+been\\s+)?(locked|blocked|suspended)", RegexOption.IGNORE_CASE)),
         Rule("too_good_to_be_true", 0.32, Regex("выиграл\\w*|единовременн\\w+\\s+выплат|пассивн\\w+\\s+доход|ұтып алдыңыз|біржолғы төлем|300%|you\\s+(have\\s+)?won|guaranteed\\s+(profit|income)", RegexOption.IGNORE_CASE)),
         Rule("emotional_pressure", 0.35, Regex("попал\\w* в (аварию|дтп|беду)|апатқа түстім|авария болды|полиция ұстап алды|новый номер|жаңа нөмір|had\\s+an\\s+accident|arrested\\s+by\\s+police", RegexOption.IGNORE_CASE)),
@@ -99,7 +100,10 @@ object OfflineRules {
             tactics += "suspicious_link"
         }
 
-        val combined = 1.0 - (1.0 - 0.80 * ruleScore) * (1.0 - 0.90 * linkScore)
+        val combined = maxOf(
+            1.0 - (1.0 - 0.80 * ruleScore) * (1.0 - 0.90 * linkScore),
+            if (!isSafety && ruleScore >= 0.70) ruleScore else 0.0,
+        )
         val risk = when {
             combined >= 0.70 -> Risk.HIGH
             combined >= 0.45 -> Risk.MEDIUM
@@ -178,6 +182,82 @@ object OfflineRules {
                 explanationKk = "Офлайн тексерілді. SMS код немесе ақша сұраса, тұтқаны қойыңыз.",
                 explanationRu = "Проверено офлайн. Если просят SMS-код или перевод — положите трубку.",
                 tierUsed = 0,
+            )
+        }
+    }
+
+    /** Instant offline live-call coaching fallback (< 1 ms, works even with no internet). */
+    fun analyzeLiveCallOffline(transcript: String): LiveCallCoaching {
+        val v = analyze(transcript)
+        val tset = v.tactics.toSet()
+        return when {
+            v.risk == Risk.LOW -> LiveCallCoaching(
+                risk = Risk.LOW,
+                score = v.score,
+                evidence = v.evidence,
+                actionHeadlineEn = "Listening — no scam signs yet",
+                actionHeadlineRu = "Слушаю — признаков обмана пока нет",
+                actionHeadlineKk = "Тыңдап тұрмын — алаяқтық белгісі жоқ",
+                suggestedReplyEn = "Keep calm. Never share SMS codes, card details, or passwords on a call.",
+                suggestedReplyRu = "Сохраняйте спокойствие. Никому не называйте SMS-коды и данные карты.",
+                suggestedReplyKk = "Сабыр сақтаңыз. SMS код пен карта деректерін ешкімге айтпаңыз.",
+                coachingTipEn = "Checked locally on your phone (offline).",
+                coachingTipRu = "Проверено локально на телефоне (офлайн).",
+                coachingTipKk = "Телефонда офлайн тексерілді.",
+                shouldTriggerStop = false,
+                cacheHit = false,
+                latencyMs = 0.8,
+            )
+            "remote_access" in tset -> LiveCallCoaching(
+                risk = Risk.HIGH,
+                score = maxOf(v.score, 0.85),
+                scamType = "remote_access",
+                evidence = v.evidence,
+                actionHeadlineEn = "STOP — Do NOT install any app",
+                actionHeadlineRu = "СТОП — НЕ устанавливайте приложения",
+                actionHeadlineKk = "ТОҚТАҢЫЗ — Қосымша орнатпаңыз",
+                suggestedReplyEn = "Say: \"I do not install apps on phone calls.\" Then hang up immediately.",
+                suggestedReplyRu = "Скажите: «Я не устанавливаю программы по звонку» — и положите трубку.",
+                suggestedReplyKk = "«Мен қоңырау арқылы қосымша орнатпаймын» деп тұтқаны қойыңыз.",
+                coachingTipEn = "AnyDesk/RustDesk lets scammers take over your phone and banking apps.",
+                coachingTipRu = "AnyDesk даёт мошенникам полный контроль над вашим телефоном и банком.",
+                coachingTipKk = "AnyDesk алаяқтарға телефоныңызды басқаруға мүмкіндік береді.",
+                shouldTriggerStop = true,
+                latencyMs = 0.8,
+            )
+            "otp_request" in tset -> LiveCallCoaching(
+                risk = Risk.HIGH,
+                score = maxOf(v.score, 0.85),
+                scamType = "fake_bank_security",
+                evidence = v.evidence,
+                actionHeadlineEn = "Do NOT read any SMS code",
+                actionHeadlineRu = "НЕ диктуйте код из СМС",
+                actionHeadlineKk = "SMS кодты ЕШҚАШАН айтпаңыз",
+                suggestedReplyEn = "Say: \"I never share SMS codes on the phone. I will call the bank myself.\" Then hang up.",
+                suggestedReplyRu = "Скажите: «Я не называю коды из СМС. Сам(а) позвоню в банк» — и завершите звонок.",
+                suggestedReplyKk = "«Мен SMS кодты айтпаймын. Өзім банкке шаламын» деп тұтқаны қойыңыз.",
+                coachingTipEn = "Real Kaspi, Halyk, and eGov staff never ask you to say an SMS code.",
+                coachingTipRu = "Настоящие сотрудники Kaspi, Halyk и eGov никогда не спрашивают код из СМС.",
+                coachingTipKk = "Нағыз Kaspi, Halyk, eGov қызметкерлері SMS кодты сұрамайды.",
+                shouldTriggerStop = true,
+                latencyMs = 0.8,
+            )
+            else -> LiveCallCoaching(
+                risk = v.risk,
+                score = v.score,
+                scamType = v.scamType,
+                evidence = v.evidence,
+                actionHeadlineEn = if (v.risk == Risk.HIGH) "Hang up — do NOT transfer money" else "Slow down — verify who is calling",
+                actionHeadlineRu = if (v.risk == Risk.HIGH) "Положите трубку — НЕ переводите деньги" else "Не торопитесь — проверьте звонящего",
+                actionHeadlineKk = if (v.risk == Risk.HIGH) "Тұтқаны қойыңыз — ақша АУДАРМАҢЫЗ" else "Асықпаңыз — кім екенін тексеріңіз",
+                suggestedReplyEn = "Say: \"I will hang up and check with my family or call the official number myself.\"",
+                suggestedReplyRu = "Скажите: «Я положу трубку и сам(а) перезвоню по официальному номеру».",
+                suggestedReplyKk = "«Мен тұтқаны қойып, ресми нөмірге өзім қайта шаламын» деп айтыңыз.",
+                coachingTipEn = "Never transfer funds or share codes while on an unknown phone call.",
+                coachingTipRu = "Никогда не переводите деньги и не диктуйте коды во время незнакомого звонка.",
+                coachingTipKk = "Бейтаныс қоңырау кезінде ақша аудармаңыз және код айтпаңыз.",
+                shouldTriggerStop = v.risk == Risk.HIGH,
+                latencyMs = 0.8,
             )
         }
     }

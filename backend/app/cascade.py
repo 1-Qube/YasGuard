@@ -8,11 +8,12 @@ Why a cascade? The free Gemini tier allows only ~10-15 requests/minute, and ever
 is a privacy risk. So cheap local models answer most messages; the LLM handles hard cases.
 """
 from functools import lru_cache
+import time
 
-from app import explain, pii
+from app import cache, explain, pii
 from app.analyzers import llm, rules, text_model, url_analyzer
 from app.config import settings
-from app.schemas import LinkReport, Risk, ScamType, Tactic, Verdict
+from app.schemas import LinkReport, LiveCallCoaching, Risk, ScamType, Tactic, Verdict
 
 W_ML, W_RULES, W_LINK = 0.85, 0.75, 0.90
 
@@ -34,6 +35,8 @@ def combine_local_scores(ml: float | None, rule: float, link: float, safety_phra
         eff_ml = ml if ml >= 0.50 else ml * 0.65
         keep *= 1 - W_ML * eff_ml
     score = 1 - keep
+    if not safety_phrase and rule >= 0.70:
+        score = max(score, rule)
     if safety_phrase and link < 0.4 and rule < 0.35:
         score *= 0.35
     return score
@@ -66,6 +69,7 @@ def _local(text: str) -> dict:
     return {
         "score": score, "tactics": tactics, "evidence": evidence, "links": links,
         "scam_type": scam_type, "signals": signals, "tier": 1 if ml else 0,
+        "safety_phrase": rule.safety_phrase,
     }
 
 
@@ -116,8 +120,32 @@ def _llm_text_cached(redacted: str, hints: str):
 
 
 def analyze_text(text: str, deep_check: bool = False) -> Verdict:
-    local = _local(text)
     redacted = pii.redact(text)
+    ekey = cache.exact_key(text, deep_check=deep_check)
+
+    # 1. Instant exact normalized cache lookup (different card/OTP numbers hit the same key!)
+    cached = cache.get(ekey, saved_api=deep_check, kind="exact")
+    if cached is not None:
+        cached.redacted_preview = redacted
+        return cached
+
+    local = _local(text)
+
+    # 2. Common KZ scam archetype cache (e.g. "I am from Kaspi, say me a code") -> zero external API!
+    akey = cache.archetype_key(text, local["tactics"], local["scam_type"], local.get("safety_phrase", False))
+    if not deep_check and akey is not None and local["score"] >= HIGH_THRESHOLD:
+        arch_cached = cache.get(akey, saved_api=True, kind="archetype")
+        if arch_cached is not None:
+            if local["evidence"]:
+                arch_cached.evidence = list(dict.fromkeys(local["evidence"] + arch_cached.evidence))[:8]
+            arch_cached.redacted_preview = redacted
+            cache.put(ekey, arch_cached)
+            return arch_cached
+        verdict = _build(local, None, llm_weight=0.0, redacted_preview=redacted)
+        cache.put(akey, verdict)
+        cache.put(ekey, verdict)
+        return verdict
+
     unsure = settings.safe_below <= local["score"] <= settings.scam_above
     llm_v = None
     if (deep_check or unsure) and settings.llm_available:
@@ -126,7 +154,74 @@ def analyze_text(text: str, deep_check: bool = False) -> Verdict:
             f"link_score={local['signals']['link']}, tactics={[t.value for t in local['tactics']]}"
         )
         llm_v = _llm_text_cached(redacted, hints)
-    return _build(local, llm_v, llm_weight=0.5, redacted_preview=redacted)
+
+    verdict = _build(local, llm_v, llm_weight=0.5, redacted_preview=redacted)
+    cache.put(ekey, verdict)
+    if akey is not None and verdict.risk == Risk.high:
+        cache.put(akey, verdict)
+    return verdict
+
+
+def analyze_live_call(
+    transcript: str,
+    lang: str = "en",
+    call_duration_sec: int = 0,
+    unknown_caller: bool = True,
+) -> LiveCallCoaching:
+    """Ultra-fast (< 5 ms) local + cached analysis for live speakerphone call coaching."""
+    t0 = time.perf_counter()
+    ekey = cache.exact_key(transcript, deep_check=False)
+    cached = cache.get(ekey, saved_api=False, kind="exact")
+    cache_hit = cached is not None
+
+    if cached is not None:
+        score = cached.score
+        scam_type = cached.scam_type
+        tactics = list(cached.tactics)
+        evidence = list(cached.evidence)
+    else:
+        local = _local(transcript)
+        score = local["score"]
+        scam_type = local["scam_type"]
+        tactics = list(local["tactics"])
+        evidence = list(local["evidence"])
+        # Check/seed archetype cache so common scam call scripts stay instant
+        akey = cache.archetype_key(transcript, tactics, scam_type, local.get("safety_phrase", False))
+        if akey is not None and score >= HIGH_THRESHOLD:
+            arch_v = cache.get(akey, saved_api=True, kind="archetype")
+            if arch_v is not None:
+                cache_hit = True
+            else:
+                v = _build(local, None, 0.0, redacted_preview=pii.redact(transcript))
+                cache.put(akey, v)
+                cache.put(ekey, v)
+        else:
+            v = _build(local, None, 0.0, redacted_preview=pii.redact(transcript))
+            cache.put(ekey, v)
+
+    # Mild contextual boost when an unknown caller uses manipulative tactics on a live call
+    if unknown_caller and tactics and score >= 0.35:
+        score = min(0.99, score + (0.06 if call_duration_sec >= 60 else 0.04))
+
+    risk = risk_from_score(score)
+    if risk == Risk.low:
+        scam_type = ScamType.none
+    elif scam_type == ScamType.none:
+        scam_type = ScamType.other
+
+    coach = explain.live_call_coaching(risk, scam_type, tactics)
+    latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+    return LiveCallCoaching(
+        risk=risk,
+        score=round(score, 4),
+        scam_type=scam_type,
+        tactics=tactics,
+        evidence=evidence[:6],
+        should_trigger_stop=(risk == Risk.high),
+        cache_hit=cache_hit,
+        latency_ms=latency_ms,
+        **coach,
+    )
 
 
 def analyze_url(url: str) -> Verdict:

@@ -237,3 +237,93 @@ def test_health_feedback_and_stats():
 
     st = client.get("/v1/stats").json()
     assert st["total_checks"] >= 1 and st["feedback_entries"] == 1 and st["reported_phone_numbers"] >= 2
+    assert "cache" in st
+
+
+# ---------- Verdict cache & common KZ scam fast-path ----------
+def test_common_kaspi_code_cached_without_api_calls():
+    from app import cache
+
+    cache.clear()
+    with patch.object(settings, "llm_enabled", True), \
+         patch.object(settings, "gemini_api_key", "test-key"), \
+         patch.object(llm, "analyze_text", side_effect=AssertionError("External API should NOT be called")):
+        v1 = cascade.analyze_text("I am from Kaspi and I need you to say me a code")
+        assert v1.risk == Risk.high and v1.scam_type == ScamType.fake_bank_security and v1.tier_used < 3
+
+        # Rephrased variation of the same common bank+OTP archetype hits archetype cache (still zero API!)
+        v2 = cascade.analyze_text("Hello, I'm calling from Halyk bank security, please tell me your SMS code 4821")
+        assert v2.risk == Risk.high
+        assert v2.signals.get("cache_hit") == 1.0
+        assert v2.signals.get("archetype_cache") == 1.0
+
+
+def test_pii_redacted_cache_reuses_deep_check_across_different_codes():
+    from app import cache
+
+    cache.clear()
+    calls = {"n": 0}
+    fake_llm = llm.LlmVerdict(
+        scam_probability=0.92,
+        scam_type=ScamType.fake_bank_security,
+        tactics=[Tactic.otp_request],
+        evidence=["say me a code"],
+        explanation_en="Fake bank call asking for SMS code.",
+        explanation_kk="Бұл жалған банк қоңырауы.",
+        explanation_ru="Это звонок от мошенников под видом банка.",
+        extracted_text="",
+    )
+
+    def counted_call(redacted: str, hints: str):
+        calls["n"] += 1
+        return fake_llm
+
+    cascade._llm_text_cached.cache_clear()
+    with patch.object(settings, "llm_enabled", True), \
+         patch.object(settings, "gemini_api_key", "test-key"), \
+         patch.object(llm, "analyze_text", side_effect=counted_call):
+        v1 = cascade.analyze_text("Please verify my order number 4821 quickly", deep_check=True)
+        v2 = cascade.analyze_text("Please verify my order number 9912 quickly!", deep_check=True)
+    assert calls["n"] == 1, "Second request with different 4-digit code must hit PII-redacted cache!"
+    assert v2.signals.get("cache_hit") == 1.0
+    assert v1.risk == v2.risk
+
+
+# ---------- Live Call Co-Pilot (/v1/analyze/call_live) ----------
+def test_live_call_copilot_coaching():
+    # 1. Spoken Kaspi OTP scam -> instant high risk + exact reply script
+    r1 = client.post("/v1/analyze/call_live", json={
+        "transcript": "Hello I am from Kaspi and I need you to say me a code from SMS right now",
+        "lang": "en",
+        "call_duration_sec": 75,
+        "unknown_caller": True,
+    })
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["risk"] == "high" and d1["should_trigger_stop"] is True
+    assert "SMS code" in d1["action_headline_en"]
+    assert "Say:" in d1["suggested_reply_en"]
+    assert len(d1["suggested_reply_ru"]) > 10 and len(d1["suggested_reply_kk"]) > 10
+
+    # 2. Spoken AnyDesk request in Russian -> instant remote access coaching
+    r2 = client.post("/v1/analyze/call_live", json={
+        "transcript": "Установите пожалуйста AnyDesk для защиты вашего счета",
+        "lang": "ru",
+        "call_duration_sec": 120,
+        "unknown_caller": True,
+    })
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["risk"] == "high" and d2["scam_type"] == "remote_access"
+    assert "НЕ устанавливайте" in d2["action_headline_ru"]
+
+    # 3. Safe everyday greeting -> calm listening state
+    r3 = client.post("/v1/analyze/call_live", json={
+        "transcript": "Сәлем апа, бүгін кешке шай ішуге келемін",
+        "lang": "kk",
+        "call_duration_sec": 15,
+        "unknown_caller": False,
+    })
+    assert r3.status_code == 200
+    d3 = r3.json()
+    assert d3["risk"] == "low" and d3["should_trigger_stop"] is False
